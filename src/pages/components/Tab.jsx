@@ -4,8 +4,8 @@ const GAYA = {
   segmen: {
     daftar: 'grid auto-cols-fr grid-flow-col rounded-full bg-garis-pemisah p-1',
     tab: 'h-11 rounded-full px-4 text-14 font-bold',
-    aktif: 'bg-gelap text-putih',
-    pasif: 'text-teks hover:bg-putih',
+    aktif: 'bg-putih text-teks shadow-kartu-masuk',
+    pasif: 'text-teks-2 hover:text-teks',
   },
   garis: {
     daftar: 'flex gap-6 border-b border-garis',

@@ -76,6 +76,7 @@ const PASANGAN_TEKS = [
   ['skor-teks', 'skor', 'lencana skor'],
   ['teks-isi', 'garis-pemisah', 'lencana "Data kurang" dan lencana abu'],
   ['sogan-tua', 'chip-aktif', 'chip aktif sisi user'],
+  ['teks-2', 'garis-pemisah', 'tab segmen yang tidak aktif'],
   ['teks', 'terpilih', 'baris terpilih'],
   ['teks', 'belum-dibaca', 'notifikasi belum dibaca'],
   ['data-positif', 'putih', 'teks perubahan membaik'],

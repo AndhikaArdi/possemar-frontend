@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import StripEmas from '@components/StripEmas';
 
 const IkonAmplop = () => (
   <svg aria-hidden="true" width="96" height="72" viewBox="0 0 96 72">
@@ -25,15 +26,7 @@ const IkonAmplop = () => (
 const TidakDitemukan = () => (
   <div className="flex flex-1 items-center justify-center px-6 py-16">
     <div className="w-full max-w-[560px] overflow-hidden rounded-hero border border-garis bg-putih text-center shadow-kartu">
-      {/* Strip emas putus-putus; diganti komponen StripEmas di Langkah 3.4 */}
-      <div
-        aria-hidden="true"
-        className="h-[7px]"
-        style={{
-          background:
-            'repeating-linear-gradient(90deg, var(--color-emas) 0 18px, transparent 18px 26px)',
-        }}
-      />
+      <StripEmas tinggi={7} />
       <div className="flex flex-col items-center gap-3.5 px-10 pt-10 pb-11">
         <IkonAmplop />
         <p className="font-judul text-56 leading-none font-extrabold text-gelap">404</p>
