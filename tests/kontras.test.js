@@ -66,9 +66,7 @@ const PASANGAN_TEKS = [
   ['teks-terang-2', 'gelap', 'teks redup footer dan sidebar'],
   ['label-terang', 'gelap', 'label kelompok sidebar'],
   ['teks-terang', 'gelap-2', 'menu sidebar aktif'],
-  ['oker-teks', 'krem', 'teks kecil oker (usul)'],
-  ['oker-teks', 'kuning', 'lencana kuning admin'],
-  ['putih', 'badge', 'badge jumlah (usul)'],
+  ['kuning-teks', 'kuning', 'lencana kuning admin'],
   ['bahaya', 'putih', 'teks bahaya'],
   ['peringatan-teks', 'peringatan', 'kotak peringatan dan galat'],
   ['peringatan-teks-2', 'peringatan', 'lencana oranye'],
@@ -104,12 +102,21 @@ const PASANGAN_GRAFIS = [
   ['sogan', 'putih', 'cincin fokus keyboard di kartu'],
 ];
 
+const PASANGAN_DITERIMA = [
+  ['putih', 'badge', 'badge jumlah 11-12 px tebal (4,49:1)'],
+  ['oker', 'krem', 'teks kecil oker 13-14 px tebal (4,26:1)'],
+];
+
 describe('kontras pasangan warna token', () => {
   it.each(PASANGAN_TEKS)('teks %s di atas %s >= 4,5:1 (%s)', (depan, latar) => {
     expect(rasioKontras(warna(depan), warna(latar))).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(PASANGAN_BESAR)('teks besar %s di atas %s >= 3:1 (%s)', (depan, latar) => {
+    expect(rasioKontras(warna(depan), warna(latar))).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(PASANGAN_DITERIMA)('diterima: %s di atas %s >= 3:1 (%s)', (depan, latar) => {
     expect(rasioKontras(warna(depan), warna(latar))).toBeGreaterThanOrEqual(3);
   });
 

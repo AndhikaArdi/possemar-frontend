@@ -1,0 +1,16 @@
+import { createHashRouter } from 'react-router';
+import ruteAdmin from './ruteAdmin';
+import ruteUser from './ruteUser';
+
+const ruteSementara = import.meta.env.DEV
+  ? [
+      {
+        path: '/contoh-token',
+        lazy: async () => ({ Component: (await import('@pages/contoh/ContohToken')).default }),
+      },
+    ]
+  : [];
+
+const router = createHashRouter([...ruteUser, ruteAdmin, ...ruteSementara]);
+
+export default router;

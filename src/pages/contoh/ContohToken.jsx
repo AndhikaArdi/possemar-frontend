@@ -9,18 +9,7 @@ const KELOMPOK_WARNA = [
   ['Garis', ['garis', 'garis-isian', 'garis-tombol', 'garis-pemisah', 'garis-kurang']],
   [
     'Merek',
-    [
-      'sogan',
-      'sogan-tua',
-      'gelap',
-      'gelap-2',
-      'gelap-3',
-      'emas',
-      'emas-muda',
-      'oker',
-      'oker-teks',
-      'bintang',
-    ],
+    ['sogan', 'sogan-tua', 'gelap', 'gelap-2', 'gelap-3', 'emas', 'emas-muda', 'oker', 'bintang'],
   ],
   [
     'Di atas latar gelap',
@@ -41,6 +30,7 @@ const KELOMPOK_WARNA = [
       'info-teks',
       'info-teks-2',
       'kuning',
+      'kuning-teks',
       'buka',
     ],
   ],
@@ -53,17 +43,19 @@ const KELOMPOK_WARNA = [
   ],
 ];
 
-const UKURAN = [11, 12, 13, 14, 15, 17, 18, 22, 24, 28, 34, 40, 46, 56];
+const UKURAN = [11, 12, 13, 14, 15, 16, 17, 18, 22, 24, 26, 28, 34, 40, 46, 56];
 const KELAS_UKURAN = {
   11: 'text-11',
   12: 'text-12',
   13: 'text-13',
   14: 'text-14',
   15: 'text-15',
+  16: 'text-16',
   17: 'text-17',
   18: 'text-18',
   22: 'text-22',
   24: 'text-24',
+  26: 'text-26',
   28: 'text-28',
   34: 'text-34',
   40: 'text-40',
@@ -129,7 +121,7 @@ const ContohToken = () => (
   <main className="latar-titik min-h-screen p-6">
     <div className="mx-auto flex max-w-isi flex-col gap-6">
       <header>
-        <p className="text-12 font-bold tracking-[0.08em] text-oker-teks uppercase">
+        <p className="text-12 font-bold tracking-[0.08em] text-oker uppercase">
           SEMENTARA · Langkah 3.1
         </p>
         <h1 className="font-judul text-40 font-extrabold">
@@ -140,44 +132,20 @@ const ContohToken = () => (
         </p>
       </header>
 
-      <Bagian judul="Pilihan kontras (Anda pilih setelah melihat di layar)">
+      <Bagian judul="Kontras yang dipilih (2026-11-30)">
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-3">
-            <h3 className="text-14 font-bold">Badge jumlah (huruf 11-12 px tebal, putih)</h3>
-            <Kontras
-              teks="putih"
-              latar="badge"
-              label="3 baru · usul #A9480F"
-              catatan="(token sekarang)"
-            />
-            <Kontras
-              teks="putih"
-              latar="data-negatif"
-              label="3 baru · kanvas #C2571A"
-              catatan="(di bawah 4,5)"
-            />
-          </div>
-          <div className="flex flex-col gap-3">
-            <h3 className="text-14 font-bold">Teks kecil oker (13-14 px tebal, di krem)</h3>
-            <Kontras
-              teks="oker-teks"
-              latar="krem"
-              label="LAPORAN & SARAN · usul #7A4B00"
-              catatan="(token sekarang)"
-            />
-            <Kontras
-              teks="sogan"
-              latar="krem"
-              label="LAPORAN & SARAN · sogan #7A3E12"
-              catatan="(pilihan lain)"
-            />
-            <Kontras
-              teks="oker"
-              latar="krem"
-              label="LAPORAN & SARAN · kanvas #9A6B12"
-              catatan="(di bawah 4,5)"
-            />
-          </div>
+          <Kontras
+            teks="putih"
+            latar="badge"
+            label="3 baru · badge #C2571A"
+            catatan="(nilai kanvas, di bawah 4,5)"
+          />
+          <Kontras
+            teks="oker"
+            latar="krem"
+            label="LAPORAN & SARAN · oker #9A6B12"
+            catatan="(nilai kanvas, di bawah 4,5)"
+          />
         </div>
       </Bagian>
 

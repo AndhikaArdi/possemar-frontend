@@ -5,6 +5,19 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
+const IMPOR_ADMIN = ['@admin', '@admin/*', '**/admin/*'];
+const IMPOR_KOMPONEN = [
+  '@components',
+  '@components/*',
+  '@pages',
+  '@pages/*',
+  '@layouts',
+  '@layouts/*',
+  '@user',
+  '@user/*',
+  ...IMPOR_ADMIN,
+];
+
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'public/mockServiceWorker.js']),
   {
@@ -28,10 +41,42 @@ export default defineConfig([
     },
   },
   {
-    // Berkas konfigurasi berjalan di Node, bukan di browser
+    files: [
+      'src/pages/user/**/*.{js,jsx}',
+      'src/pages/layouts/**/*.{js,jsx}',
+      'src/pages/components/**/*.{js,jsx}',
+      'src/routes/ruteUser.jsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: IMPOR_ADMIN, message: 'Sisi user tidak boleh mengimpor kode admin (lazy).' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/data/**/*.{js,jsx}', 'src/utils/**/*.{js,jsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: IMPOR_KOMPONEN,
+              message: 'data/ dan utils/ tidak boleh mengimpor komponen atau halaman.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['vite.config.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
-  // Harus paling akhir: mematikan aturan yang bentrok dengan Prettier
   prettier,
 ]);
