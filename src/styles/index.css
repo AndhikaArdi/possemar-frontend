@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
 /*
+ * Varian admin: kelas `admin:` aktif bila <html data-sisi="admin">
+ * Dipasang di <html>, bukan di div layout, agar juga berlaku di Modal yang dirender lewat portal.
+ */
+@custom-variant admin (&:where([data-sisi='admin'], [data-sisi='admin'] *));
+
+/*
  * Token desain PosSemar (sisi user + admin)
  * Warna memakai "static" agar semua variabel selalu ada di :root dan bisa dibaca JavaScript
  * (halaman contoh token, peta Leaflet). Palet bawaan Tailwind dimatikan.
@@ -140,6 +146,7 @@
 
   /* Sudut */
   --radius-lencana: 4px; /* lencana skor, sel heatmap */
+  --radius-label: 6px;
   --radius-tombol: 8px; /* tombol dan chip kecil */
   --radius-isian: 10px; /* isian, pilihan, menu */
   --radius-kotak: 12px; /* kartu admin, kotak kecil user */

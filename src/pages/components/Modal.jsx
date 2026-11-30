@@ -1,0 +1,110 @@
+import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+
+const YANG_BISA_DIFOKUS =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
+  'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const daftarFokus = (wadah) => (wadah ? [...wadah.querySelectorAll(YANG_BISA_DIFOKUS)] : []);
+
+const LEBAR = {
+  sedang: 'max-w-[480px] admin:max-w-[500px]',
+  besar: 'max-w-[640px]',
+};
+
+const Modal = ({
+  terbuka,
+  onTutup,
+  judul,
+  lebar = 'sedang',
+  bahaya = false,
+  tutupSaatKlikLuar = true,
+  children,
+}) => {
+  const refPanel = useRef(null);
+  const idJudul = useId();
+
+  useEffect(() => {
+    if (!terbuka) return undefined;
+    const pemicu = document.activeElement;
+    const akar = document.getElementById('root');
+    const overflowLama = document.body.style.overflow;
+    akar?.setAttribute('inert', '');
+    document.body.style.overflow = 'hidden';
+
+    const panel = refPanel.current;
+    const awal = panel?.querySelector('[data-fokus-awal]') ?? daftarFokus(panel)[0] ?? panel;
+    awal?.focus();
+
+    return () => {
+      akar?.removeAttribute('inert');
+      document.body.style.overflow = overflowLama;
+      if (pemicu instanceof HTMLElement) pemicu.focus();
+    };
+  }, [terbuka]);
+
+  if (!terbuka) return null;
+
+  const tanganiTombol = (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      onTutup();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const daftar = daftarFokus(refPanel.current);
+    if (daftar.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const pertama = daftar[0];
+    const terakhir = daftar[daftar.length - 1];
+    const aktif = document.activeElement;
+    if (e.shiftKey && (aktif === pertama || aktif === refPanel.current)) {
+      e.preventDefault();
+      terakhir.focus();
+    } else if (!e.shiftKey && (aktif === terakhir || aktif === refPanel.current)) {
+      e.preventDefault();
+      pertama.focus();
+    }
+  };
+
+  const tanganiKlikLapisan = (e) => {
+    if (tutupSaatKlikLuar && e.target === e.currentTarget) onTutup();
+  };
+
+  return createPortal(
+    <div
+      data-testid="lapisan-modal"
+      onMouseDown={tanganiKlikLapisan}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
+    >
+      <div
+        ref={refPanel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={idJudul}
+        tabIndex={-1}
+        onKeyDown={tanganiTombol}
+        className={`relative flex max-h-[calc(100vh-32px)] w-full flex-col gap-4 overflow-y-auto rounded-panel bg-putih p-7 text-teks shadow-dialog focus:outline-none admin:gap-3.5 admin:rounded-dialog admin:p-[22px] admin:shadow-dialog-admin ${LEBAR[lebar]} ${bahaya ? 'border-t-[6px] border-bahaya' : ''}`}
+      >
+        <h2 id={idJudul} className="pr-10 text-22 font-extrabold admin:text-18">
+          {judul}
+        </h2>
+        {children}
+        {/* Di akhir DOM agar urutan Tab dimulai dari isi dialog; tampil di pojok kanan atas */}
+        <button
+          type="button"
+          onClick={onTutup}
+          aria-label="Tutup"
+          className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full text-18 text-teks-2 hover:bg-gading hover:text-teks admin:rounded-tombol"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+export default Modal;
