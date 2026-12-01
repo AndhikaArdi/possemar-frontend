@@ -16,6 +16,10 @@ const ruteSementara = import.meta.env.DEV
         path: '/contoh-identitas',
         lazy: async () => ({ Component: (await import('@pages/contoh/ContohIdentitas')).default }),
       },
+      {
+        path: '/contoh-tata-letak',
+        lazy: async () => ({ Component: (await import('@pages/contoh/ContohTataLetak')).default }),
+      },
     ]
   : [];
 

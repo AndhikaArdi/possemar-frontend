@@ -1,4 +1,5 @@
 const UKURAN = {
+  kecil: { ikon: 32, teks: 'text-18' },
   navbar: { ikon: 40, teks: 'text-22' },
   footer: { ikon: 40, teks: 'text-26' },
   besar: { ikon: 56, teks: 'text-40' },

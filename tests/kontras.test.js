@@ -85,6 +85,7 @@ const PASANGAN_TEKS = [
   ['putih', 'data-positif', 'teks putih di sel biru tua'],
   ['teks', 'data-netral', 'teks gelap di netral'],
   ['teks', 'data-tengah', 'teks gelap di titik tengah skala'],
+  ['emas', 'gelap', 'aksara Jawa di footer (16 px)'],
 ];
 
 // Teks besar (>= 24 px, atau >= 18,66 px tebal): minimal 3:1
@@ -101,6 +102,7 @@ const PASANGAN_GRAFIS = [
   ['bintang', 'putih', 'ikon bintang rating'],
   ['sogan', 'krem', 'cincin fokus keyboard di latar'],
   ['sogan', 'putih', 'cincin fokus keyboard di kartu'],
+  ['sogan', 'chip-aktif', 'ikon notifikasi balasan laporan'],
 ];
 
 const PASANGAN_DITERIMA = [

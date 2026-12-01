@@ -15,3 +15,7 @@ export const inisial = (nama) => {
 
 export const indeksWarnaAvatar = (id) =>
   Math.abs(Math.trunc(Number(id) || 0)) % JUMLAH_WARNA_AVATAR;
+
+// Foto pengguna dari GET /saya : {jenis: 'unggahan'|'google'|'inisial', url, inisial}.
+// Mengembalikan URL untuk FotoOrang, atau null bila memakai inisial.
+export const urlFoto = (foto) => (foto && foto.jenis !== 'inisial' ? (foto.url ?? null) : null);

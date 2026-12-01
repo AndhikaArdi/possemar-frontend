@@ -52,6 +52,7 @@
   --color-teks-terang-2: #c9b9a3;
   --color-label-terang: #a8957e;
   --color-garis-gelap: #4a3424;
+  --color-garis-gelap-2: #6b5440; /* lingkaran ikon media sosial di footer */
   --color-garis-aktif: #6b4a2e;
 
   /* Status */
@@ -214,9 +215,9 @@
   background-size: 26px 26px;
 }
 
-/* Varian rapat untuk sidebar Profil */
+/* Varian rapat untuk sidebar Profil (kanvas: latar putih) */
 @utility latar-titik-rapat {
-  background-color: var(--color-krem);
+  background-color: var(--color-putih);
   background-image: radial-gradient(rgb(201 162 39 / 0.16) 1.6px, transparent 2px);
   background-size: 22px 22px;
 }

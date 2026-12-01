@@ -2,7 +2,7 @@ import { warnaSkor } from '@helpers/warnaSkor';
 
 const BatangSkor = ({ label, skor, keterangan, netral = false, teksKosong = '—' }) => {
   const kosong = skor === null || skor === undefined;
-  const warna = netral ? (kosong ? 'garis-tombol' : 'teks') : warnaSkor(skor);
+  const warna = netral ? (kosong ? 'garis-tombol' : 'sogan') : warnaSkor(skor);
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between gap-2 text-14">

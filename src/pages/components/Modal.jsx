@@ -12,11 +12,23 @@ const LEBAR = {
   besar: 'max-w-[640px]',
 };
 
+const TAMPILAN = {
+  tengah: {
+    lapisan: 'items-center justify-center p-4',
+    panel:
+      'max-h-[calc(100vh-32px)] rounded-panel p-7 admin:gap-3.5 admin:rounded-dialog ' +
+      'admin:p-[22px] admin:shadow-dialog-admin',
+  },
+  samping: { lapisan: 'items-stretch justify-end', panel: 'h-full max-w-[340px] p-6' },
+  penuh: { lapisan: 'items-stretch', panel: 'h-full p-5' },
+};
+
 const Modal = ({
   terbuka,
   onTutup,
   judul,
   lebar = 'sedang',
+  tampilan = 'tengah',
   bahaya = false,
   tutupSaatKlikLuar = true,
   children,
@@ -73,11 +85,13 @@ const Modal = ({
     if (tutupSaatKlikLuar && e.target === e.currentTarget) onTutup();
   };
 
+  const t = TAMPILAN[tampilan];
+
   return createPortal(
     <div
       data-testid="lapisan-modal"
       onMouseDown={tanganiKlikLapisan}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
+      className={`fixed inset-0 z-50 flex bg-overlay ${t.lapisan}`}
     >
       <div
         ref={refPanel}
@@ -86,7 +100,7 @@ const Modal = ({
         aria-labelledby={idJudul}
         tabIndex={-1}
         onKeyDown={tanganiTombol}
-        className={`relative flex max-h-[calc(100vh-32px)] w-full flex-col gap-4 overflow-y-auto rounded-panel bg-putih p-7 text-teks shadow-dialog focus:outline-none admin:gap-3.5 admin:rounded-dialog admin:p-[22px] admin:shadow-dialog-admin ${LEBAR[lebar]} ${bahaya ? 'border-t-[6px] border-bahaya' : ''}`}
+        className={`relative flex w-full flex-col gap-4 overflow-y-auto bg-putih text-teks shadow-dialog focus:outline-none ${t.panel} ${tampilan === 'tengah' ? LEBAR[lebar] : ''} ${bahaya ? 'border-t-[6px] border-bahaya' : ''}`}
       >
         <h2 id={idJudul} className="pr-10 text-22 font-extrabold admin:text-18">
           {judul}

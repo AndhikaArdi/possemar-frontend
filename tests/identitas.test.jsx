@@ -92,6 +92,11 @@ describe('warnaSkor dan BatangSkor (ambang P-02)', () => {
     expect(screen.getByText('45')).toBeInTheDocument();
   });
 
+  it('BatangSkor netral (panel Peta Wilayah) memakai sogan, bukan warna teks (D-92)', () => {
+    render(<BatangSkor label="Parkir" skor={45} netral />);
+    expect(screen.getByTestId('isi-batang')).toHaveAttribute('data-warna', 'sogan');
+  });
+
   it('BatangSkor tanpa skor: batang kosong + "—"', () => {
     render(<BatangSkor label="Layanan keuangan" skor={null} />);
     expect(screen.getByTestId('isi-batang')).toHaveStyle({ width: '0%' });
