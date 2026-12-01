@@ -1,0 +1,161 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90mD:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend[39m
+
+[90mstderr[2m | tests/rute.test.jsx[2m > [22m[2mrouter admin (lazy)[2m > [22m[2mRingkasan tampil di /dashboard-admin
+[22m[39mError: Failed to resolve import "./IkonAdmin" from "src/pages/admin/components/Sidebar.jsx". Does the file exist?
+    at TransformPluginContext._formatLog [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:8865:39[90m)[39m
+    at TransformPluginContext.error [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:8862:14[90m)[39m
+    at resolveId [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:26552:18[90m)[39m
+    at async [90mfile:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:26651:23
+    at async Promise.all (index 7)
+    at async TransformPluginContext.transform [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:26624:4[90m)[39m
+    at async EnvironmentPluginContainer.transform [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:8636:14[90m)[39m
+    at async loadAndTransform [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/chunks/node.js:20112:26[90m)[39m {
+  cause: [90mundefined[39m,
+  __vitest_rollup_error__: {
+    plugin: [32m'vite:import-analysis'[39m,
+    id: [32m'D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/src/pages/admin/components/Sidebar.jsx'[39m,
+    loc: {
+      file: [32m'D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/src/pages/admin/components/Sidebar.jsx'[39m,
+      line: [33m8[39m,
+      column: [33m22[39m
+    },
+    frame: [32m'6  |  import { queryFilter } from "@/utils/hooks/useFilterUrl";\n'[39m +
+      [32m'7  |  import { useMenuTombol } from "@hooks/useMenuTombol";\n'[39m +
+      [32m'8  |  import IkonAdmin from "./IkonAdmin";\n'[39m +
+      [32m'   |                         ^\n'[39m +
+      [32m'9  |  var _jsxFileName = "D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/src/pages/admin/components/Sid...\n'[39m +
+      [32m'10 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";'[39m
+  },
+  runnerError: Error: RunnerError
+      at reviveInvokeError [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/module-runner.js:547:64[90m)[39m
+      at Object.invoke [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/module-runner.js:562:33[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+      at async VitestModuleRunner.getModuleInformation [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/module-runner.js:1202:7[90m)[39m
+      at async request [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/module-runner.js:1219:83[90m)[39m
+      at D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/src/pages/admin/LayoutAdmin.jsx:6:1
+      at async VitestModuleEvaluator._runInlinedModule [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvitest[24m/dist/module-evaluator.js:261:4[90m)[39m
+      at async VitestModuleRunner.directRequest [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/module-runner.js:1262:59[90m)[39m
+      at async VitestModuleRunner.cachedRequest [90m(file:///D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/[39mnode_modules/[4mvite[24m/dist/node/module-runner.js:1169:73[90m)[39m
+      at Object.lazy (D:/punya_andhika/semester_9/kp/projects/possemar/possemar-frontend/src/routes/ruteAdmin.jsx:5:52)
+}
+
+ [31m❯[39m tests/rute.test.jsx [2m([22m[2m10 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m8 skipped[39m[2m)[22m[33m 3108[2mms[22m[39m
+   [2m[90m↓[39m[22m router sisi user [2m(5)[22m
+     [2m[90m↓[39m[22m Beranda tampil di /
+     [2m[90m↓[39m[22m rute tak dikenal menampilkan 404 user
+     [2m[90m↓[39m[22m halaman yang sengaja tidak dibuat (/tentang) menampilkan 404 user
+     [2m[90m↓[39m[22m halaman yang sengaja tidak dibuat (/cara-skor) menampilkan 404 user
+     [2m[90m↓[39m[22m halaman yang sengaja tidak dibuat (/privasi) menampilkan 404 user
+   [31m❯[39m router admin (lazy) [2m(2)[22m
+[31m     [31m×[31m Ringkasan tampil di /dashboard-admin[39m[33m 3065[2mms[22m[39m
+     [2m[90m↓[39m[22m rute admin tak dikenal menampilkan 404 admin, bukan 404 user
+   [32m✓[39m errorElement (GalatRute) [2m(3)[22m
+     [2m[90m↓[39m[22m galat saat merender menampilkan "Terjadi kesalahan" + Muat ulang
+     [2m[90m↓[39m[22m 404 yang dilempar loader menampilkan "Halaman tidak ditemukan"
+     [32m✓[39m galat di area admin menawarkan kembali ke Ringkasan[32m 39[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/rute.test.jsx[2m > [22mrouter admin (lazy)[2m > [22mRingkasan tampil di /dashboard-admin
+[31m[1mTestingLibraryElementError[22m: Unable to find role="heading" and name "Ringkasan"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<main[31m
+      [33mclass[31m=[32m"flex min-h-screen items-center justify-center p-6 bg-krem"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"w-full max-w-[560px] rounded-kartu border border-garis bg-putih p-10 text-center shadow-kartu"[31m
+      [36m>[31m
+        [36m<h1[31m
+          [33mclass[31m=[32m"text-22 font-extrabold"[31m
+        [36m>[31m
+          [0mTerjadi kesalahan[0m
+        [36m</h1>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"mt-2 text-15 text-teks-2"[31m
+        [36m>[31m
+          [0mHalaman ini gagal dimuat. Coba muat ulang halaman.[0m
+        [36m</p>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"mt-6 flex flex-wrap justify-center gap-3"[31m
+        [36m>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"inline-flex min-h-11 items-center rounded-full px-6 text-14 font-bold no-underline bg-sogan text-putih hover:bg-sogan-tua"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mMuat ulang[0m
+          [36m</button>[31m
+          [36m<a[31m
+            [33mclass[31m=[32m"inline-flex min-h-11 items-center rounded-full px-6 text-14 font-bold no-underline border border-garis-tombol bg-putih text-teks hover:bg-gading"[31m
+            [33mdata-discover[31m=[32m"true"[31m
+            [33mhref[31m=[32m"/dashboard-admin"[31m
+          [36m>[31m
+            [0mKembali ke Ringkasan[0m
+          [36m</a>[31m
+        [36m</div>[31m
+      [36m</div>[31m
+    [36m</main>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<main[31m
+      [33mclass[31m=[32m"flex min-h-screen items-center justify-center p-6 bg-krem"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"w-full max-w-[560px] rounded-kartu border border-garis bg-putih p-10 text-center shadow-kartu"[31m
+      [36m>[31m
+        [36m<h1[31m
+          [33mclass[31m=[32m"text-22 font-extrabold"[31m
+        [36m>[31m
+          [0mTerjadi kesalahan[0m
+        [36m</h1>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"mt-2 text-15 text-teks-2"[31m
+        [36m>[31m
+          [0mHalaman ini gagal dimuat. Coba muat ulang halaman.[0m
+        [36m</p>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"mt-6 flex flex-wrap justify-center gap-3"[31m
+        [36m>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"inline-flex min-h-11 items-center rounded-full px-6 text-14 font-bold no-underline bg-sogan text-putih hover:bg-sogan-tua"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mMuat ulang[0m
+          [36m</button>[31m
+          [36m<a[31m
+            [33mclass[31m=[32m"inline-flex min-h-11 items-center rounded-full px-6 text-14 font-bold no-underline border border-garis-tombol bg-putih text-teks hover:bg-gading"[31m
+            [33mdata-discover[31m=[32m"true"[31m
+            [33mhref[31m=[32m"/dashboard-admin"[31m
+          [36m>[31m
+            [0mKembali ke Ringkasan[0m
+          [36m</a>[31m
+        [36m</div>[31m
+      [36m</div>[31m
+    [36m</main>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m tests/rute.test.jsx:[2m50:20[22m[39m
+    [90m 48|[39m     [34mtampilkan[39m([32m'/dashboard-admin'[39m)[33m;[39m
+    [90m 49|[39m     [34mexpect[39m(
+    [90m 50|[39m       await screen.findByRole('heading', { name: 'Ringkasan' }, { time…
+    [90m   |[39m                    [31m^[39m
+    [90m 51|[39m     )[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 52|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m8 skipped[39m[90m (10)[39m
+[2m   Start at [22m 11:05:54
+[2m   Duration [22m 9.58s[2m (tests 61%, environment 25%, import 6%, setup 5%, transform 4%)[22m
+

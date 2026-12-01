@@ -3,7 +3,9 @@ import { ASPEK, cariAspek } from '@data/aspek';
 import { AKSARA_POSSEMAR } from '@data/aksaraJawa';
 import { KECAMATAN, cariKecamatan, cariKecamatanKode } from '@data/kecamatan';
 import { KONTAK, MEDIA_SOSIAL } from '@data/kanal';
+import { LABEL_PERAN, MENU_ADMIN, menuAktif, menuUntukPeran, PERAN } from '@data/menuAdmin';
 import { MENU_PROFIL } from '@data/menuProfil';
+import { FILTER_BAWAAN, PERIODE, SUMBER } from '@data/periode';
 
 describe('data/aspek', () => {
   it('10 aspek publik tanpa `lainnya`, urutan fitur_beranda.md 3', () => {
@@ -102,5 +104,40 @@ describe('data/kanal, aksaraJawa, menuProfil', () => {
       'Akun & keamanan',
     ]);
     expect(MENU_PROFIL.every((m) => m.ke.startsWith('/profil'))).toBe(true);
+  });
+});
+
+describe('data/menuAdmin dan data/periode', () => {
+  it('lima kelompok menu sisi_admin.md 5, semua tujuan di bawah /dashboard-admin', () => {
+    expect(MENU_ADMIN.map((g) => g.judul)).toEqual([
+      null,
+      'Analisis',
+      'Data',
+      'Moderasi',
+      'Pengaturan',
+    ]);
+    const semua = MENU_ADMIN.flatMap((g) => g.item);
+    expect(semua.every((i) => i.ke.startsWith('/dashboard-admin'))).toBe(true);
+    expect(semua.every((i) => i.peran.every((p) => PERAN.includes(p)))).toBe(true);
+    expect(Object.keys(LABEL_PERAN)).toEqual([...PERAN]);
+  });
+
+  it('menuUntukPeran membuang kelompok kosong', () => {
+    expect(menuUntukPeran('pemantau').map((g) => g.judul)).toEqual([null, 'Analisis', 'Data']);
+    expect(menuUntukPeran('peran-lain')).toEqual([]);
+  });
+
+  it('menuAktif: Ringkasan persis, menu lain termasuk halaman turunan', () => {
+    const [ringkasan] = MENU_ADMIN[0].item;
+    const aspek = MENU_ADMIN[1].item.find((i) => i.kunci === 'aspek');
+    expect(menuAktif(ringkasan, '/dashboard-admin')).toBe(true);
+    expect(menuAktif(ringkasan, '/dashboard-admin/wilayah')).toBe(false);
+    expect(menuAktif(aspek, '/dashboard-admin/aspek/jam_operasional')).toBe(true);
+  });
+
+  it('periode dan sumber mengikuti kontrak_api.md 3, bawaan 12 bulan dan semua', () => {
+    expect(PERIODE.map((p) => p.nilai)).toEqual(['12b', '90h', '30h', 'semua']);
+    expect(SUMBER.map((s) => s.nilai)).toEqual(['semua', 'google', 'web']);
+    expect(FILTER_BAWAAN).toEqual({ periode: '12b', sumber: 'semua' });
   });
 });

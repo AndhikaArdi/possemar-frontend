@@ -1,13 +1,14 @@
 const UKURAN = {
-  kecil: { ikon: 32, teks: 'text-18' },
+  kecil: { ikon: 32, teks: 'text-18' }, // navbar ponsel (fitur_navbar.md 4)
+  sidebar: { ikon: 34, teks: 'text-19' }, // sidebar admin (artboard Ringkasan)
   navbar: { ikon: 40, teks: 'text-22' },
   footer: { ikon: 40, teks: 'text-26' },
   besar: { ikon: 56, teks: 'text-40' },
 };
 
-export const IkonPosSemar = ({ ukuran = 40, garisEmas = ukuran >= 40 }) => (
+export const IkonPosSemar = ({ ukuran = 40, garisEmas = ukuran >= 40, latar = 'fill-gelap' }) => (
   <svg aria-hidden="true" width={ukuran} height={ukuran} viewBox="0 0 40 40" className="shrink-0">
-    <rect width="40" height="40" rx="10" className="fill-gelap" />
+    <rect width="40" height="40" rx="10" className={latar} />
     {garisEmas && (
       <rect
         x="3.5"

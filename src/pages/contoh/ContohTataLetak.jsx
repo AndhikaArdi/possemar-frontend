@@ -3,6 +3,8 @@ import Tombol from '@components/Tombol';
 import { PENGGUNA_CONTOH } from '@apis/mock/dataContoh';
 import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import { aturSesiContoh, useSesi } from '@hooks/useSesi';
+import { aturPeranContoh, useSesiAdmin } from '@hooks/useSesiAdmin';
+import { LABEL_PERAN, PERAN } from '@data/menuAdmin';
 import Footer from '@layouts/components/Footer';
 import Navbar from '@layouts/components/Navbar';
 
@@ -16,6 +18,7 @@ const Judul = ({ children }) => (
 
 const ContohTataLetak = () => {
   const sesi = useSesi();
+  const sesiAdmin = useSesiAdmin();
   const notif = useNotifikasiTerbaru(true);
 
   return (
@@ -38,6 +41,20 @@ const ContohTataLetak = () => {
           <span className="text-13 text-teks-2">
             Ponsel: perkecil jendela di bawah 1024 px (DevTools, mode perangkat).
           </span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-kotak border border-garis bg-putih p-4">
+          <span className="text-14">
+            Peran admin contoh:{' '}
+            <strong>{sesiAdmin.admin ? LABEL_PERAN[sesiAdmin.admin.peran] : 'keluar'}</strong>
+          </span>
+          {PERAN.map((p) => (
+            <Tombol key={p} ukuran="kecil" varian="sekunder" onClick={() => aturPeranContoh(p)}>
+              {LABEL_PERAN[p]}
+            </Tombol>
+          ))}
+          <Link to="/dashboard-admin" className="text-14 font-bold text-sogan underline">
+            Buka Dashboard Admin
+          </Link>
         </div>
       </div>
 

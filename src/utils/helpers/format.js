@@ -39,3 +39,14 @@ export const potongTeks = (teks, maks) => {
   const huruf = Array.from(teks ?? '');
   return huruf.length > maks ? `${huruf.slice(0, maks).join('').trimEnd()}…` : huruf.join('');
 };
+
+export const tanggalPendek = (iso) => {
+  const waktu = new Date(iso);
+  if (Number.isNaN(waktu.getTime())) return '';
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: ZONA,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(waktu);
+};

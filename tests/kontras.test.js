@@ -86,6 +86,8 @@ const PASANGAN_TEKS = [
   ['teks', 'data-netral', 'teks gelap di netral'],
   ['teks', 'data-tengah', 'teks gelap di titik tengah skala'],
   ['emas', 'gelap', 'aksara Jawa di footer (16 px)'],
+  ['emas-muda', 'gelap', 'lencana "Admin" di sidebar (11 px)'],
+  ['putih', 'gelap-2', 'menu sidebar admin aktif'],
 ];
 
 // Teks besar (>= 24 px, atau >= 18,66 px tebal): minimal 3:1

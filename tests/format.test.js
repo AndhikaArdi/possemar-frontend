@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { urlFoto } from '@helpers/avatar';
-import { potongTeks, tanggalPanjang, waktuRelatif } from '@helpers/format';
+import { potongTeks, tanggalPanjang, tanggalPendek, waktuRelatif } from '@helpers/format';
 import { pathInternal } from '@helpers/tautan';
 
 const SEKARANG = new Date('2026-11-30T03:00:00Z');
@@ -27,6 +27,13 @@ describe('waktuRelatif (WIB)', () => {
 describe('tanggalPanjang', () => {
   it('memakai nama bulan Indonesia dan zona WIB', () => {
     expect(tanggalPanjang('2026-11-27T20:00:00Z')).toBe('28 November 2026');
+  });
+});
+
+describe('tanggalPendek', () => {
+  it('"12 Nov 2026" untuk bilah atas admin (WIB)', () => {
+    expect(tanggalPendek('2026-11-11T18:00:00Z')).toBe('12 Nov 2026');
+    expect(tanggalPendek('salah')).toBe('');
   });
 });
 

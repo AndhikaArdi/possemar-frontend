@@ -1,7 +1,15 @@
-import { useLayoutEffect } from 'react';
-import { Outlet } from 'react-router';
+import { useLayoutEffect, useState } from 'react';
+import { Outlet, useNavigate } from 'react-router';
+import Modal from '@components/Modal';
+import { useSesiAdmin } from '@hooks/useSesiAdmin';
+import LewatiKeKonten from '@layouts/components/LewatiKeKonten';
+import Sidebar from './components/Sidebar';
 
 const LayoutAdmin = () => {
+  const [laci, setLaci] = useState(false);
+  const sesi = useSesiAdmin();
+  const navigate = useNavigate();
+
   useLayoutEffect(() => {
     const html = document.documentElement;
     html.dataset.sisi = 'admin';
@@ -10,11 +18,43 @@ const LayoutAdmin = () => {
     };
   }, []);
 
+  const keluar = () => {
+    setLaci(false);
+    sesi.keluar();
+    navigate('/dashboard-admin/masuk');
+  };
+
+  const isiSidebar = (diLaci) => (
+    <Sidebar
+      admin={sesi.admin}
+      jumlahAntrean={sesi.jumlahAntrean}
+      onKeluar={keluar}
+      onPilih={diLaci ? () => setLaci(false) : undefined}
+      diLaci={diLaci}
+    />
+  );
+
   return (
-    <div className="flex min-h-screen flex-col bg-krem text-14 tabular-nums">
-      <main id="konten-admin" tabIndex={-1} className="flex flex-1 flex-col p-6 focus:outline-none">
-        <Outlet />
-      </main>
+    <div className="flex min-h-screen bg-krem text-14 text-teks tabular-nums">
+      <LewatiKeKonten />
+      <aside
+        aria-label="Menu admin"
+        className="sticky top-0 hidden h-screen w-[264px] shrink-0 overflow-y-auto bg-gelap px-3.5 py-5 text-teks-terang lg:block"
+      >
+        {isiSidebar(false)}
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Outlet context={{ bukaMenu: () => setLaci(true) }} />
+      </div>
+      <Modal
+        terbuka={laci}
+        onTutup={() => setLaci(false)}
+        judul="Menu admin"
+        judulTersembunyi
+        tampilan="laci"
+      >
+        {isiSidebar(true)}
+      </Modal>
     </div>
   );
 };

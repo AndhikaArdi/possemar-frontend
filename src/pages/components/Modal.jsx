@@ -16,11 +16,25 @@ const TAMPILAN = {
   tengah: {
     lapisan: 'items-center justify-center p-4',
     panel:
-      'max-h-[calc(100vh-32px)] rounded-panel p-7 admin:gap-3.5 admin:rounded-dialog ' +
-      'admin:p-[22px] admin:shadow-dialog-admin',
+      'max-h-[calc(100vh-32px)] rounded-panel bg-putih p-7 text-teks admin:gap-3.5 ' +
+      'admin:rounded-dialog admin:p-[22px] admin:shadow-dialog-admin',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
   },
-  samping: { lapisan: 'items-stretch justify-end', panel: 'h-full max-w-[340px] p-6' },
-  penuh: { lapisan: 'items-stretch', panel: 'h-full p-5' },
+  samping: {
+    lapisan: 'items-stretch justify-end',
+    panel: 'h-full max-w-[340px] bg-putih p-6 text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
+  penuh: {
+    lapisan: 'items-stretch',
+    panel: 'h-full bg-putih p-5 text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
+  laci: {
+    lapisan: 'items-stretch justify-start',
+    panel: 'h-full max-w-[280px] bg-gelap px-3.5 py-5 text-teks-terang',
+    tutup: 'text-teks-terang hover:bg-gelap-2 hover:text-putih',
+  },
 };
 
 const Modal = ({
@@ -29,6 +43,7 @@ const Modal = ({
   judul,
   lebar = 'sedang',
   tampilan = 'tengah',
+  judulTersembunyi = false,
   bahaya = false,
   tutupSaatKlikLuar = true,
   children,
@@ -100,9 +115,12 @@ const Modal = ({
         aria-labelledby={idJudul}
         tabIndex={-1}
         onKeyDown={tanganiTombol}
-        className={`relative flex w-full flex-col gap-4 overflow-y-auto bg-putih text-teks shadow-dialog focus:outline-none ${t.panel} ${tampilan === 'tengah' ? LEBAR[lebar] : ''} ${bahaya ? 'border-t-[6px] border-bahaya' : ''}`}
+        className={`relative flex w-full flex-col gap-4 overflow-y-auto shadow-dialog focus:outline-none ${t.panel} ${tampilan === 'tengah' ? LEBAR[lebar] : ''} ${bahaya ? 'border-t-[6px] border-bahaya' : ''}`}
       >
-        <h2 id={idJudul} className="pr-10 text-22 font-extrabold admin:text-18">
+        <h2
+          id={idJudul}
+          className={judulTersembunyi ? 'sr-only' : 'pr-10 text-22 font-extrabold admin:text-18'}
+        >
           {judul}
         </h2>
         {children}
@@ -111,7 +129,7 @@ const Modal = ({
           type="button"
           onClick={onTutup}
           aria-label="Tutup"
-          className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full text-18 text-teks-2 hover:bg-gading hover:text-teks admin:rounded-tombol"
+          className={`absolute top-4 right-4 flex size-10 items-center justify-center rounded-full text-18 admin:rounded-tombol ${t.tutup}`}
         >
           <span aria-hidden="true">✕</span>
         </button>

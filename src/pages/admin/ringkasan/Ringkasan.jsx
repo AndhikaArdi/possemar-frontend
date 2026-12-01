@@ -1,9 +1,36 @@
-// SEMENTARA: penanda rute. Isi Ringkasan dibangun di Langkah 6.6.
-const Ringkasan = () => (
-  <section>
-    <h1 className="text-22 font-extrabold">Ringkasan</h1>
-    <p className="mt-1 text-14 text-teks-2">Isi Ringkasan dibangun di Langkah 6.6.</p>
-  </section>
-);
+import { useState } from 'react';
+import { DIPERBARUI_CONTOH } from '@apis/mock/dataContoh';
+import Modal from '@components/Modal';
+import { PERIODE, SUMBER } from '@data/periode';
+import { useFilterUrl } from '@hooks/useFilterUrl';
+import HalamanAdmin from '@admin/components/HalamanAdmin';
+
+const Ringkasan = () => {
+  const { periode, sumber } = useFilterUrl();
+  const [ekspor, setEkspor] = useState(false);
+  const labelPeriode = PERIODE.find((p) => p.nilai === periode).label;
+  const labelSumber = SUMBER.find((s) => s.nilai === sumber).label;
+
+  return (
+    <HalamanAdmin
+      eyebrow="Dashboard Admin · Kota Semarang"
+      judul="Ringkasan"
+      filter
+      diperbaruiPada={import.meta.env.DEV ? DIPERBARUI_CONTOH : null}
+      onEkspor={() => setEkspor(true)}
+    >
+      <section className="rounded-kotak border border-garis bg-putih p-5">
+        <h2 className="text-17 font-extrabold">Isi Ringkasan dibangun di Langkah 6.6</h2>
+        <p className="mt-1 text-14 text-teks-2">
+          Filter aktif: <strong className="text-teks">{labelPeriode}</strong> · sumber{' '}
+          <strong className="text-teks">{labelSumber}</strong>
+        </p>
+      </section>
+      <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor laporan">
+        <p className="text-14 text-teks-2">Dialog Ekspor dibangun di Fase 6.</p>
+      </Modal>
+    </HalamanAdmin>
+  );
+};
 
 export default Ringkasan;

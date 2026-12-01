@@ -3,6 +3,7 @@ import { useId } from 'react';
 const LABEL = {
   form: 'text-13 font-bold',
   filter: 'text-12 font-bold text-teks-2',
+  samping: 'text-13 text-teks-2',
 };
 
 const KolomPilihan = ({
@@ -24,7 +25,9 @@ const KolomPilihan = ({
   const dijelaskan = [idKeterangan, idGalat].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div
+      className={`${gayaLabel === 'samping' ? 'flex items-center gap-2' : 'flex flex-col gap-1.5'} ${className}`}
+    >
       <label htmlFor={idKolom} className={labelTersembunyi ? 'sr-only' : LABEL[gayaLabel]}>
         {label}
       </label>

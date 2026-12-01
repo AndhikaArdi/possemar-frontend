@@ -51,3 +51,9 @@ export const buatNotifikasiContoh = () => [
 ];
 
 export const JUMLAH_PESAN_BELUM_DIBACA_CONTOH = 1;
+
+export const ADMIN_CONTOH = { id: 3, nama: 'Rina Admin', email: 'rina@example.com' };
+
+export const JUMLAH_ANTREAN_CONTOH = 23;
+
+export const DIPERBARUI_CONTOH = '2026-11-12T03:00:00Z';
