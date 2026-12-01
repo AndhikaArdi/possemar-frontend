@@ -1,0 +1,36 @@
+import { useState } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
+import { useSesi } from '@hooks/useSesi';
+import Footer from './components/Footer';
+import LewatiKeKonten from './components/LewatiKeKonten';
+import Navbar from './components/Navbar';
+
+const LayoutUser = () => {
+  const [heroTerlihat, setHeroTerlihat] = useState(null);
+  const { pathname } = useLocation();
+  const sesi = useSesi();
+  const notif = useNotifikasiTerbaru(sesi.status === 'login');
+  const tampilCari = pathname !== '/' || heroTerlihat === false;
+
+  return (
+    <div className="latar-titik flex min-h-screen flex-col text-15">
+      <LewatiKeKonten />
+      <Navbar
+        sesi={sesi}
+        tampilCari={tampilCari}
+        notifikasi={notif.notifikasi}
+        jumlahNotifBelumDibaca={notif.jumlahBelumDibaca}
+        onTandaiDibaca={notif.tandaiDibaca}
+        onTandaiSemua={notif.tandaiSemuaDibaca}
+        onKeluar={sesi.keluar}
+      />
+      <main id="konten" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+        <Outlet context={{ setHeroTerlihat }} />
+      </main>
+      <Footer diperbaruiPada={null} />
+    </div>
+  );
+};
+
+export default LayoutUser;

@@ -1,0 +1,37 @@
+import GalatRute from '@components/GalatRute';
+import MemuatRute from '@components/MemuatRute';
+import { MENU_PROFIL } from '@data/menuProfil';
+import LayoutProfil from '@layouts/LayoutProfil';
+import LayoutUser from '@layouts/LayoutUser';
+import Beranda from '@user/beranda/Beranda';
+import ProfilSementara from '@user/profil/ProfilSementara';
+import TidakDitemukan from '@user/TidakDitemukan';
+import { butuhLoginUser } from './penjaga';
+
+const ruteUser = [
+  {
+    path: '/',
+    Component: LayoutUser,
+    ErrorBoundary: GalatRute,
+    HydrateFallback: MemuatRute,
+    children: [
+      { index: true, Component: Beranda },
+      { path: '*', Component: TidakDitemukan },
+    ],
+  },
+  {
+    path: '/profil',
+    Component: LayoutProfil,
+    loader: butuhLoginUser,
+    ErrorBoundary: GalatRute,
+    HydrateFallback: MemuatRute,
+
+    children: MENU_PROFIL.map((m) =>
+      m.ke === '/profil'
+        ? { index: true, Component: ProfilSementara }
+        : { path: m.ke.replace('/profil/', ''), Component: ProfilSementara },
+    ),
+  },
+];
+
+export default ruteUser;
