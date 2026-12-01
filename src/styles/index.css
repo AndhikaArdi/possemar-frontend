@@ -263,3 +263,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+.peta-possemar .leaflet-container {
+  font-family: var(--font-sans);
+  background-color: var(--color-kerangka-2);
+}
+
+.peta-possemar .leaflet-control-attribution {
+  font-size: 11px;
+  color: var(--color-teks-isi);
+}
+
+.peta-possemar .leaflet-control-attribution a {
+  color: var(--color-sogan);
+}
