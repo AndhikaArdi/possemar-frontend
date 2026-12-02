@@ -1,5 +1,3 @@
-// SEMENTARA: pencocok rute + penjalan handler tiruan, tanpa bergantung pada MSW.
-// Dipakai adaptor MSW (handlers.js) di browser dan langsung oleh tes Vitest.
 import { G, GalatMock, galat } from './bantu';
 
 const PERAN = { P: 'pemantau', A: 'admin', S: 'superuser' };
@@ -39,7 +37,6 @@ export const adminDariToken = (db, token) => {
   return a && a.aktif && a.versi_token === Number(cocok[2]) ? a : null;
 };
 
-// Peran rute admin ('PAS', 'AS', 'S'); null = tanpa token (A-01)
 const periksaAdmin = (r, admin, token) => {
   if (r.peran === undefined || r.peran === null) return;
   if (!admin) throw token ? G.sesiBerakhir() : G.belumMasuk();

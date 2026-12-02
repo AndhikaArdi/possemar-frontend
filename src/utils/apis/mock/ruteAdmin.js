@@ -1,6 +1,3 @@
-// SEMENTARA: endpoint admin A-01 … A-87 untuk MSW, persis
-// rancangan_pendukung/bentuk_respons_admin.md (disetujui 2026-12-02). Fungsi murni seperti
-// ruteUser.js. `peran` tiap rute diperiksa layani.js: P pemantau · A admin · S superuser.
 import { cariAspek } from '@data/aspek';
 import { KECAMATAN, cariKecamatan } from '@data/kecamatan';
 import { labelTopik } from '@data/laporan';
@@ -375,7 +372,6 @@ const galatBerjalan = (db, job) =>
     pekerjaan: { id: job.id, jenis: job.jenis, tahap: job.tahap, mulai: job.mulai },
   });
 
-// Kunci bersama (PA-14): aksi kantor pos ditolak bila pekerjaan data sedang berjalan
 const periksaKunciData = (db) => {
   const job = pekerjaanBerjalan(db);
   if (job && KUNCI_PEKERJAAN.includes(job.jenis)) throw galatBerjalan(db, job);
@@ -497,7 +493,6 @@ const dataKecamatan = (db, kec, ini, lalu) => {
   };
 };
 
-// Baris A-25 untuk semua kantor pos tampil
 const barisKantor = (db, ini, lalu, aspek, admin) => {
   const perhatian = new Set(
     perluPerhatian(kelompokPerhatian(db, ini, lalu), lalu)

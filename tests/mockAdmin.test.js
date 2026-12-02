@@ -4,7 +4,6 @@ import { layani } from '@apis/mock/layani';
 import { RUTE_ADMIN, tokenAdmin } from '@apis/mock/ruteAdmin';
 import { RUTE_USER, tokenUntuk } from '@apis/mock/ruteUser';
 
-// Kunci objek bersama, persis rancangan_pendukung/bentuk_respons_admin.md 2
 const KUNCI = {
   Filter: ['periode', 'sumber', 'dari', 'sampai', 'lalu_dari', 'lalu_sampai'],
   Angka: ['nilai', 'n', 'perubahan'],

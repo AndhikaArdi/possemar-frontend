@@ -1,5 +1,3 @@
-// SEMENTARA: ukuran analisis admin untuk MSW (fitur_admin_data_analitik.md 3–5, PA-01).
-// Satu modul untuk semua halaman admin, seperti rencana statistikAdmin.js di backend.
 import { ASPEK } from '@data/aspek';
 import { ulasanTampil } from './db';
 
@@ -13,7 +11,6 @@ const awalHariWib = (ms) => Math.floor((ms + WIB_MS) / HARI_MS) * HARI_MS - WIB_
 const iso = (ms) => new Date(ms).toISOString();
 const satu = (x) => Math.round(x * 10) / 10;
 
-// Rentang periode (PA-01): 30h/90h termasuk hari ini; 12b bergulir; lalu = sama panjang sebelumnya
 export const rentangPeriode = (periode, sekarang) => {
   if (periode === 'semua') return { dari: null, sampai: sekarang, lalu: null };
   let dari;
@@ -72,7 +69,6 @@ export const persenNegatif = (h) => {
 
 const selisih = (a, b) => (a === null || b === null || b === undefined ? null : satu(a - b));
 
-// SebutanAspek (bentuk_respons_admin.md 2.3); `lalu` = daftar ulasan periode lalu (boleh null)
 export const sebutanAspek = (kode, daftar, lalu) => {
   const h = hitungSebutan(daftar, kode);
   const skor = skorDari(h);
@@ -151,7 +147,6 @@ export const titikTren = (kode) => (bulanIni) => {
   };
 };
 
-// Pasangan "perlu perhatian" (fitur_admin_data_analitik.md 5), tanpa batas jumlah
 export const perluPerhatian = (kelompok, lalu) => {
   const hasil = [];
   kelompok.forEach(({ jenis, id, nama, daftar, daftarLalu }) => {

@@ -69,7 +69,6 @@ const cekUlasan = (u) => {
   expect(Object.keys(u.saya).sort()).toEqual(['membantu', 'milik_saya']);
 };
 
-// Tidak ada nilai `undefined` di mana pun: field tidak pernah dihilangkan
 const tanpaUndefined = (nilai) => {
   if (nilai === undefined) return false;
   if (Array.isArray(nilai)) return nilai.every(tanpaUndefined);
@@ -273,7 +272,6 @@ describe('akun', () => {
   it('tanpa token → BELUM_MASUK; token tidak berlaku → SESI_BERAKHIR (endpoint login)', () => {
     expect(minta('GET', '/saya').body.galat.kode).toBe('BELUM_MASUK');
     expect(minta('GET', '/saya', { token: 'palsu' }).body.galat.kode).toBe('SESI_BERAKHIR');
-    // Endpoint terbuka memperlakukan token tidak berlaku sebagai tamu
     expect(minta('GET', '/kantor-pos/1', { token: 'palsu' }).status).toBe(200);
   });
 

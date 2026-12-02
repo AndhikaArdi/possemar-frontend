@@ -1,6 +1,3 @@
-// SEMENTARA: simulasi pekerjaan latar belakang untuk MSW (Perbarui Data, Update Analisis,
-// Tambah kantor pos, Persetujuan tempat). Kemajuan dihitung dari lama berjalan setiap kali
-// dibaca (polling), jadi tidak perlu timer. Durasi dipendekkan agar mudah dicoba.
 import { ASPEK } from '@data/aspek';
 import { VERSI_ANALISIS, VERSI_LAMA } from './dbAdmin';
 
@@ -45,7 +42,6 @@ const tahapPada = (job, t) => {
   return tahap;
 };
 
-// Ulasan yang perlu dianalisis (fitur_update_analisis.md 3), dengan alasannya
 export const perluDianalisis = (db, mode = 'biasa') =>
   db.ulasan
     .filter((u) => !u.hilang_pada && !u.disembunyikan_admin_pada)

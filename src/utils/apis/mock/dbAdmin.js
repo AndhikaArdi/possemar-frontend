@@ -1,6 +1,3 @@
-// SEMENTARA (Fase 4–7): pelengkap basis data tiruan untuk sisi admin. SEMUA KARANGAN:
-// akun admin contoh, target scraping, laporan, pekerjaan, dan log. Dipanggil buatDb().
-
 const HARI_MS = 24 * 60 * 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString();
 
