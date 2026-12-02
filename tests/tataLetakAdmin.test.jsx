@@ -1,14 +1,13 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { bacaFilter, queryFilter } from '@hooks/useFilterUrl';
-import { aturPeranContoh } from '@hooks/useSesiAdmin';
 import ruteAdmin from '@routes/ruteAdmin';
+import { masukAdminUji, tampilkanRute } from './bantuUji';
 
-const tampilkan = async (alamat) => {
-  const router = createMemoryRouter([ruteAdmin], { initialEntries: [alamat] });
-  render(<RouterProvider router={router} />);
+const tampilkan = async (alamat, peran = 'superuser') => {
+  await masukAdminUji(peran);
+  const router = tampilkanRute([ruteAdmin], alamat);
   await screen.findByRole('navigation', { name: 'Navigasi admin' });
   return router;
 };
@@ -18,14 +17,9 @@ const menuTampil = () =>
     .getAllByRole('link')
     .map((a) => a.dataset.kunci);
 
-afterEach(() => {
-  window.sessionStorage.clear();
-});
-
-describe('Sidebar: menu per peran (sisi_admin.md 2, 5)', () => {
+describe('Sidebar: menu per peran', () => {
   it('Superuser melihat semua menu termasuk Pengaturan', async () => {
-    aturPeranContoh('superuser');
-    await tampilkan('/dashboard-admin');
+    await tampilkan('/dashboard-admin', 'superuser');
     expect(menuTampil()).toEqual([
       'ringkasan',
       'wilayah',
@@ -42,8 +36,7 @@ describe('Sidebar: menu per peran (sisi_admin.md 2, 5)', () => {
   });
 
   it('Admin: tanpa Akun Admin dan Log Aktivitas (kelompok Pengaturan hilang)', async () => {
-    aturPeranContoh('admin');
-    await tampilkan('/dashboard-admin');
+    await tampilkan('/dashboard-admin', 'admin');
     expect(menuTampil()).toEqual([
       'ringkasan',
       'wilayah',
@@ -58,8 +51,7 @@ describe('Sidebar: menu per peran (sisi_admin.md 2, 5)', () => {
   });
 
   it('Pemantau: analisis + Pembaruan Data saja, tanpa Kantor Pos & Target dan Moderasi', async () => {
-    aturPeranContoh('pemantau');
-    await tampilkan('/dashboard-admin');
+    await tampilkan('/dashboard-admin', 'pemantau');
     expect(menuTampil()).toEqual([
       'ringkasan',
       'wilayah',
@@ -73,15 +65,13 @@ describe('Sidebar: menu per peran (sisi_admin.md 2, 5)', () => {
   });
 
   it('badge Moderasi menampilkan jumlah antrean (maks. "9+")', async () => {
-    aturPeranContoh('admin');
-    await tampilkan('/dashboard-admin');
+    await tampilkan('/dashboard-admin', 'admin');
     const moderasi = screen.getByRole('link', { name: /Moderasi/ });
-    expect(moderasi).toHaveTextContent('9+');
+    expect(await within(moderasi).findByText('9+')).toBeInTheDocument();
   });
 
   it('menu aktif: Ringkasan hanya di /dashboard-admin, Per Kantor Pos juga di halaman detail', async () => {
-    aturPeranContoh('superuser');
-    await tampilkan('/dashboard-admin/kantor-pos/5');
+    await tampilkan('/dashboard-admin/kantor-pos/5', 'superuser');
     const nav = screen.getByRole('navigation', { name: 'Navigasi admin' });
     expect(within(nav).getByRole('link', { name: 'Per Kantor Pos' })).toHaveAttribute(
       'aria-current',
@@ -128,8 +118,7 @@ describe('FilterGlobal: Periode dan Sumber di URL', () => {
 
   it('filter ikut dibawa tautan sidebar dan bertahan setelah tombol Kembali', async () => {
     const user = userEvent.setup();
-    aturPeranContoh('superuser');
-    const router = await tampilkan('/dashboard-admin');
+    const router = await tampilkan('/dashboard-admin', 'superuser');
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Periode' }), '90h');
     await user.click(screen.getByRole('button', { name: 'Google' }));
 
@@ -138,16 +127,14 @@ describe('FilterGlobal: Periode dan Sumber di URL', () => {
       'href',
       '/dashboard-admin/wilayah?periode=90h&sumber=google',
     );
-    // Halaman non-analisis tidak membawa filter
+
     expect(within(nav).getByRole('link', { name: 'Pembaruan Data' })).toHaveAttribute(
       'href',
       '/dashboard-admin/pembaruan',
     );
 
     await user.click(within(nav).getByRole('link', { name: 'Peta Wilayah' }));
-    expect(
-      await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Peta Wilayah' })).toBeInTheDocument();
     await act(() => router.navigate(-1));
     expect(await screen.findByRole('combobox', { name: 'Periode' })).toHaveValue('90h');
     expect(screen.getByRole('button', { name: 'Google' })).toHaveAttribute('aria-pressed', 'true');
@@ -157,9 +144,8 @@ describe('FilterGlobal: Periode dan Sumber di URL', () => {
 describe('Kartu nama admin dan laci ponsel', () => {
   it('kartu nama membuka menu Profil saya / Keluar dengan keyboard; Keluar mengosongkan sesi', async () => {
     const user = userEvent.setup();
-    aturPeranContoh('admin');
-    await tampilkan('/dashboard-admin');
-    const kartu = screen.getByRole('button', { name: /Rina Admin/ });
+    await tampilkan('/dashboard-admin', 'admin');
+    const kartu = screen.getByRole('button', { name: /Rina Contoh/ });
     expect(kartu).toHaveTextContent('Admin');
     kartu.focus();
     await user.keyboard('{ArrowDown}');
@@ -178,15 +164,15 @@ describe('Kartu nama admin dan laci ponsel', () => {
     await user.click(kartu);
     await user.click(screen.getByRole('menuitem', { name: 'Keluar' }));
     expect(
-      await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' }),
+      await screen.findByRole('heading', { name: 'Masuk Dashboard Admin' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Rina Admin/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Rina Contoh/ })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('possemar.token.admin')).toBeNull();
   });
 
   it('< 1024 px: tombol garis tiga membuka laci berisi menu, Esc menutup', async () => {
     const user = userEvent.setup();
-    aturPeranContoh('pemantau');
-    await tampilkan('/dashboard-admin');
+    await tampilkan('/dashboard-admin', 'pemantau');
     await user.click(screen.getByRole('button', { name: 'Buka menu admin' }));
     const laci = screen.getByRole('dialog', { name: 'Menu admin' });
     const menu = within(laci).getByRole('navigation', { name: 'Navigasi admin' });
@@ -197,15 +183,12 @@ describe('Kartu nama admin dan laci ponsel', () => {
 
   it('memilih menu di laci menutup laci', async () => {
     const user = userEvent.setup();
-    aturPeranContoh('superuser');
-    await tampilkan('/dashboard-admin');
+    await tampilkan('/dashboard-admin', 'superuser');
     await user.click(screen.getByRole('button', { name: 'Buka menu admin' }));
     const laci = screen.getByRole('dialog', { name: 'Menu admin' });
     await user.click(within(laci).getByRole('link', { name: 'Log Aktivitas' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Log Aktivitas' })).toBeInTheDocument();
   });
 });
 

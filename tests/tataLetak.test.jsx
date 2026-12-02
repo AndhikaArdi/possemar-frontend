@@ -1,25 +1,70 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
+import { MemoryRouter } from 'react-router';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PENGGUNA_CONTOH } from '@apis/mock/dataContoh';
-import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import Footer from '@layouts/components/Footer';
 import Navbar from '@layouts/components/Navbar';
 import ruteUser from '@routes/ruteUser';
+import { masukUserUji, tampilkanRute } from './bantuUji';
 
+const PENGGUNA = {
+  id: 7,
+  nama_tampilan: 'Budi Santoso',
+  jumlah_ulasan: 4,
+  foto: { jenis: 'inisial', url: null, inisial: 'BS' },
+};
 const TAMU = { status: 'tamu', pengguna: null, jumlahPesanBelumDibaca: 0 };
-const LOGIN = { status: 'login', pengguna: PENGGUNA_CONTOH, jumlahPesanBelumDibaca: 1 };
+const LOGIN = { status: 'login', pengguna: PENGGUNA, jumlahPesanBelumDibaca: 1 };
+
+const jamLalu = (jam) => new Date(Date.now() - jam * 60 * 60 * 1000).toISOString();
+const notif = (id, isi, tautan, dibaca, jam) => ({
+  id,
+  jenis: tautan === '/profil/pesan' ? 'balasan_laporan' : 'ulasan_disembunyikan',
+  isi,
+  tautan,
+  dibaca_pada: dibaca ? jamLalu(jam - 1) : null,
+  dibuat_pada: jamLalu(jam),
+});
+const NOTIFIKASI = [
+  notif(105, 'Tim PosSemar membalas laporan Anda tentang Saran fitur.', '/profil/pesan', false, 2),
+  notif(
+    104,
+    'Ulasan Anda untuk Kantor Pos F disembunyikan oleh admin.',
+    '/profil/ulasan',
+    false,
+    26,
+  ),
+  notif(
+    103,
+    'Tim PosSemar membalas laporan Anda tentang Ulasan bermasalah.',
+    '/profil/pesan',
+    true,
+    300,
+  ),
+  notif(102, 'Ulasan Anda untuk Kantor Pos C tampil kembali.', '/profil/ulasan', true, 500),
+  notif(
+    101,
+    'Tim PosSemar membalas laporan Anda tentang Masalah akun.',
+    '/profil/pesan',
+    true,
+    650,
+  ),
+];
 
 const NavbarLogin = ({ onKeluar = () => {} }) => {
-  const n = useNotifikasiTerbaru(true);
+  const [daftar, setDaftar] = useState(NOTIFIKASI);
+  const tandai = (id) =>
+    setDaftar((d) =>
+      d.map((n) => (id === undefined || n.id === id ? { ...n, dibaca_pada: jamLalu(0) } : n)),
+    );
   return (
     <Navbar
       sesi={LOGIN}
-      notifikasi={n.notifikasi}
-      jumlahNotifBelumDibaca={n.jumlahBelumDibaca}
-      onTandaiDibaca={n.tandaiDibaca}
-      onTandaiSemua={n.tandaiSemuaDibaca}
+      notifikasi={daftar}
+      jumlahNotifBelumDibaca={daftar.filter((n) => !n.dibaca_pada).length}
+      onTandaiDibaca={(id) => tandai(id)}
+      onTandaiSemua={() => tandai(undefined)}
       onKeluar={onKeluar}
     />
   );
@@ -32,7 +77,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Navbar: tiga keadaan (fitur_navbar.md 2)', () => {
+describe('Navbar: tiga keadaan', () => {
   it('1. tamu di Beranda selama Hero terlihat: tanpa kolom cari', () => {
     denganRouter(<Navbar sesi={TAMU} tampilCari={false} />);
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
@@ -88,7 +133,7 @@ describe('Navbar: tiga keadaan (fitur_navbar.md 2)', () => {
   });
 
   it('nama lebih dari 16 karakter dipotong, nama lengkap di title', () => {
-    const panjang = { ...PENGGUNA_CONTOH, nama_tampilan: 'Raden Ayu Kusumawardhani' };
+    const panjang = { ...PENGGUNA, nama_tampilan: 'Raden Ayu Kusumawardhani' };
     denganRouter(<Navbar sesi={{ ...LOGIN, pengguna: panjang }} />);
     const tombol = screen.getByRole('button', { name: /Menu akun/ });
     expect(tombol).toHaveTextContent('Raden Ayu Kusuma…');
@@ -162,7 +207,7 @@ describe('MenuAkun: keyboard (pola menu button)', () => {
   });
 });
 
-describe('Lonceng dan panel notifikasi (fitur_notifikasi_pesan.md 3.1)', () => {
+describe('Lonceng dan panel notifikasi', () => {
   it('desktop: panel 5 notifikasi, Tandai semua dibaca, Esc menutup', async () => {
     const user = userEvent.setup();
     denganRouter(<NavbarLogin />);
@@ -192,7 +237,7 @@ describe('Lonceng dan panel notifikasi (fitur_notifikasi_pesan.md 3.1)', () => {
     expect(screen.getByRole('button', { name: 'Notifikasi, 1 belum dibaca' })).toBeInTheDocument();
   });
 
-  it('ponsel (< 1024 px): panel layar penuh berupa dialog modal (P-12)', async () => {
+  it('ponsel (< 1024 px): panel layar penuh berupa dialog modal', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const user = userEvent.setup();
     denganRouter(<NavbarLogin />);
@@ -203,7 +248,7 @@ describe('Lonceng dan panel notifikasi (fitur_notifikasi_pesan.md 3.1)', () => {
   });
 });
 
-describe('Navbar ponsel: menu garis tiga (P-12)', () => {
+describe('Navbar ponsel: menu garis tiga', () => {
   it('tamu: Let’s Review, Peta Wilayah, Masuk', async () => {
     const user = userEvent.setup();
     denganRouter(<Navbar sesi={TAMU} />);
@@ -249,7 +294,7 @@ describe('Navbar ponsel: menu garis tiga (P-12)', () => {
   });
 });
 
-describe('Footer (fitur_footer.md 2)', () => {
+describe('Footer', () => {
   it('tautan statis menuju rute 404, media sosial ke /kanal/*, tahun otomatis', () => {
     denganRouter(<Footer />);
     const nav = screen.getByRole('navigation', { name: 'Tautan footer' });
@@ -279,8 +324,7 @@ describe('Footer (fitur_footer.md 2)', () => {
 });
 
 describe('LayoutUser dan LayoutProfil lewat router', () => {
-  const tampilkan = (alamat) =>
-    render(<RouterProvider router={createMemoryRouter(ruteUser, { initialEntries: [alamat] })} />);
+  const tampilkan = (alamat) => tampilkanRute(ruteUser, alamat);
 
   it('Beranda: kolom cari tersembunyi selama Hero terlihat, muncul setelah terlewati', async () => {
     let lapor;
@@ -311,7 +355,8 @@ describe('LayoutUser dan LayoutProfil lewat router', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
-  it('Profil: sidebar tanpa navbar/footer, menu aktif ditandai, rute tak dikenal 404', async () => {
+  it('Profil: sidebar tanpa navbar/footer, menu aktif ditandai', async () => {
+    await masukUserUji();
     tampilkan('/profil/ulasan');
     expect(await screen.findByRole('heading', { name: 'Ulasan saya' })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Menu profil' });

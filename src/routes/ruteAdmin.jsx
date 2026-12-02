@@ -1,8 +1,21 @@
 import GalatRute from '@components/GalatRute';
 import MemuatRute from '@components/MemuatRute';
-import { butuhAdmin } from './penjaga';
+import { MENU_ADMIN } from '@data/menuAdmin';
+import { butuhAdmin, butuhPeran, hanyaTamuAdmin } from './penjaga';
 
 const muat = (impor) => async () => ({ Component: (await impor()).default });
+
+const PERAN_MENU = Object.fromEntries(
+  MENU_ADMIN.flatMap((g) => g.item).map((m) => [m.kunci, m.peran]),
+);
+const jagaMenu = (kunci) => butuhPeran(...PERAN_MENU[kunci]);
+
+const sementara = (path, judul, loader = butuhAdmin) => ({
+  path,
+  loader,
+  handle: { judul },
+  lazy: muat(() => import('@admin/HalamanSementaraAdmin')),
+});
 
 const ruteAdmin = {
   path: '/dashboard-admin',
@@ -10,11 +23,40 @@ const ruteAdmin = {
   HydrateFallback: MemuatRute,
   children: [
     {
+      path: 'masuk',
+      loader: hanyaTamuAdmin,
+      lazy: muat(() => import('@admin/MasukAdminSementara')),
+    },
+    {
       loader: butuhAdmin,
       lazy: muat(() => import('@admin/LayoutAdmin')),
       children: [
-        { index: true, lazy: muat(() => import('@admin/ringkasan/Ringkasan')) },
-        { path: '*', lazy: muat(() => import('@admin/TidakDitemukanAdmin')) },
+        {
+          lazy: async () => ({ ErrorBoundary: (await import('@admin/GalatAdmin')).default }),
+          children: [
+            {
+              index: true,
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/ringkasan/Ringkasan')),
+            },
+            sementara('wilayah', 'Peta Wilayah'),
+            sementara('aspek/:aspek', 'Analisis per Aspek'),
+            sementara('kantor-pos', 'Per Kantor Pos'),
+            sementara('kantor-pos/:id', 'Detail Kantor Pos'),
+            sementara('ulasan', 'Jelajah Ulasan'),
+            sementara('pembaruan', 'Pembaruan Data'),
+            sementara('data-kantor-pos', 'Kantor Pos & Target', jagaMenu('data-kantor-pos')),
+            sementara('moderasi', 'Moderasi', jagaMenu('moderasi')),
+            sementara('akun', 'Akun Admin', jagaMenu('akun')),
+            sementara('log', 'Log Aktivitas', jagaMenu('log')),
+            sementara('saya', 'Profil saya'),
+            {
+              path: '*',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/TidakDitemukanAdmin')),
+            },
+          ],
+        },
       ],
     },
   ],

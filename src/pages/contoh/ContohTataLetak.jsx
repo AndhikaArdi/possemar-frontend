@@ -1,14 +1,16 @@
 import { Link } from 'react-router';
+import { AKUN_CONTOH } from '@apis/mock/db';
+import { AKUN_ADMIN_CONTOH } from '@apis/mock/dbAdmin';
 import Tombol from '@components/Tombol';
-import { PENGGUNA_CONTOH } from '@apis/mock/dataContoh';
+import { useMasukAdmin } from '@hooks/data/admin/akun';
+import { useMasuk } from '@hooks/data/akun';
 import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
-import { aturSesiContoh, useSesi } from '@hooks/useSesi';
-import { aturPeranContoh, useSesiAdmin } from '@hooks/useSesiAdmin';
-import { LABEL_PERAN, PERAN } from '@data/menuAdmin';
+import { useSesi } from '@hooks/useSesi';
+import { useSesiAdmin } from '@hooks/useSesiAdmin';
+import { LABEL_PERAN } from '@data/menuAdmin';
 import Footer from '@layouts/components/Footer';
 import Navbar from '@layouts/components/Navbar';
 
-const SESI_LOGIN = { status: 'login', pengguna: PENGGUNA_CONTOH, jumlahPesanBelumDibaca: 1 };
 const SESI_TAMU = { status: 'tamu', pengguna: null, jumlahPesanBelumDibaca: 0 };
 const kosong = () => {};
 
@@ -19,7 +21,9 @@ const Judul = ({ children }) => (
 const ContohTataLetak = () => {
   const sesi = useSesi();
   const sesiAdmin = useSesiAdmin();
-  const notif = useNotifikasiTerbaru(true);
+  const notif = useNotifikasiTerbaru(sesi.status === 'login');
+  const masuk = useMasuk();
+  const masukAdmin = useMasukAdmin();
 
   return (
     <div className="latar-titik min-h-screen pb-10 [&_header]:static">
@@ -27,11 +31,24 @@ const ContohTataLetak = () => {
         <h1 className="font-judul text-28 font-extrabold">Contoh tata letak user (sementara)</h1>
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-kotak border border-garis bg-putih p-4">
           <span className="text-14">
-            Sesi contoh di halaman asli: <strong>{sesi.status}</strong>
+            Sesi user: <strong>{sesi.status}</strong>
+            {sesi.pengguna && ` (${sesi.pengguna.nama_tampilan})`}
           </span>
-          <Tombol ukuran="kecil" onClick={() => aturSesiContoh(sesi.status !== 'login')}>
-            {sesi.status === 'login' ? 'Jadikan tamu' : 'Jadikan login'}
-          </Tombol>
+          {sesi.status === 'login' ? (
+            <Tombol ukuran="kecil" onClick={() => sesi.keluar()}>
+              Keluar
+            </Tombol>
+          ) : (
+            <Tombol
+              ukuran="kecil"
+              memproses={masuk.isPending}
+              onClick={() =>
+                masuk.mutate({ email: AKUN_CONTOH.email, kata_sandi: AKUN_CONTOH.kataSandi })
+              }
+            >
+              Masuk sebagai {AKUN_CONTOH.email}
+            </Tombol>
+          )}
           <Link to="/" className="text-14 font-bold text-sogan underline">
             Buka Beranda
           </Link>
@@ -44,16 +61,31 @@ const ContohTataLetak = () => {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-kotak border border-garis bg-putih p-4">
           <span className="text-14">
-            Peran admin contoh:{' '}
-            <strong>{sesiAdmin.admin ? LABEL_PERAN[sesiAdmin.admin.peran] : 'keluar'}</strong>
+            Sesi admin: <strong>{sesiAdmin.status}</strong>
+            {sesiAdmin.admin && ` (${LABEL_PERAN[sesiAdmin.admin.peran]})`}
           </span>
-          {PERAN.map((p) => (
-            <Tombol key={p} ukuran="kecil" varian="sekunder" onClick={() => aturPeranContoh(p)}>
-              {LABEL_PERAN[p]}
+          {sesiAdmin.status === 'tamu' ? (
+            AKUN_ADMIN_CONTOH.map((a) => (
+              <Tombol
+                key={a.email}
+                ukuran="kecil"
+                varian="sekunder"
+                memproses={masukAdmin.isPending && masukAdmin.variables?.email === a.email}
+                onClick={() => masukAdmin.mutate({ email: a.email, kata_sandi: a.kataSandi })}
+              >
+                {a.email}
+              </Tombol>
+            ))
+          ) : (
+            <Tombol ukuran="kecil" varian="sekunder" onClick={() => sesiAdmin.keluar()}>
+              Keluar admin
             </Tombol>
-          ))}
+          )}
           <Link to="/dashboard-admin" className="text-14 font-bold text-sogan underline">
             Buka Dashboard Admin
+          </Link>
+          <Link to="/dashboard-admin/moderasi" className="text-14 font-bold text-sogan underline">
+            Buka Moderasi
           </Link>
         </div>
       </div>
@@ -71,14 +103,20 @@ const ContohTataLetak = () => {
       <div className="mx-auto max-w-isi px-6">
         <Judul>3-4. Login: klik foto + nama (menu akun) dan lonceng (panel notifikasi)</Judul>
       </div>
-      <Navbar
-        sesi={SESI_LOGIN}
-        notifikasi={notif.notifikasi}
-        jumlahNotifBelumDibaca={notif.jumlahBelumDibaca}
-        onTandaiDibaca={notif.tandaiDibaca}
-        onTandaiSemua={notif.tandaiSemuaDibaca}
-        onKeluar={kosong}
-      />
+      {sesi.status === 'login' ? (
+        <Navbar
+          sesi={sesi}
+          notifikasi={notif.notifikasi}
+          jumlahNotifBelumDibaca={notif.jumlahBelumDibaca}
+          onTandaiDibaca={notif.tandaiDibaca}
+          onTandaiSemua={notif.tandaiSemuaDibaca}
+          onKeluar={kosong}
+        />
+      ) : (
+        <p className="mx-auto max-w-isi px-6 text-14 text-teks-2">
+          Masuk dulu dengan tombol di atas untuk melihat keadaan ini.
+        </p>
+      )}
 
       <div className="mx-auto max-w-isi px-6">
         <Judul>Status login belum diketahui (kerangka)</Judul>

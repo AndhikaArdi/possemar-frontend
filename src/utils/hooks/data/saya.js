@@ -1,9 +1,68 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as api from '@apis/saya';
 import { kunciQuery } from '@apis/kunciQuery';
+import { gantiTokenUser, keluarUser, muatUlangSesiUser, perbaruiPengguna } from '@stores/sesiUser';
 import { opsiHalaman, useMutasi } from './bantu';
 
 const k = kunciQuery.saya;
+
+const useSegarkanPublik = () => {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: kunciQuery.publik.semua });
+};
+
+export const useUbahProfil = () => {
+  const segarkanPublik = useSegarkanPublik();
+  return useMutation({
+    mutationFn: api.ubahProfil,
+    onSuccess: (isi) => {
+      perbaruiPengguna(isi.data);
+      return segarkanPublik();
+    },
+  });
+};
+
+export const useHapusAkun = () =>
+  useMutation({ mutationFn: api.hapusAkun, onSuccess: () => keluarUser() });
+
+export const useUnggahFotoProfil = () => {
+  const segarkanPublik = useSegarkanPublik();
+  return useMutation({
+    mutationFn: (foto) => api.unggahFotoProfil(foto),
+    onSuccess: (isi) => {
+      perbaruiPengguna({ foto: isi.data.foto });
+      return segarkanPublik();
+    },
+  });
+};
+
+export const useHapusFotoProfil = () => {
+  const segarkanPublik = useSegarkanPublik();
+  return useMutation({
+    mutationFn: () => api.hapusFotoProfil(),
+    onSuccess: () => Promise.all([muatUlangSesiUser(), segarkanPublik()]),
+  });
+};
+
+export const useGantiKataSandi = () =>
+  useMutation({
+    mutationFn: api.gantiKataSandi,
+    onSuccess: (isi) => gantiTokenUser(isi.data.token),
+  });
+
+export const useHubungkanGoogle = () =>
+  useMutation({ mutationFn: api.hubungkanGoogle, onSuccess: (isi) => perbaruiPengguna(isi.data) });
+
+export const useSimpanLokasi = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.simpanLokasi,
+    onSuccess: (isi) => {
+      perbaruiPengguna({ lokasi_tersimpan: isi.data.lokasi_tersimpan });
+      return queryClient.invalidateQueries({ queryKey: ['publik', 'lets-review'] });
+    },
+  });
+};
 
 export const useUlasanSaya = (params, opsi) =>
   useInfiniteQuery({ ...opsiHalaman(k.ulasan(params), api.ulasan, params), ...opsi });
@@ -13,6 +72,6 @@ export const useFavorit = (params, opsi) =>
 
 const segarkanFavorit = (kantorId) => [['saya', 'favorit'], kunciQuery.publik.kantor(kantorId)];
 
-export const useTambahFavorit = () => useMutasi(api.tambahFavorit, segarkanFavorit);
+export const useTambahFavorit = () => useMutasi((id) => api.tambahFavorit(id), segarkanFavorit);
 
-export const useHapusFavorit = () => useMutasi(api.hapusFavorit, segarkanFavorit);
+export const useHapusFavorit = () => useMutasi((id) => api.hapusFavorit(id), segarkanFavorit);

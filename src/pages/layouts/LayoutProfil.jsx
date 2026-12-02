@@ -20,8 +20,8 @@ const LayoutProfil = () => {
   const pengguna = sesi.pengguna;
   const badge = { notifikasi: notif.jumlahBelumDibaca, pesan: sesi.jumlahPesanBelumDibaca };
 
-  const keluar = () => {
-    sesi.keluar();
+  const keluar = async () => {
+    await sesi.keluar();
     navigate('/');
   };
 
