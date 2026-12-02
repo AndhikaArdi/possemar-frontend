@@ -2,14 +2,15 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { msw } from 'msw/vite';
 
 // Ubah jalur relatif menjadi jalur absolut dari folder proyek
 const folder = (jalur) => fileURLToPath(new URL(jalur, import.meta.url));
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
   // GitHub Pages menyajikan repo ini di /possemar-frontend/
   base: '/possemar-frontend/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ...(command === 'serve' && mode !== 'test' ? [msw()] : [])],
   resolve: {
     alias: {
       '@routes': folder('./src/routes'),
@@ -32,4 +33,4 @@ export default defineConfig({
     setupFiles: ['./tests/setup.js'],
     include: ['tests/**/*.test.{js,jsx}'],
   },
-});
+}));
