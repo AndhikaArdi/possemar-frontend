@@ -1,5 +1,6 @@
 import { ASPEK } from '@data/aspek';
 import { KECAMATAN } from '@data/kecamatan';
+import { isiAdmin } from './dbAdmin';
 
 const HARI_MS = 24 * 60 * 60 * 1000;
 
@@ -424,6 +425,7 @@ export const buatDb = ({ sekarang = Date.now(), jam = () => Date.now() } = {}) =
     ),
   );
 
+  isiAdmin(db);
   return db;
 };
 

@@ -365,7 +365,14 @@ describe('ulasan dan laporan', () => {
 
   it('U-45: alasan tak dikenal 422; laporan kedua 409', () => {
     const token = tokenSari();
-    const u = db.ulasan.find((x) => x.sumber === 'google_maps' && !x.hilang_pada);
+
+    const u = db.ulasan.find(
+      (x) =>
+        x.sumber === 'google_maps' &&
+        !x.hilang_pada &&
+        !db.laporanUlasan.some((l) => l.review_id === x.id && l.pengguna_id === 8),
+    );
+
     expect(minta('POST', `/ulasan/${u.id}/laporan`, { token, body: { alasan: 'x' } }).status).toBe(
       422,
     );

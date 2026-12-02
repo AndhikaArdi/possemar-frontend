@@ -1,5 +1,10 @@
-import { G, GalatMock } from './bantu';
+// SEMENTARA: pencocok rute + penjalan handler tiruan, tanpa bergantung pada MSW.
+// Dipakai adaptor MSW (handlers.js) di browser dan langsung oleh tes Vitest.
+import { G, GalatMock, galat } from './bantu';
 
+const PERAN = { P: 'pemantau', A: 'admin', S: 'superuser' };
+
+// '/kantor-pos/:id' cocok dengan '/kantor-pos/12' → {id: '12'}
 export const cocokkanPath = (pola, path) => {
   const a = pola.split('/').filter(Boolean);
   const b = path.split('/').filter(Boolean);
@@ -17,11 +22,33 @@ const bacaToken = (header) => {
   return cocok ? cocok[1] : null;
 };
 
+// Token contoh: "contoh-user-<id>-v<versi>". Token yang tidak berlaku diabaikan di
+// endpoint terbuka (diperlakukan sebagai tamu) dan ditolak SESI_BERAKHIR di endpoint login.
 export const penggunaDariToken = (db, token) => {
   const cocok = /^contoh-user-(\d+)-v(\d+)$/.exec(token ?? '');
   if (!cocok) return null;
   const p = db.pengguna.find((x) => x.id === Number(cocok[1]));
   return p && p.versi_token === Number(cocok[2]) ? p : null;
+};
+
+// Token admin contoh: "contoh-admin-<id>-v<versi>"; akun nonaktif tidak berlaku lagi
+export const adminDariToken = (db, token) => {
+  const cocok = /^contoh-admin-(\d+)-v(\d+)$/.exec(token ?? '');
+  if (!cocok || !db.admin) return null;
+  const a = db.admin.find((x) => x.id === Number(cocok[1]));
+  return a && a.aktif && a.versi_token === Number(cocok[2]) ? a : null;
+};
+
+// Peran rute admin ('PAS', 'AS', 'S'); null = tanpa token (A-01)
+const periksaAdmin = (r, admin, token) => {
+  if (r.peran === undefined || r.peran === null) return;
+  if (!admin) throw token ? G.sesiBerakhir() : G.belumMasuk();
+  if (admin.wajib_ganti_sandi && !r.bolehWajibGanti) {
+    throw galat(403, 'WAJIB_GANTI_SANDI', 'Ganti kata sandi sementara Anda terlebih dahulu.');
+  }
+  if (![...r.peran].map((k) => PERAN[k]).includes(admin.peran)) {
+    throw G.aksesDitolak('Halaman ini tidak tersedia untuk peran Anda.');
+  }
 };
 
 const badanGalat = (g, idPermintaan) => ({
@@ -35,6 +62,8 @@ const badanGalat = (g, idPermintaan) => ({
 
 let nomor = 0;
 
+// Menjalankan satu permintaan terhadap daftar rute.
+// Hasil: {status, body, header, gambar?} atau null bila tidak ada rute yang cocok.
 export const layani = (db, rute, { method, path, query = '', header = {}, body = null }) => {
   const daftar = rute.filter((r) => r.method === method);
   let params = null;
@@ -48,12 +77,14 @@ export const layani = (db, rute, { method, path, query = '', header = {}, body =
   const idPermintaan = `contoh-${nomor}`;
   const token = bacaToken(header.authorization ?? header.Authorization);
   const pengguna = penggunaDariToken(db, token);
+  const admin = adminDariToken(db, token);
   const wajibMasuk = () => {
     if (pengguna) return pengguna;
     throw token ? G.sesiBerakhir() : G.belumMasuk();
   };
 
   try {
+    periksaAdmin(r, admin, token);
     const hasil = r.jalankan({
       db,
       params,
@@ -61,7 +92,16 @@ export const layani = (db, rute, { method, path, query = '', header = {}, body =
       body,
       pengguna,
       wajibMasuk,
+      admin,
+      kunci: header['idempotency-key'] ?? null,
     });
+    if (hasil.berkas) {
+      return {
+        status: 200,
+        berkas: hasil.berkas,
+        header: { 'Content-Disposition': `attachment; filename="${hasil.berkas.nama}"` },
+      };
+    }
     if (hasil.gambar) {
       return { status: 200, gambar: hasil.gambar, header: { 'Cache-Control': 'max-age=86400' } };
     }
