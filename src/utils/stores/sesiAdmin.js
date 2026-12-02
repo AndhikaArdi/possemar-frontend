@@ -74,7 +74,7 @@ export const gantiTokenAdmin = (token) => {
 };
 
 saatSesiBerakhir((sisi) => {
-if (sisi !== 'admin' || ['tamu', 'memuat'].includes(keadaan().status)) return;
+  if (sisi !== 'admin' || ['tamu', 'memuat'].includes(keadaan().status)) return;
   atur({ status: 'tamu', admin: null });
   hapusDataAdmin();
 });
