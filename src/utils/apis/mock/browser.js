@@ -1,13 +1,3 @@
-// SEMENTARA (Fase 4–7): menyalakan MSW di browser saat `npm run dev`.
-// Plugin msw/vite menyajikan mockServiceWorker.js hanya di server dev (tidak ikut build).
-//
-// Mode lewat alamat, sebelum tanda #, dan diingat selama tab terbuka:
-//   http://localhost:5173/possemar-frontend/?msw=lambat#/        semua jawaban 6 detik
-//   ?msw=bangun        permintaan pertama 20 detik (Render gratis baru bangun)
-//   ?msw=kuota-penuh   unggah foto ditolak 503 KUOTA_FOTO_PENUH
-//   ?msw=mati          MSW tidak dinyalakan (memakai VITE_API_URL sungguhan)
-//   ?msw=normal        kembali ke bawaan
-// Beberapa mode bisa digabung dengan koma, mis. ?msw=lambat,kuota-penuh
 import { network } from 'virtual:msw';
 import { AKUN_CONTOH, buatDb } from './db';
 import { AKUN_ADMIN_CONTOH } from './dbAdmin';

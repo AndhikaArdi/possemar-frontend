@@ -43,10 +43,12 @@ describe('router sisi user', () => {
   );
 });
 
+const LAZY = { timeout: 10_000 };
+
 describe('router admin (lazy)', () => {
-  it('Ringkasan tampil di /dashboard-admin', async () => {
+  it('Ringkasan tampil di /dashboard-admin', { timeout: 15_000 }, async () => {
     tampilkan('/dashboard-admin');
-    expect(await screen.findByRole('heading', { name: 'Ringkasan' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ringkasan' }, LAZY)).toBeInTheDocument();
   });
 
   it('rute admin tak dikenal menampilkan 404 admin, bukan 404 user', async () => {

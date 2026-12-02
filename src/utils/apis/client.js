@@ -49,6 +49,28 @@ export const buatKlien = ({
   return klien;
 };
 
+// Badan respons apa adanya: {data, meta?}. 204 tanpa badan menjadi null.
+export const isi = (respons) => (respons.status === 204 ? null : respons.data);
+
+// Satu segmen path yang aman: id atau kode (mis. aspek) di-encode
+export const ruas = (nilai) => encodeURIComponent(String(nilai));
+
+// Isian objek → FormData (foto). Larik ditulis berulang dengan nama sama (`foto`, `foto_hapus`);
+// undefined/null dilewati. Content-Type multipart beserta boundary diisi Axios sendiri.
+export const keFormData = (isian) => {
+  const form = new FormData();
+  Object.entries(isian).forEach(([nama, nilai]) => {
+    if (nilai === undefined || nilai === null) return;
+    (Array.isArray(nilai) ? nilai : [nilai]).forEach((x) => form.append(nama, x));
+  });
+  return form;
+};
+
+export const headerIdempoten = (kunci) => {
+  if (!kunci) throw new Error('Idempotency-Key wajib untuk endpoint ini');
+  return { headers: { 'Idempotency-Key': kunci } };
+};
+
 const klien = buatKlien();
 
 export default klien;

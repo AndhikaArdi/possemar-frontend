@@ -1,5 +1,3 @@
-// SEMENTARA (Fase 4–7): adaptor MSW 3 untuk rute tiruan. Hanya dimuat saat `npm run dev`
-// (lewat browser.js); tidak ikut hasil build.
 import { http, HttpResponse } from 'msw/http';
 import { bentukBaseUrl } from '@apis/client';
 import { layani } from './layani';
@@ -13,7 +11,6 @@ const tunggu = (ms) =>
 
 const BASE = bentukBaseUrl(import.meta.env.VITE_API_URL);
 
-// Isi permintaan: JSON biasa, atau multipart (foto) menjadi objek {kunci: nilai, foto: [File]}
 const bacaBadan = async (request) => {
   const jenis = request.headers.get('content-type') ?? '';
   if (jenis.includes('multipart/form-data')) {
@@ -29,8 +26,6 @@ const bacaBadan = async (request) => {
   return teks ? JSON.parse(teks) : null;
 };
 
-// Mode dari browser.js: `lambat` = semua jawaban 6 detik; `bangun` = permintaan pertama
-// 20 detik (meniru Render gratis yang baru bangun). Selain itu jeda kecil 150–400 ms.
 const buatJeda = (mode) => {
   let pertama = true;
   return () => {
@@ -66,6 +61,12 @@ export const buatHandlers = (db, mode = new Set()) => {
   return [...RUTE_USER, ...RUTE_ADMIN].map((rute) =>
     http[rute.method.toLowerCase()](`${BASE}${rute.path}`, async ({ request }) => {
       await tunggu(jeda());
+      if (mode.has('gagal')) {
+        return new HttpResponse('<!doctype html><title>502 Bad Gateway</title>', {
+          status: 502,
+          headers: { 'Content-Type': 'text/html' },
+        });
+      }
       const url = new URL(request.url);
       let body;
       try {

@@ -15,7 +15,9 @@ const IMPOR_KOMPONEN = [
   '@layouts/*',
   '@user',
   '@user/*',
-  ...IMPOR_ADMIN,
+  '@admin',
+  '@admin/*',
+  '**/pages/**',
 ];
 
 export default defineConfig([

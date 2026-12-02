@@ -1,0 +1,105 @@
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import * as api from '@apis/admin/pekerjaan';
+import { kunciQuery } from '@apis/kunciQuery';
+import { ambilData, ambilDaftar, opsiHalaman, useMutasi, useMutasiIdempoten } from '../bantu';
+
+const k = kunciQuery.admin;
+const ada = (nilai) => nilai !== undefined && nilai !== null;
+
+export const JEDA_RINCIAN_PEKERJAAN_MS = 5_000;
+const SELESAI = new Set(['selesai', 'gagal', 'dibatalkan', 'dilewati']);
+const berjalan = (q) => {
+  const status = q.state.data?.data?.status;
+  return status !== undefined && !SELESAI.has(status);
+};
+
+const SEGARKAN_PEKERJAAN = [k.pekerjaan.semua, k.statusRingkasan(), k.antreanAnalisis()];
+
+// variabel: {batas_biaya_usd?, tetap_jalankan?}. Bertanda IK.
+export const usePerbaruiData = () =>
+  useMutasiIdempoten((badan, kunci) => api.perbaruiData(badan, kunci), SEGARKAN_PEKERJAAN);
+
+// variabel: {pekerjaanId, kantorId}
+export const useSetujuiTempat = () =>
+  useMutasi(
+    ({ pekerjaanId, kantorId }) => api.setujuiTempat(pekerjaanId, kantorId),
+    [...SEGARKAN_PEKERJAAN, ['admin', 'data-kantor-pos']],
+  );
+
+// variabel: {mode?}. Bertanda IK.
+export const useJalankanAnalisis = () =>
+  useMutasiIdempoten((badan, kunci) => api.jalankanAnalisis(badan, kunci), SEGARKAN_PEKERJAAN);
+
+export const useRiwayatPekerjaan = (params, opsi) =>
+  useInfiniteQuery({ ...opsiHalaman(k.pekerjaan.daftar(params), api.daftar, params), ...opsi });
+
+export const useDetailPekerjaan = (id, opsi) =>
+  useQuery({
+    queryKey: k.pekerjaan.detail(id),
+    queryFn: ({ signal }) => api.detail(id, { signal }),
+    select: ambilData,
+    enabled: ada(id),
+    staleTime: 0,
+    refetchInterval: (q) => (berjalan(q) ? JEDA_RINCIAN_PEKERJAAN_MS : false),
+    ...opsi,
+  });
+
+// variabel: {id, paksa?}
+export const useBatalkanPekerjaan = () =>
+  useMutasi(({ id, ...badan }) => api.batalkan(id, badan), SEGARKAN_PEKERJAAN);
+
+// Tabel per Place ID → {daftar, meta: {waktu_server}}. Polling ringan dengan `sejak` diatur
+export const useTempatPekerjaan = (id, params, opsi) =>
+  useQuery({
+    queryKey: k.pekerjaan.tempat(id, params),
+    queryFn: ({ signal }) => api.tempat(id, params, { signal }),
+    select: ambilDaftar,
+    enabled: ada(id),
+    staleTime: 0,
+    ...opsi,
+  });
+
+const rincian = (queryKey, ambil, id) => ({
+  queryKey,
+  queryFn: ({ signal }) => ambil(id, { signal }),
+  select: ambilData,
+  enabled: ada(id),
+  staleTime: 0,
+});
+
+export const useBatchPekerjaan = (id, opsi) =>
+  useQuery({ ...rincian(k.pekerjaan.batch(id), api.batch, id), ...opsi });
+
+export const useTerbaruPekerjaan = (id, opsi) =>
+  useQuery({ ...rincian(k.pekerjaan.terbaru(id), api.terbaru, id), ...opsi });
+
+export const usePerubahanPekerjaan = (id, params, opsi) =>
+  useInfiniteQuery({
+    ...opsiHalaman(k.pekerjaan.perubahan(id, params), (p, o) => api.perubahan(id, p, o), params),
+    enabled: ada(id),
+    ...opsi,
+  });
+
+// Admin dan Superuser saja (Pemantau mendapat 403)
+export const useLogPekerjaan = (id, opsi) =>
+  useQuery({ ...rincian(k.pekerjaan.log(id), api.log, id), ...opsi });
+
+export const useAntreanAnalisis = (opsi) =>
+  useQuery({
+    queryKey: k.antreanAnalisis(),
+    queryFn: ({ signal }) => api.antreanAnalisis({ signal }),
+    select: ambilData,
+    ...opsi,
+  });
+
+export const usePerkembanganData = (params, opsi) =>
+  useQuery({
+    queryKey: k.perkembanganData(params),
+    queryFn: ({ signal }) => api.perkembanganData(params, { signal }),
+    select: ambilData,
+    ...opsi,
+  });
+
+// Menghitung ulang statistik semua kantor pos: semua angka admin dan publik berubah
+export const useHitungUlangStatistik = () =>
+  useMutasi(() => api.hitungUlangStatistik(), [k.semua, kunciQuery.publik.semua]);
