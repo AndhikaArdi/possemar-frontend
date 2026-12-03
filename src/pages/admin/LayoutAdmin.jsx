@@ -18,15 +18,15 @@ const LayoutAdmin = () => {
     };
   }, []);
 
-  const keluar = () => {
+  const keluar = async () => {
     setLaci(false);
-    sesi.keluar();
+    await sesi.keluar();
     navigate('/dashboard-admin/masuk');
   };
 
   const isiSidebar = (diLaci) => (
     <Sidebar
-      admin={sesi.admin}
+      admin={sesi.status === 'login' ? sesi.admin : null}
       jumlahAntrean={sesi.jumlahAntrean}
       onKeluar={keluar}
       onPilih={diLaci ? () => setLaci(false) : undefined}

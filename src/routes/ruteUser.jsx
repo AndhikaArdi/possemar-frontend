@@ -3,10 +3,11 @@ import MemuatRute from '@components/MemuatRute';
 import { MENU_PROFIL } from '@data/menuProfil';
 import LayoutProfil from '@layouts/LayoutProfil';
 import LayoutUser from '@layouts/LayoutUser';
+import MasukSementara from '@user/akun/MasukSementara';
 import Beranda from '@user/beranda/Beranda';
 import ProfilSementara from '@user/profil/ProfilSementara';
 import TidakDitemukan from '@user/TidakDitemukan';
-import { butuhLoginUser } from './penjaga';
+import { butuhLoginUser, hanyaTamuUser } from './penjaga';
 
 const ruteUser = [
   {
@@ -32,6 +33,13 @@ const ruteUser = [
         : { path: m.ke.replace('/profil/', ''), Component: ProfilSementara },
     ),
   },
+  ...['/masuk', '/daftar'].map((path) => ({
+    path,
+    Component: MasukSementara,
+    loader: hanyaTamuUser,
+    ErrorBoundary: GalatRute,
+    HydrateFallback: MemuatRute,
+  })),
 ];
 
 export default ruteUser;

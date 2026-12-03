@@ -1,46 +1,50 @@
-import { useSyncExternalStore } from 'react';
-import { JUMLAH_PESAN_BELUM_DIBACA_CONTOH, PENGGUNA_CONTOH } from '@apis/mock/dataContoh';
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { useKeluar } from '@hooks/data/akun';
+import { useJumlahBelumDibaca } from '@hooks/data/notifikasi';
+import { beritahu } from '@helpers/notifikasi';
+import { aturSaatSesiUserBerakhir, pastikanSesiUser, useSesiUserStore } from '@stores/sesiUser';
 
-const KUNCI = 'possemar-sesi-contoh';
-const pendengar = new Set();
+export const PESAN_SESI_BERAKHIR = 'Sesi Anda berakhir. Silakan masuk lagi.';
 
-const bacaContoh = () => {
-  if (!import.meta.env.DEV) return false;
-  try {
-    return window.sessionStorage.getItem(KUNCI) === 'login';
-  } catch {
-    return false;
-  }
+// Server tidak terjangkau ('galat') ditampilkan seperti tamu sampai pemeriksaan berikutnya
+const STATUS_TAMPIL = {
+  awal: 'memuat',
+  memuat: 'memuat',
+  tamu: 'tamu',
+  login: 'login',
+  galat: 'tamu',
 };
-
-export const aturSesiContoh = (login) => {
-  try {
-    if (login) window.sessionStorage.setItem(KUNCI, 'login');
-    else window.sessionStorage.removeItem(KUNCI);
-  } catch {
-    // sessionStorage bisa dimatikan peramban; sesi contoh cukup tidak tersimpan
-  }
-  pendengar.forEach((p) => p());
-};
-
-const langganan = (p) => {
-  pendengar.add(p);
-  return () => pendengar.delete(p);
-};
-
-const SESI_TAMU = Object.freeze({ status: 'tamu', pengguna: null, jumlahPesanBelumDibaca: 0 });
-const SESI_CONTOH = import.meta.env.DEV
-  ? Object.freeze({
-      status: 'login',
-      pengguna: PENGGUNA_CONTOH,
-      jumlahPesanBelumDibaca: JUMLAH_PESAN_BELUM_DIBACA_CONTOH,
-    })
-  : null;
 
 export const useSesi = () => {
-  const login = useSyncExternalStore(langganan, bacaContoh, () => false);
+  const status = useSesiUserStore((s) => s.status);
+  const pengguna = useSesiUserStore((s) => s.pengguna);
+  const login = status === 'login';
+  const jumlah = useJumlahBelumDibaca({ enabled: login });
+  const { mutateAsync: keluar } = useKeluar();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    pastikanSesiUser();
+  }, []);
+
+  // Sesi berakhir saat halaman terbuka: beri tahu; di Profil langsung ke halaman Masuk
+  useEffect(
+    () =>
+      aturSaatSesiUserBerakhir(() => {
+        beritahu.info(PESAN_SESI_BERAKHIR);
+        if (pathname.startsWith('/profil')) {
+          navigate(`/masuk?kembali=${encodeURIComponent(`${pathname}${search}`)}`);
+        }
+      }),
+    [navigate, pathname, search],
+  );
+
   return {
-    ...(login ? SESI_CONTOH : SESI_TAMU),
-    keluar: () => aturSesiContoh(false),
+    status: STATUS_TAMPIL[status],
+    pengguna,
+    jumlahPesanBelumDibaca: login ? (jumlah.data?.jumlah_pesan ?? 0) : 0,
+    keluar: () => keluar(),
   };
 };

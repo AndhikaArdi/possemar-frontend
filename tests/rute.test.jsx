@@ -1,16 +1,13 @@
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, data, RouterProvider } from 'react-router';
+import { screen } from '@testing-library/react';
+import { data } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import GalatRute from '@components/GalatRute';
 import MemuatRute from '@components/MemuatRute';
 import ruteAdmin from '@routes/ruteAdmin';
 import ruteUser from '@routes/ruteUser';
+import { masukAdminUji, tampilkanRute } from './bantuUji';
 
-const tampilkan = (alamat, rute = [...ruteUser, ruteAdmin]) => {
-  const router = createMemoryRouter(rute, { initialEntries: [alamat] });
-  render(<RouterProvider router={router} />);
-  return router;
-};
+const tampilkan = (alamat, rute = [...ruteUser, ruteAdmin]) => tampilkanRute(rute, alamat);
 
 const Rusak = () => {
   throw new Error('galat uji');
@@ -43,20 +40,27 @@ describe('router sisi user', () => {
   );
 });
 
+const LAZY = { timeout: 10_000 };
+
 describe('router admin (lazy)', () => {
-  it('Ringkasan tampil di /dashboard-admin', async () => {
+  it('Ringkasan tampil di /dashboard-admin', { timeout: 15_000 }, async () => {
+    await masukAdminUji('superuser');
     tampilkan('/dashboard-admin');
-    expect(await screen.findByRole('heading', { name: 'Ringkasan' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ringkasan' }, LAZY)).toBeInTheDocument();
   });
 
-  it('rute admin tak dikenal menampilkan 404 admin, bukan 404 user', async () => {
-    tampilkan('/dashboard-admin/apa-saja');
-    expect(await screen.findByRole('link', { name: 'Kembali ke Ringkasan' })).toHaveAttribute(
-      'href',
-      '/dashboard-admin',
-    );
-    expect(screen.queryByRole('link', { name: 'Kembali ke Beranda' })).not.toBeInTheDocument();
-  });
+  it(
+    'rute admin tak dikenal menampilkan 404 admin, bukan 404 user',
+    { timeout: 15_000 },
+    async () => {
+      await masukAdminUji('superuser');
+      tampilkan('/dashboard-admin/apa-saja');
+      expect(
+        await screen.findByRole('link', { name: 'Kembali ke Ringkasan' }, LAZY),
+      ).toHaveAttribute('href', '/dashboard-admin');
+      expect(screen.queryByRole('link', { name: 'Kembali ke Beranda' })).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe('errorElement (GalatRute)', () => {

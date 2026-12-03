@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { useInfo } from '@hooks/data/publik';
 import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import { useSesi } from '@hooks/useSesi';
 import Footer from './components/Footer';
@@ -11,6 +12,7 @@ const LayoutUser = () => {
   const { pathname } = useLocation();
   const sesi = useSesi();
   const notif = useNotifikasiTerbaru(sesi.status === 'login');
+  const info = useInfo();
   const tampilCari = pathname !== '/' || heroTerlihat === false;
 
   return (
@@ -28,7 +30,7 @@ const LayoutUser = () => {
       <main id="konten" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
         <Outlet context={{ setHeroTerlihat }} />
       </main>
-      <Footer diperbaruiPada={null} />
+      <Footer diperbaruiPada={info.data?.data_diperbarui_pada ?? null} />
     </div>
   );
 };
