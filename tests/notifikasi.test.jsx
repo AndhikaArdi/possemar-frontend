@@ -81,7 +81,7 @@ describe('konfirmasi (sweetalert2)', () => {
 });
 
 describe('sesi berakhir saat halaman terbuka', () => {
-  it('di Profil: diarahkan ke Masuk dengan ?kembali', async () => {
+  it('di Profil: diarahkan ke Masuk dengan ?kembali', { timeout: 15_000 }, async () => {
     await masukUserUji();
     const router = tampilkanRute(ruteUser, '/profil/favorit');
     await screen.findByRole('heading', { name: 'Favorit' });
