@@ -31,6 +31,16 @@ export const useUlasanTerbaru = (params, opsi) =>
     ...opsi,
   });
 
+// Recent Reviews: halaman pertama datang dari GET /beranda; hook ini memuat halaman sesudahnya
+export const useUlasanTerbaruLanjutan = (kursorAwal, { enabled = true, ...opsi } = {}) =>
+  useInfiniteQuery({
+    ...opsiHalaman([...k.ulasanTerbaru(), 'setelah', kursorAwal], api.ulasanTerbaru, {}),
+    initialPageParam: kursorAwal,
+    enabled: Boolean(kursorAwal) && enabled,
+    ...segar,
+    ...opsi,
+  });
+
 export const useRingkasanKantor = (opsi) =>
   useQuery({
     queryKey: k.ringkasanKantor(),

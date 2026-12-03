@@ -4,7 +4,7 @@ import FotoOrang from '@components/FotoOrang';
 import { urlFoto } from '@helpers/avatar';
 import { potongTeks } from '@helpers/format';
 import { useMenuTombol } from '@hooks/useMenuTombol';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 
 const MAKS_NAMA = 16;
 

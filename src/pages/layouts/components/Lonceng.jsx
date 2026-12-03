@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import BadgeJumlah from '@components/BadgeJumlah';
 import Modal from '@components/Modal';
 import { layarDesktop } from '@helpers/layar';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 import PanelNotifikasi from './PanelNotifikasi';
 
 const Lonceng = ({ notifikasi, jumlahBelumDibaca, onTandaiDibaca, onTandaiSemua }) => {

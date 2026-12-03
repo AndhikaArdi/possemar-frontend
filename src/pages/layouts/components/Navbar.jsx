@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Logo from '@components/Logo';
 import Modal from '@components/Modal';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 import KolomCariNavbar from './KolomCariNavbar';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';

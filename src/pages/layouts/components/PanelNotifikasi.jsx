@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { waktuRelatif } from '@helpers/format';
 import { pathInternal } from '@helpers/tautan';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 
 const JENIS = {
   balasan_laporan: { ikon: 'balas', warna: 'bg-chip-aktif text-sogan' },

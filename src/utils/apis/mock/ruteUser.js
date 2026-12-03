@@ -20,7 +20,7 @@ import {
   bentukUlasan,
   statistikKantor,
 } from './bentuk';
-import { TITIK_TENGAH, ringkasRating, skorAspek, ulasanTampil } from './db';
+import { BATAS_MINIMAL, TITIK_TENGAH, ringkasRating, skorAspek, ulasanTampil } from './db';
 
 const KODE_ASPEK = new Set(ASPEK.map((a) => a.kode));
 const KODE_ALASAN = new Set(ALASAN_LAPORAN_ULASAN.map((a) => a.kode));
@@ -111,6 +111,34 @@ const simpanFoto = (db, ulasanId, daftar) =>
 const svgContoh = (teks, warna) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="${warna}"/><text x="256" y="270" font-family="sans-serif" font-size="40" text-anchor="middle" fill="#3B2A1A">${teks}</text></svg>`;
 
+// Statistik 16 kecamatan; ulasan kantor pos tersembunyi tidak dihitung
+const statistikWilayah = (db) => {
+  const tampil = ulasanTampil(db);
+  return KECAMATAN.map((kec) => {
+    const kantor = daftarKantorTampil(db).filter((k) => k.kecamatan_id === kec.id);
+    const idKantor = new Set(kantor.map((k) => k.id));
+    const ulasan = tampil.filter((u) => idKantor.has(u.kantor_id));
+    const rating = ringkasRating(ulasan);
+    return {
+      kecamatan_id: kec.id,
+      kode: kec.kode,
+      nama: kec.nama,
+      jumlah_kantor: kantor.length,
+      jumlah_ulasan: ulasan.length,
+      rating_rata: ulasan.length >= BATAS_MINIMAL ? rating.rating_rata : null,
+      aspek: bentukSkorAspek(skorAspek(db, ulasan)),
+    };
+  });
+};
+
+// Kecamatan dengan ulasan tampil terbanyak yang lolos batas minimal; seri → id terkecil
+const kecamatanTerbanyak = (db) => {
+  const [teratas] = statistikWilayah(db)
+    .filter((w) => w.jumlah_ulasan >= BATAS_MINIMAL)
+    .sort((a, b) => b.jumlah_ulasan - a.jumlah_ulasan || a.kecamatan_id - b.kecamatan_id);
+  return teratas ? { kecamatan_id: teratas.kecamatan_id } : null;
+};
+
 // Urutan : yang punya skor dulu menurut skor_urut, lalu "Data kurang" menurut jumlah
 const urutRanking = (arah) => (a, b) => {
   const adaA = a.pilihan.skor !== null;
@@ -150,6 +178,7 @@ export const RUTE_USER = [
             daftar: isi.map((u) => bentukUlasan(db, u, pengguna?.id ?? null)),
             berikutnya: meta.berikutnya,
           },
+          kecamatan_terbanyak: kecamatanTerbanyak(db),
         },
       };
     },
@@ -321,26 +350,7 @@ export const RUTE_USER = [
     kode: 'U-09',
     method: 'GET',
     path: '/wilayah/statistik',
-    jalankan: ({ db }) => {
-      const tampil = ulasanTampil(db);
-      return {
-        data: KECAMATAN.map((kec) => {
-          const kantor = daftarKantorTampil(db).filter((k) => k.kecamatan_id === kec.id);
-          const idKantor = new Set(kantor.map((k) => k.id));
-          const ulasan = tampil.filter((u) => idKantor.has(u.kantor_id));
-          const rating = ringkasRating(ulasan);
-          return {
-            kecamatan_id: kec.id,
-            kode: kec.kode,
-            nama: kec.nama,
-            jumlah_kantor: kantor.length,
-            jumlah_ulasan: ulasan.length,
-            rating_rata: ulasan.length >= 5 ? rating.rating_rata : null,
-            aspek: bentukSkorAspek(skorAspek(db, ulasan)),
-          };
-        }),
-      };
-    },
+    jalankan: ({ db }) => ({ data: statistikWilayah(db) }),
   },
   {
     kode: 'U-10',

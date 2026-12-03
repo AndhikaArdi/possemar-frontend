@@ -54,6 +54,8 @@
   --color-garis-gelap: #4a3424;
   --color-garis-gelap-2: #6b5440; /* lingkaran ikon media sosial di footer */
   --color-garis-aktif: #6b4a2e;
+  --color-garis-hero: #8a6a3a; /* tombol cepat Hero */
+  --color-teks-hero: #f3e9d8;
 
   /* Status */
   --color-badge: #c2571a;

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 
 const KolomCariNavbar = ({ onSelesai, otomatisFokus = false, className = '' }) => {
   const [kata, setKata] = useState('');

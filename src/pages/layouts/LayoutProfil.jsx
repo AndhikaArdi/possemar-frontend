@@ -5,7 +5,7 @@ import { MENU_PROFIL } from '@data/menuProfil';
 import { urlFoto } from '@helpers/avatar';
 import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import { useSesi } from '@hooks/useSesi';
-import Ikon from './components/Ikon';
+import Ikon from '@components/Ikon';
 import LewatiKeKonten from './components/LewatiKeKonten';
 
 const KELAS_MENU =

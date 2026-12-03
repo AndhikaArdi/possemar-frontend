@@ -118,7 +118,11 @@ describe('data publik', () => {
   it('U-01: 10 bagian urutan tetap, maks. 6 kartu urut skor_urut, 6 ulasan bertek', () => {
     const { status, body } = minta('GET', '/beranda');
     expect(status).toBe(200);
-    expect(Object.keys(body.data).sort()).toEqual(['terbaik_per_aspek', 'ulasan_terbaru']);
+    expect(Object.keys(body.data).sort()).toEqual([
+      'kecamatan_terbanyak',
+      'terbaik_per_aspek',
+      'ulasan_terbaru',
+    ]);
     expect(body.data.terbaik_per_aspek.map((b) => b.aspek)).toEqual(ASPEK.map((a) => a.kode));
     body.data.terbaik_per_aspek.forEach((b) => {
       expect(b.kantor_pos.length).toBeLessThanOrEqual(6);
@@ -137,6 +141,21 @@ describe('data publik', () => {
     const lanjut = minta('GET', `/ulasan/terbaru?sebelum=${berikutnya}`);
     expect(lanjut.body.data[0].id).not.toBe(daftar[0].id);
     kunci(lanjut.body.meta, 'meta');
+  });
+
+  it('U-01: kecamatan_terbanyak = ulasan terbanyak yang lolos batas (sama dengan U-09)', () => {
+    const { kecamatan_terbanyak: terbanyak } = minta('GET', '/beranda').body.data;
+    const wilayah = minta('GET', '/wilayah/statistik').body.data.filter(
+      (w) => w.jumlah_ulasan >= 5,
+    );
+    const maks = Math.max(...wilayah.map((w) => w.jumlah_ulasan));
+    expect(Object.keys(terbanyak)).toEqual(['kecamatan_id']);
+    expect(wilayah.find((w) => w.kecamatan_id === terbanyak.kecamatan_id).jumlah_ulasan).toBe(maks);
+
+    db.ulasan.forEach((u) => {
+      u.hilang_pada = '2026-12-01T00:00:00+07:00';
+    });
+    expect(minta('GET', '/beranda').body.data.kecamatan_terbanyak).toBeNull();
   });
 
   it('U-02: aspek tak dikenal 404; Data kurang di bawah; kursor tanpa duplikat', () => {

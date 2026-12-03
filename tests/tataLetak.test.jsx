@@ -339,12 +339,13 @@ describe('LayoutUser dan LayoutProfil lewat router', () => {
       },
     );
     tampilkan('/');
-    await screen.findByRole('heading', { name: 'Beranda' });
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+    await screen.findByRole('heading', { level: 1 });
+    const navbar = screen.getByRole('navigation', { name: 'Navigasi utama' });
+    expect(within(navbar).queryByRole('search')).not.toBeInTheDocument();
     act(() => lapor([{ isIntersecting: true }]));
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+    expect(within(navbar).queryByRole('search')).not.toBeInTheDocument();
     act(() => lapor([{ isIntersecting: false }]));
-    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(within(navbar).getByRole('search')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
