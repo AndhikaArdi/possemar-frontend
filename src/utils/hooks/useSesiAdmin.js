@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useStatusRingkasan } from '@hooks/data/admin/analitik';
 import { useKeluarAdmin } from '@hooks/data/admin/akun';
-import { pastikanSesiAdmin, useSesiAdminStore } from '@stores/sesiAdmin';
+import { beritahu } from '@helpers/notifikasi';
+import { RUTE_MASUK_ADMIN } from '@routes/penjaga';
+import { aturSaatSesiAdminBerakhir, pastikanSesiAdmin, useSesiAdminStore } from '@stores/sesiAdmin';
+import { PESAN_SESI_BERAKHIR } from './useSesi';
 
 const STATUS_TAMPIL = {
   awal: 'memuat',
@@ -18,10 +22,21 @@ export const useSesiAdmin = () => {
   const login = status === 'login';
   const ringkasan = useStatusRingkasan({ enabled: login });
   const { mutateAsync: keluar } = useKeluarAdmin();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     pastikanSesiAdmin();
   }, []);
+
+  useEffect(
+    () =>
+      aturSaatSesiAdminBerakhir(() => {
+        beritahu.info(PESAN_SESI_BERAKHIR);
+        navigate(`${RUTE_MASUK_ADMIN}?kembali=${encodeURIComponent(`${pathname}${search}`)}`);
+      }),
+    [navigate, pathname, search],
+  );
 
   return {
     status: STATUS_TAMPIL[status],

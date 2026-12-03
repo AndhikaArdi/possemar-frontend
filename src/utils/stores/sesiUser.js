@@ -75,8 +75,18 @@ export const muatUlangSesiUser = () => {
   return pastikanSesiUser();
 };
 
+let saatBerakhir = null;
+
+export const aturSaatSesiUserBerakhir = (fn) => {
+  saatBerakhir = fn;
+  return () => {
+    if (saatBerakhir === fn) saatBerakhir = null;
+  };
+};
+
 saatSesiBerakhir((sisi) => {
   if (sisi !== 'user' || ['tamu', 'memuat'].includes(keadaan().status)) return;
   atur({ status: 'tamu', pengguna: null });
   gantiPemilikData();
+  saatBerakhir?.();
 });

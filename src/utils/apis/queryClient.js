@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
+import { beritahu } from '@helpers/notifikasi';
 import { apakahGalatApi } from './galat';
 
 export const JEDA_PESAN_DISIAPKAN_MS = 4_000;
@@ -26,6 +27,7 @@ export const jedaCobaUlang = (jumlahGagal) => Math.min(1000 * 2 ** jumlahGagal, 
 
 export const buatQueryClient = () =>
   new QueryClient({
+    mutationCache: new MutationCache({ onError: tanganiGalatMutasi }),
     defaultOptions: {
       queries: {
         retry: bolehCobaUlang,
@@ -40,6 +42,11 @@ export const buatQueryClient = () =>
       },
     },
   });
+
+export const tanganiGalatMutasi = (galat, _variabel, _konteks, mutasi) => {
+  if (mutasi?.meta?.galatDiTempat || apakahGalatApi(galat, 'SESI_BERAKHIR')) return;
+  beritahu.galat(galat);
+};
 
 const queryClient = buatQueryClient();
 

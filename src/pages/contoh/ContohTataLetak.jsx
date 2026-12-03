@@ -8,6 +8,7 @@ import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import { useSesi } from '@hooks/useSesi';
 import { useSesiAdmin } from '@hooks/useSesiAdmin';
 import { LABEL_PERAN } from '@data/menuAdmin';
+import { beritahu, konfirmasi } from '@helpers/notifikasi';
 import Footer from '@layouts/components/Footer';
 import Navbar from '@layouts/components/Navbar';
 
@@ -87,6 +88,44 @@ const ContohTataLetak = () => {
           <Link to="/dashboard-admin/moderasi" className="text-14 font-bold text-sogan underline">
             Buka Moderasi
           </Link>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-kotak border border-garis bg-putih p-4">
+          <span className="text-14">Notifikasi:</span>
+          <Tombol ukuran="kecil" varian="sekunder" onClick={() => beritahu.berhasil('Disalin')}>
+            Berhasil
+          </Tombol>
+          <Tombol
+            ukuran="kecil"
+            varian="sekunder"
+            onClick={() => beritahu.info('Lokasi tersimpan diperbarui')}
+          >
+            Info
+          </Tombol>
+          <Tombol
+            ukuran="kecil"
+            varian="sekunder"
+            onClick={() =>
+              beritahu.galat({ pesan: 'Periksa koneksi internet Anda, lalu coba lagi.' })
+            }
+          >
+            Galat
+          </Tombol>
+          <Tombol
+            ukuran="kecil"
+            varian="sekunder"
+            onClick={async () => {
+              const ya = await konfirmasi({
+                judul: 'Hapus ulasan ini?',
+                teks: 'Ulasan yang dihapus tidak bisa dikembalikan.',
+                ya: 'Hapus',
+                bahaya: true,
+              });
+              beritahu.info(ya ? 'Dipilih: Hapus' : 'Dipilih: Batal');
+            }}
+          >
+            Konfirmasi
+          </Tombol>
         </div>
       </div>
 

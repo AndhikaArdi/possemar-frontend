@@ -1,0 +1,37 @@
+// Angka batas isian; backend memakai angka yang sama. Panjang dihitung per karakter
+// (emoji dihitung satu).
+export const BATAS = Object.freeze({
+  namaTampilan: { min: 2, maks: 50 },
+  email: { maks: 254 },
+  kataSandiUser: { min: 8, maks: 72 },
+  teksCari: { maks: 100 },
+  teksUlasan: { maks: 5000 },
+  isiLaporanTempat: { maks: 500 },
+  pesanLaporanSaran: { min: 10, maks: 2000 },
+  namaAdmin: { min: 2, maks: 50 },
+  kataSandiAdmin: { min: 10, maks: 72 },
+  keteranganAlasan: { maks: 300 },
+  catatanTarget: { maks: 200 },
+  telepon: { maks: 30 },
+  alamat: { maks: 300 },
+  placeIdAtauTautan: { maks: 2048 },
+  kataKunciJelajah: { maks: 100 },
+  halBalasan: { min: 3, maks: 80 },
+});
+
+export const BATAS_RATING = Object.freeze({ min: 1, maks: 5 });
+
+export const BATAS_BIAYA_USD = Object.freeze({ min: 0.5, maks: 20 });
+
+export const BATAS_FOTO = Object.freeze({
+  jumlahPerUlasan: 5,
+  ukuranAsliByte: 10 * 1024 * 1024,
+});
+
+// Per akun dalam 24 jam bergulir; Laporan & Saran per hari
+export const BATAS_FREKUENSI = Object.freeze({
+  ulasanBaru: 10,
+  laporanUlasan: 20,
+  laporanTempat: 10,
+  laporanSaran: 5,
+});

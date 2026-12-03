@@ -50,3 +50,40 @@ export const tanggalPendek = (iso) => {
     year: 'numeric',
   }).format(waktu);
 };
+
+// "12 Nov 2026, 09.15 WIB"
+export const tanggalJam = (iso) => {
+  const waktu = new Date(iso);
+  if (Number.isNaN(waktu.getTime())) return '';
+  const jam = new Intl.DateTimeFormat('id-ID', {
+    timeZone: ZONA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(waktu);
+  return `${tanggalPendek(waktu)}, ${jam} WIB`;
+};
+
+// '2026-11-30' menurut kalender WIB
+export const kunciHariWib = (tanggal) => kunciHari(new Date(tanggal));
+
+const KOSONG = '–';
+const sah = (n) => n !== null && n !== undefined && Number.isFinite(Number(n));
+
+const bilangan = (n, digit) =>
+  new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: digit,
+    maximumFractionDigits: digit,
+  }).format(Number(n));
+
+// 1234 -> "1.234"
+export const angka = (n) => (sah(n) ? bilangan(Math.round(Number(n)), 0) : KOSONG);
+
+// Rating 4.25 -> "4,3"
+export const desimal = (n, digit = 1) => (sah(n) ? bilangan(n, digit) : KOSONG);
+
+// Nilai sudah dalam persen: 12.5 -> "13%", dengan digit 1 -> "12,5%"
+export const persen = (n, digit = 0) => (sah(n) ? `${bilangan(n, digit)}%` : KOSONG);
+
+// Batas biaya: 1.5 -> "US$1,50"
+export const usd = (n) => (sah(n) ? `US$${bilangan(n, 2)}` : KOSONG);
