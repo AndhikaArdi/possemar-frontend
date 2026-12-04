@@ -6,6 +6,7 @@ import { ASPEK } from '@data/aspek';
 import { useBeranda } from '@hooks/data/publik';
 import { useKeadaanMuat } from '@hooks/useKeadaanMuat';
 import { useSesiUserStore } from '@stores/sesiUser';
+import BagianPetaWilayah from './components/BagianPetaWilayah';
 import BagianRecentReviews from './components/BagianRecentReviews';
 import Hero from './components/Hero';
 
@@ -118,6 +119,7 @@ const Beranda = () => {
         <>
           <DaftarTerbaik terbaikPerAspek={data.terbaik_per_aspek} />
           <BagianRecentReviews awal={data.ulasan_terbaru} />
+          <BagianPetaWilayah />
         </>
       ) : (
         <KeadaanBeranda keadaan={keadaan} onCobaLagi={() => query.refetch()} />

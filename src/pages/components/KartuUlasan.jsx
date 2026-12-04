@@ -16,7 +16,7 @@ const KartuUlasan = ({ ulasan, className = '' }) => {
     <article
       className={`relative flex flex-col gap-3 overflow-hidden rounded-kartu border border-garis bg-putih p-[18px] transition-shadow hover:shadow-kartu has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-sogan ${className}`}
     >
-      <PitaBatik className="-mx-[18px] -mt-[18px] mb-0.5" />
+      <PitaBatik className="-mx-[18px] -mt-[18px] -mb-0.5" />
       <div className="flex items-center gap-2.5">
         <FotoOrang
           src={urlFoto(penulis.foto, { kecil: true })}
@@ -24,8 +24,8 @@ const KartuUlasan = ({ ulasan, className = '' }) => {
           id={penulis.foto.indeks_warna}
         />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-15 font-bold">{penulis.nama}</p>
-          <p className="text-13 text-teks-2 first-letter:uppercase">
+          <p className="truncate text-15 leading-snug font-bold">{penulis.nama}</p>
+          <p className="text-13 leading-snug text-teks-2 first-letter:uppercase">
             <time dateTime={ulasan.tanggal_ulasan}>{waktuRelatif(ulasan.tanggal_ulasan)}</time>
           </p>
         </div>

@@ -21,6 +21,9 @@ export const BATAS = Object.freeze({
 
 export const BATAS_RATING = Object.freeze({ min: 1, maks: 5 });
 
+// Angka statistik baru tampil bila dihitung dari minimal 5 ulasan ("Data kurang")
+export const BATAS_MINIMAL_ULASAN = 5;
+
 export const BATAS_BIAYA_USD = Object.freeze({ min: 0.5, maks: 20 });
 
 export const BATAS_FOTO = Object.freeze({

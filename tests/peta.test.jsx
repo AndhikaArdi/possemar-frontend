@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PetaLeaflet from '@components/PetaLeaflet';
 import { KECAMATAN, cariKecamatanKode } from '@data/kecamatan';
-import { TOKEN_WARNA_PETA, WARNA_PETA } from '@helpers/warnaPeta';
+import { BATAS_SEMARANG, TOKEN_WARNA_PETA, WARNA_PETA, warnaSkalaUser } from '@helpers/warnaPeta';
 import { lupakanBatasKecamatan } from '@hooks/useBatasKecamatan';
 
 vi.hoisted(() => {
@@ -18,6 +18,14 @@ const baca = (path) => readFileSync(resolve(process.cwd(), path), 'utf8');
 const GEOJSON = JSON.parse(baca('public/data/kecamatan-semarang.geojson'));
 
 const wilayah = (kode) => document.querySelector(`path.wilayah-${kode}`);
+
+const lapisanKode = (peta, kode) => {
+  let hasil;
+  peta.eachLayer((l) => {
+    if (l.feature?.properties.kode === kode) hasil = l;
+  });
+  return hasil;
+};
 
 beforeEach(() => {
   lupakanBatasKecamatan();
@@ -51,6 +59,15 @@ describe('warna peta = token index.css', () => {
   });
 });
 
+describe('warnaSkalaUser (krem -> sogan)', () => {
+  it('terendah krem, tertinggi sogan, null = Data kurang, satu nilai = tengah', () => {
+    expect(warnaSkalaUser(2, 2, 4)).toBe(WARNA_PETA.skalaRendah);
+    expect(warnaSkalaUser(4, 2, 4)).toBe(WARNA_PETA.skalaTinggi);
+    expect(warnaSkalaUser(null, 2, 4)).toBeNull();
+    expect(warnaSkalaUser(3, 3, 3)).toBe(warnaSkalaUser(3, 2, 4));
+  });
+});
+
 describe('PetaLeaflet', () => {
   it('16 poligon tampil dan atribusi OpenStreetMap ada', () => {
     render(<PetaLeaflet batas={GEOJSON} />);
@@ -64,18 +81,56 @@ describe('PetaLeaflet', () => {
     );
   });
 
-  it('warna dari prop; null = "Data kurang" berpola garis; terpilih bergaris emas putus-putus', () => {
+  it('isi 65% bergaris sogan 1 px; null berpola; terpilih isi pekat + garis sogan utuh 4 px', () => {
     const warna = (kode) => (kode === 'smg-03' ? null : '#a9743f');
     const { rerender } = render(<PetaLeaflet batas={GEOJSON} warna={warna} terpilih="smg-15" />);
     expect(wilayah('smg-01')).toHaveAttribute('fill', '#a9743f');
+    expect(wilayah('smg-01')).toHaveAttribute('fill-opacity', '0.65');
+    expect(wilayah('smg-01')).toHaveAttribute('stroke', WARNA_PETA.garis);
+    expect(wilayah('smg-01')).toHaveAttribute('stroke-width', '1');
     expect(wilayah('smg-03').getAttribute('fill')).toMatch(/^url\(#data-kurang-/);
     expect(wilayah('smg-15')).toHaveAttribute('stroke', WARNA_PETA.terpilih);
-    expect(wilayah('smg-15')).toHaveAttribute('stroke-dasharray', '12 6');
-    expect(wilayah('smg-01')).toHaveAttribute('stroke', WARNA_PETA.garis);
+    expect(wilayah('smg-15')).toHaveAttribute('stroke-width', '4');
+    expect(wilayah('smg-15')).toHaveAttribute('fill-opacity', '1');
+    expect(wilayah('smg-15')).not.toHaveAttribute('stroke-dasharray');
 
     rerender(<PetaLeaflet batas={GEOJSON} warna={warna} terpilih="smg-01" />);
-    expect(wilayah('smg-01')).toHaveAttribute('stroke', WARNA_PETA.terpilih);
-    expect(wilayah('smg-15')).not.toHaveAttribute('stroke-dasharray');
+    expect(wilayah('smg-01')).toHaveAttribute('stroke-width', '4');
+    expect(wilayah('smg-15')).toHaveAttribute('stroke-width', '1');
+    expect(wilayah('smg-15')).toHaveAttribute('fill-opacity', '0.65');
+  });
+
+  it('sorot: isi pekat + garis putih 2 px, pulih saat kursor pergi; wilayah terpilih hanya menebal', () => {
+    const ref = createRef();
+    render(<PetaLeaflet batas={GEOJSON} terpilih="smg-15" ref={ref} />);
+    const lain = lapisanKode(ref.current, 'smg-09');
+
+    act(() => lain.fire('mouseover', {}, true));
+    expect(wilayah('smg-09')).toHaveAttribute('stroke', WARNA_PETA.sorot);
+    expect(wilayah('smg-09')).toHaveAttribute('stroke-width', '2');
+    expect(wilayah('smg-09')).toHaveAttribute('fill-opacity', '1');
+    act(() => lain.fire('mouseout', {}, true));
+    expect(wilayah('smg-09')).toHaveAttribute('stroke', WARNA_PETA.garis);
+    expect(wilayah('smg-09')).toHaveAttribute('stroke-width', '1');
+    expect(wilayah('smg-09')).toHaveAttribute('fill-opacity', '0.65');
+
+    act(() => lapisanKode(ref.current, 'smg-15').fire('mouseover', {}, true));
+    expect(wilayah('smg-15')).toHaveAttribute('stroke', WARNA_PETA.terpilih);
+    expect(wilayah('smg-15')).toHaveAttribute('stroke-width', '5');
+  });
+
+  it('nama 16 kecamatan tampil tetap; luar kota diredupkan; geser dibatasi sekitar kota', () => {
+    const ref = createRef();
+    render(<PetaLeaflet batas={GEOJSON} ref={ref} />);
+    const label = [...document.querySelectorAll('.leaflet-tooltip.label-kecamatan')];
+    expect(label).toHaveLength(16);
+    expect(label.map((l) => l.textContent)).toContain('Tembalang');
+
+    const redup = document.querySelector('path.redup-luar-kota');
+    expect(redup).toHaveAttribute('fill', WARNA_PETA.redup);
+    expect(redup).toHaveAttribute('fill-opacity', '0.35');
+    expect(redup).not.toHaveClass('leaflet-interactive');
+    expect(ref.current.options.maxBounds.contains(BATAS_SEMARANG)).toBe(true);
   });
 
   it('klik wilayah memanggil onPilih dengan kode', () => {

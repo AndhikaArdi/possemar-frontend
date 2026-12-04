@@ -332,7 +332,8 @@ describe('LayoutUser dan LayoutProfil lewat router', () => {
       'IntersectionObserver',
       class {
         constructor(cb) {
-          lapor = cb;
+          // Pengamat pertama milik Hero; pengamat lain (Peta Wilayah) diabaikan
+          lapor ??= cb;
         }
         observe() {}
         disconnect() {}
