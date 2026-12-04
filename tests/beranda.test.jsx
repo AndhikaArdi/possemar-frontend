@@ -176,7 +176,10 @@ describe('Beranda', () => {
   it('Hero: Cari membuka /cari dengan q', async () => {
     const user = userEvent.setup();
     const router = tampilkanBeranda();
-    const form = await screen.findByRole('search', { name: 'Cari kantor pos' });
+    const hero = await screen.findByRole('region', {
+      name: 'Cari kantor pos terbaik menurut ulasan nyata',
+    });
+    const form = within(hero).getByRole('search', { name: 'Cari kantor pos' });
     await user.type(within(form).getByLabelText('Cari kantor pos'), '  Banyumanik ');
     await user.click(within(form).getByRole('button', { name: 'Cari' }));
     expect(router.state.location.pathname).toBe('/cari');

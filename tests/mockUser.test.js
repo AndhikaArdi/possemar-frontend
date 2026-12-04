@@ -11,6 +11,7 @@ const KUNCI = {
   KartuLokasi: [
     'id',
     'nama',
+    'alamat',
     'kecamatan_id',
     'foto_url',
     'rating_rata',

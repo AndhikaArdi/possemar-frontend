@@ -1,8 +1,10 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import queryClient from '@apis/queryClient';
 import Footer from '@layouts/components/Footer';
 import Navbar from '@layouts/components/Navbar';
 import ruteUser from '@routes/ruteUser';
@@ -71,7 +73,11 @@ const NavbarLogin = ({ onKeluar = () => {} }) => {
 };
 
 const denganRouter = (isi, alamat = '/') =>
-  render(<MemoryRouter initialEntries={[alamat]}>{isi}</MemoryRouter>);
+  render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[alamat]}>{isi}</MemoryRouter>
+    </QueryClientProvider>,
+  );
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -289,7 +295,7 @@ describe('Navbar ponsel: menu garis tiga', () => {
     denganRouter(<Navbar sesi={TAMU} />, '/kantor-pos/1');
     await user.click(screen.getByRole('button', { name: 'Cari kantor pos' }));
     const panel = screen.getByRole('dialog', { name: 'Cari kantor pos' });
-    expect(within(panel).getByRole('searchbox', { name: 'Cari kantor pos' })).toHaveFocus();
+    expect(within(panel).getByRole('combobox', { name: 'Cari kantor pos' })).toHaveFocus();
     expect(within(panel).getByRole('button', { name: 'Buka filter' })).toBeInTheDocument();
   });
 });

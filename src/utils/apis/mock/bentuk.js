@@ -80,6 +80,7 @@ export const bentukKartuLokasi = (db, k, { aspek = null, statistik } = {}) => {
   return {
     id: k.id,
     nama: k.nama,
+    alamat: k.alamat ?? null,
     kecamatan_id: k.kecamatan_id ?? null,
     foto_url: k.foto_url,
     rating_rata: st.rating_rata,
