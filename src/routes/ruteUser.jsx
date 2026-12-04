@@ -6,6 +6,7 @@ import LayoutUser from '@layouts/LayoutUser';
 import MasukSementara from '@user/akun/MasukSementara';
 import Beranda from '@user/beranda/Beranda';
 import ProfilSementara from '@user/profil/ProfilSementara';
+import RankingAspek from '@user/ranking-aspek/RankingAspek';
 import TidakDitemukan from '@user/TidakDitemukan';
 import { butuhLoginUser, hanyaTamuUser } from './penjaga';
 
@@ -17,6 +18,7 @@ const ruteUser = [
     HydrateFallback: MemuatRute,
     children: [
       { index: true, Component: Beranda },
+      { path: 'terbaik/:aspek', Component: RankingAspek },
       { path: '*', Component: TidakDitemukan },
     ],
   },
