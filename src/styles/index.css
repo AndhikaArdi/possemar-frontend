@@ -87,6 +87,7 @@
 
   /* Peta Wilayah user: terang -> sogan */
   --color-peta-terang: #f0e2cc;
+  --color-pin-sorot: #c2410c; /* pin Hasil Pencarian yang tersorot */
 
   /* Avatar inisial */
   --color-avatar-1: #e7c65a;
@@ -297,4 +298,57 @@
 
 .peta-possemar .label-kecamatan::before {
   display: none;
+}
+
+/* Pin bernomor Halaman Hasil Pencarian (L.divIcon) */
+.peta-possemar .pin-hasil-wadah {
+  border: 0;
+  background: none;
+}
+
+.peta-possemar .pin-hasil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--color-emas-muda);
+  border-radius: 999px 999px 999px 0;
+  background: var(--color-gelap);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  color: var(--color-putih);
+  font-size: 13px;
+  font-weight: 800;
+  transform: rotate(-45deg);
+}
+
+.peta-possemar .pin-hasil > span {
+  transform: rotate(45deg);
+}
+
+.peta-possemar .pin-hasil-sorot {
+  background: var(--color-pin-sorot);
+}
+
+.peta-possemar .pin-hati {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-putih);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  color: var(--color-sogan);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.peta-possemar .leaflet-marker-icon:focus-visible {
+  outline: 3px solid var(--color-sogan);
+  outline-offset: 2px;
+  border-radius: 999px;
 }

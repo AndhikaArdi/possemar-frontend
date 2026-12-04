@@ -1,6 +1,14 @@
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useId, useMemo, useRef } from 'react';
-import { GeoJSON, MapContainer, Polygon, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import {
+  GeoJSON,
+  MapContainer,
+  Polygon,
+  TileLayer,
+  ZoomControl,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet';
 import {
   BATAS_GESER,
   BATAS_SEMARANG,
@@ -56,7 +64,7 @@ const PasKeSemarang = () => {
   return null;
 };
 
-const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola, labelNama }) => {
+const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola, labelNama, putusTerpilih }) => {
   const ref = useRef(null);
 
   const gaya = (fitur) => {
@@ -67,7 +75,7 @@ const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola, labelNama }) =
       className: `wilayah wilayah-${kode}`,
       color: pilih ? WARNA_PETA.terpilih : WARNA_PETA.garis,
       weight: pilih ? GAYA_PETA.garisTerpilih : GAYA_PETA.garis,
-      dashArray: null,
+      dashArray: pilih && putusTerpilih ? '10 6' : null,
       fillColor: isi ?? `url(#${idPola})`,
       fillOpacity: pilih ? 1 : GAYA_PETA.isi,
     };
@@ -127,6 +135,8 @@ const PetaLeaflet = ({
   label = 'Peta kecamatan Kota Semarang',
   labelNama = true,
   redup = true,
+  putusTerpilih = false,
+  posisiZoom = 'topleft',
   className = 'h-[520px]',
   ref,
   children,
@@ -179,8 +189,10 @@ const PetaLeaflet = ({
         maxZoom={18}
         maxBounds={BATAS_GESER}
         scrollWheelZoom={false}
+        zoomControl={false}
         className="size-full"
       >
+        <ZoomControl position={posisiZoom} zoomInTitle="Perbesar" zoomOutTitle="Perkecil" />
         <TileLayer url={TILE} attribution={ATRIBUSI} />
         {redup && (
           <Polygon
@@ -201,6 +213,7 @@ const PetaLeaflet = ({
           onPilih={onPilih}
           idPola={idPola}
           labelNama={labelNama}
+          putusTerpilih={putusTerpilih}
         />
         <RodaSetelahFokus />
         <PasKeSemarang />

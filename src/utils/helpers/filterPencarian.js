@@ -1,6 +1,7 @@
 import { ASPEK, cariAspek } from '@data/aspek';
 import { BATAS } from '@data/batas';
 import { KECAMATAN, cariKecamatan } from '@data/kecamatan';
+import { angka } from './format';
 import { bukaPadaHari, sedangBuka } from './statusBuka';
 
 // Pencarian, saringan, dan urutan dihitung di frontend dari GET /kantor-pos/ringkasan
@@ -171,7 +172,8 @@ export const jarakKm = (a, b) => {
   return 2 * RADIUS_BUMI_KM * Math.asin(Math.sqrt(h));
 };
 
-const adaKoordinat = (k) => Number.isFinite(k.lat) && Number.isFinite(k.lng);
+// Kantor pos tanpa koordinat tidak diberi pin (bukan di titik 0,0)
+export const adaKoordinat = (k) => Number.isFinite(k.lat) && Number.isFinite(k.lng);
 const urutNama = (a, b) => a.nama.localeCompare(b.nama, 'id') || a.id - b.id;
 const turun = (nilai) => (a, b) => (nilai(b) ?? -Infinity) - (nilai(a) ?? -Infinity);
 
@@ -241,3 +243,14 @@ export const saranCari = (daftar, q, maks = 5) => {
 };
 
 export const PILIHAN_ASPEK = Object.freeze(ASPEK.map((a) => ({ nilai: a.kode, label: a.label })));
+
+// Kalimat di atas daftar hasil, mis. "12 kantor pos di Kec. Tembalang, urut skor waktu tunggu terbaik"
+export const kalimatHasil = (jumlah, filter, { namaAsal = null } = {}) => {
+  const f = rapikanFilter(filter);
+  const di = f.kecamatan ? ` di Kec. ${cariKecamatan(f.kecamatan).nama}` : '';
+  let urut = 'urut rating tertinggi';
+  if (f.aspek) urut = `urut skor ${cariAspek(f.aspek).labelPendek.toLowerCase()} ${f.urutan}`;
+  else if (f.urutan === 'ulasan') urut = 'urut ulasan terbanyak';
+  else if (f.urutan === 'terdekat' && namaAsal) urut = `urut terdekat dari Kec. ${namaAsal}`;
+  return `${angka(jumlah)} kantor pos${di}, ${urut}`;
+};

@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
 import * as api from '@apis/saya';
 import { kunciQuery } from '@apis/kunciQuery';
 import { gantiTokenUser, keluarUser, muatUlangSesiUser, perbaruiPengguna } from '@stores/sesiUser';
@@ -69,6 +70,22 @@ export const useUlasanSaya = (params, opsi) =>
 
 export const useFavorit = (params, opsi) =>
   useInfiniteQuery({ ...opsiHalaman(k.favorit(params), api.favorit, params), ...opsi });
+
+// Id semua kantor pos favorit yang masih tersedia (tanda hati di peta). Halaman berikutnya
+// dimuat otomatis sampai habis.
+export const useIdFavorit = (aktif) => {
+  const query = useFavorit({ batas: 100 }, { enabled: aktif });
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+
+  useEffect(() => {
+    if (aktif && hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [aktif, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  return useMemo(
+    () => new Set(aktif ? (data?.daftar ?? []).filter((f) => f.tersedia).map((f) => f.id) : []),
+    [aktif, data],
+  );
+};
 
 const segarkanFavorit = (kantorId) => [['saya', 'favorit'], kunciQuery.publik.kantor(kantorId)];
 

@@ -8,6 +8,7 @@ import {
   cocokTeks,
   hapusFilter,
   jumlahFilterAktif,
+  kalimatHasil,
   rapikanFilter,
   saranCari,
   saringKantor,
@@ -193,6 +194,24 @@ describe('urutan', () => {
     expect(id(cariKantor(KANTOR, { q: 'kantor pos', rating: 3, urutan: 'ulasan' }))).toEqual([
       2, 1, 4,
     ]);
+  });
+});
+
+describe('kalimat di atas daftar hasil', () => {
+  it('jumlah, kecamatan, dan urutan yang berlaku', () => {
+    expect(kalimatHasil(12, { kecamatan: 15, aspek: 'waktu_tunggu_antrean' })).toBe(
+      '12 kantor pos di Kec. Tembalang, urut skor waktu tunggu terbaik',
+    );
+    expect(kalimatHasil(3, { aspek: 'fasilitas_parkir', urutan: 'terburuk' })).toBe(
+      '3 kantor pos, urut skor parkir terburuk',
+    );
+    expect(kalimatHasil(1200, { urutan: 'ulasan' })).toBe(
+      '1.200 kantor pos, urut ulasan terbanyak',
+    );
+    expect(kalimatHasil(5, { urutan: 'terdekat' }, { namaAsal: 'Tembalang' })).toBe(
+      '5 kantor pos, urut terdekat dari Kec. Tembalang',
+    );
+    expect(kalimatHasil(5, { urutan: 'terdekat' })).toBe('5 kantor pos, urut rating tertinggi');
   });
 });
 

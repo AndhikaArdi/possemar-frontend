@@ -30,6 +30,11 @@ const TAMPILAN = {
     panel: 'h-full bg-putih p-5 text-teks',
     tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
   },
+  bawah: {
+    lapisan: 'items-end',
+    panel: 'max-h-[88vh] rounded-t-panel bg-putih p-5 text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
   laci: {
     lapisan: 'items-stretch justify-start',
     panel: 'h-full max-w-[280px] bg-gelap px-3.5 py-5 text-teks-terang',
