@@ -27,6 +27,7 @@ export const bentukFotoPengguna = (p) => {
 
 // 2.2 Foto ulasan web
 const bentukFotoUlasan = (idFoto) => ({
+  id: idFoto,
   url: `${PREFIX_API}/foto/${idFoto}`,
   url_kecil: `${PREFIX_API}/foto/${idFoto}?ukuran=kecil`,
 });

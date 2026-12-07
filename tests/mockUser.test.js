@@ -6,7 +6,7 @@ import { RUTE_USER, tokenUntuk } from '@apis/mock/ruteUser';
 
 const KUNCI = {
   Foto: ['jenis', 'url', 'url_kecil', 'inisial', 'indeks_warna'],
-  FotoUlasan: ['url', 'url_kecil'],
+  FotoUlasan: ['id', 'url', 'url_kecil'],
   SkorAspek: ['aspek', 'skor', 'jumlah'],
   KartuLokasi: [
     'id',

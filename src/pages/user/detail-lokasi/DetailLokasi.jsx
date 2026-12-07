@@ -136,7 +136,7 @@ const Isi = ({ kantor, login, dariPencarian }) => {
           <SkorPerAspek kantor={kantor} />
         </div>
         <SampingLokasi kantor={kantor} className="lg:col-start-2 lg:row-span-3 lg:row-start-1" />
-        <BagianUlasan kantorId={kantor.id} login={login} className="lg:col-start-1" />
+        <BagianUlasan kantor={kantor} login={login} className="lg:col-start-1" />
       </div>
     </>
   );

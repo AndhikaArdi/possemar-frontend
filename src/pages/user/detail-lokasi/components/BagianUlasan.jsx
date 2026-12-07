@@ -10,6 +10,7 @@ import { angka } from '@helpers/format';
 import { useUlasanKantor } from '@hooks/data/publik';
 import { useMembantu } from '@hooks/data/ulasan';
 import { useKeadaanMuat } from '@hooks/useKeadaanMuat';
+import TulisUlasan from './TulisUlasan';
 
 const SUMBER = [
   { nilai: null, label: 'Semua sumber' },
@@ -88,13 +89,17 @@ const Saringan = ({ urut, sumber, aspek, onUbah }) => {
   );
 };
 
-// Bagian Ulasan Detail Lokasi: urutan, saringan, ulasan tersorot (?ulasan=), Muat ulasan lain
-const BagianUlasan = ({ kantorId, login, className = '' }) => {
+// Bagian Ulasan Detail Lokasi: form/Ulasanmu, urutan, saringan, ulasan tersorot (?ulasan=),
+// Muat ulasan lain
+const BagianUlasan = ({ kantor, login, className = '' }) => {
+  const kantorId = kantor.id;
   const [params, setParams] = useSearchParams();
   const [saringan, setSaringan] = useState({ urut: 'terbaru', sumber: null, aspek: null });
   const sorot = ID_SAH.test(params.get('ulasan') ?? '') ? Number(params.get('ulasan')) : null;
   const query = useUlasanKantor(kantorId, { ...saringan, sorot: sorot ?? undefined });
-  const keadaan = useKeadaanMuat(query, { kosong: (d) => d.daftar.length === 0 });
+  const keadaan = useKeadaanMuat(query, {
+    kosong: (d) => d.daftar.every((u) => u.saya.milik_saya),
+  });
   const sudahGulir = useRef(null);
   const adaSaringan = saringan.sumber !== null || saringan.aspek !== null;
 
@@ -122,7 +127,8 @@ const BagianUlasan = ({ kantorId, login, className = '' }) => {
     }
   };
 
-  const daftar = query.data?.daftar ?? [];
+  // Ulasan sendiri sudah tampil di "Ulasanmu", jadi tidak diulang di daftar
+  const daftar = (query.data?.daftar ?? []).filter((u) => !u.saya.milik_saya);
   const sorotHilang = query.data?.meta?.sorot_tersedia === false;
 
   return (
@@ -133,6 +139,7 @@ const BagianUlasan = ({ kantorId, login, className = '' }) => {
       className={`flex scroll-mt-24 flex-col gap-[18px] rounded-panel border border-garis bg-putih p-6 focus:outline-none ${className}`}
     >
       <JudulBagian id="judul-ulasan" judul="Ulasan" ukuran="kecil" />
+      <TulisUlasan kantor={kantor} login={login} />
       <Saringan {...saringan} onUbah={ubah} />
 
       {sorotHilang && (

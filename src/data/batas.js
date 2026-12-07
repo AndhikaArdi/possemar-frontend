@@ -29,6 +29,11 @@ export const BATAS_BIAYA_USD = Object.freeze({ min: 0.5, maks: 20 });
 export const BATAS_FOTO = Object.freeze({
   jumlahPerUlasan: 5,
   ukuranAsliByte: 10 * 1024 * 1024,
+  // Dikecilkan di browser sebelum diunggah; backend menolak foto di atas ukuranKirimByte
+  sisiMaksPx: 1280,
+  kualitas: 0.75,
+  ukuranKirimByte: 300 * 1024,
+  jenis: ['image/jpeg', 'image/png', 'image/webp'],
 });
 
 // Per akun dalam 24 jam bergulir; Laporan & Saran per hari
