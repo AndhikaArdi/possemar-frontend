@@ -5,43 +5,48 @@ import Modal from '@components/Modal';
 import PilihanSegmen from '@components/PilihanSegmen';
 import Tombol from '@components/Tombol';
 import { FILTER_KOSONG, chipFilter, hapusFilter } from '@helpers/filterPencarian';
+import FilterPil from './FilterPil';
 
 const TAMPILAN = [
   { nilai: 'daftar', label: 'Daftar' },
   { nilai: 'peta', label: 'Peta' },
 ];
 
-const ChipAktif = ({ chip, onHapus, onHapusSemua }) => (
-  <div
-    role="group"
-    aria-label="Filter aktif"
-    className="flex flex-wrap items-center gap-2 bg-putih px-4 pb-3 sm:px-6"
-  >
-    <span className="text-13 text-teks-2">Filter aktif:</span>
-    {chip.map((c) => (
-      <button
-        key={c.kunci}
-        type="button"
-        onClick={() => onHapus(c.kunci)}
-        aria-label={`Hapus filter ${c.label}`}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-garis-isian bg-chip-aktif pr-2.5 pl-3.5 text-13 font-semibold text-sogan-tua hover:border-sogan"
-      >
-        {c.label}
-        <Ikon nama="tutup" ukuran={14} tebal={2.4} />
-      </button>
-    ))}
-    <button
-      type="button"
-      onClick={onHapusSemua}
-      className="min-h-9 rounded-full px-3 text-14 font-semibold text-sogan hover:bg-gading"
+// ringkas: di dalam kartu desktop, chip 32 px tanpa latar/tepi sendiri
+const ChipAktif = ({ chip, onHapus, onHapusSemua, ringkas = false }) => {
+  const tinggi = ringkas ? 'min-h-8' : 'min-h-9';
+  return (
+    <div
+      role="group"
+      aria-label="Filter aktif"
+      className={`flex flex-wrap items-center gap-2 ${ringkas ? 'mt-2' : 'bg-putih px-4 pb-3 sm:px-6'}`}
     >
-      Hapus filter
-    </button>
-  </div>
-);
+      <span className="text-13 text-teks-2">Filter aktif:</span>
+      {chip.map((c) => (
+        <button
+          key={c.kunci}
+          type="button"
+          onClick={() => onHapus(c.kunci)}
+          aria-label={`Hapus filter ${c.label}`}
+          className={`inline-flex ${tinggi} items-center gap-1.5 rounded-full border border-garis-isian bg-chip-aktif pr-2.5 pl-3.5 text-13 font-semibold text-sogan-tua hover:border-sogan`}
+        >
+          {c.label}
+          <Ikon nama="tutup" ukuran={14} tebal={2.4} />
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={onHapusSemua}
+        className={`${tinggi} rounded-full px-3 text-14 font-semibold text-sogan hover:bg-gading`}
+      >
+        Hapus filter
+      </button>
+    </div>
+  );
+};
 
-// Bagian di bawah navbar: baris filter (desktop) atau tombol Filter + Daftar/Peta (ponsel),
-// lalu chip filter aktif. Perubahan filter langsung diterapkan lewat onUbah.
+// Bagian atas Hasil Pencarian: baris filter pil + chip (desktop, di dalam kartu) atau tombol
+// Filter + Daftar/Peta (ponsel), lalu garis emas. Perubahan filter langsung diterapkan.
 const KepalaHasil = ({
   filter,
   onUbah,
@@ -55,47 +60,45 @@ const KepalaHasil = ({
   const [panelTerbuka, setPanelTerbuka] = useState(false);
   const chip = chipFilter(filter);
   const kosongkan = () => onUbah({ ...FILTER_KOSONG, q: filter.q });
-  const kontrol = (tata) => (
-    <FilterPencarian
-      nilai={filter}
-      onUbah={onUbah}
-      login={login}
-      adaLokasi={adaLokasi}
-      tata={tata}
-    />
-  );
+  const chipAktif = (ringkas) =>
+    chip.length > 0 && (
+      <ChipAktif
+        chip={chip}
+        onHapus={(kunci) => onUbah(hapusFilter(filter, kunci))}
+        onHapusSemua={kosongkan}
+        ringkas={ringkas}
+      />
+    );
 
   return (
     <>
       {desktop ? (
-        <div className="border-t border-garis-pemisah bg-putih px-6 py-3">{kontrol('baris')}</div>
-      ) : (
-        <div className="flex items-center justify-between gap-3 bg-putih px-4 py-3">
-          <Tombol
-            varian="sekunder"
-            ukuran="kecil"
-            onClick={() => setPanelTerbuka(true)}
-            aria-haspopup="dialog"
-            className="min-h-11 px-4"
-          >
-            <Ikon nama="filter" ukuran={16} />
-            Filter{chip.length > 0 && ` (${chip.length})`}
-          </Tombol>
-          <PilihanSegmen
-            label="Tampilan hasil"
-            pilihan={TAMPILAN}
-            nilai={tampilan}
-            onPilih={onTampilan}
-          />
+        <div className="bg-putih px-5 py-2.5">
+          <FilterPil nilai={filter} onUbah={onUbah} login={login} adaLokasi={adaLokasi} />
+          {chipAktif(true)}
         </div>
-      )}
-
-      {chip.length > 0 && (
-        <ChipAktif
-          chip={chip}
-          onHapus={(kunci) => onUbah(hapusFilter(filter, kunci))}
-          onHapusSemua={kosongkan}
-        />
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-3 bg-putih px-4 py-3">
+            <Tombol
+              varian="sekunder"
+              ukuran="kecil"
+              onClick={() => setPanelTerbuka(true)}
+              aria-haspopup="dialog"
+              className="min-h-11 px-4"
+            >
+              <Ikon nama="filter" ukuran={16} />
+              Filter{chip.length > 0 && ` (${chip.length})`}
+            </Tombol>
+            <PilihanSegmen
+              label="Tampilan hasil"
+              pilihan={TAMPILAN}
+              nilai={tampilan}
+              onPilih={onTampilan}
+            />
+          </div>
+          {chipAktif(false)}
+        </>
       )}
       <div aria-hidden="true" className="h-[3px] bg-emas" />
 
@@ -106,7 +109,7 @@ const KepalaHasil = ({
           judul="Filter"
           tampilan="bawah"
         >
-          {kontrol('panel')}
+          <FilterPencarian nilai={filter} onUbah={onUbah} login={login} adaLokasi={adaLokasi} />
           <div className="flex flex-wrap justify-end gap-2.5 border-t border-garis-pemisah pt-4">
             <Tombol varian="teks" onClick={kosongkan}>
               Hapus filter

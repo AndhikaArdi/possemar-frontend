@@ -29,8 +29,9 @@ const KELAS_TAUTAN = 'text-teks-terang hover:text-putih hover:underline';
 
 const TAHUN_INI = new Date().getFullYear();
 
-const Footer = ({ diperbaruiPada = null }) => (
-  <footer className="relative mt-18 overflow-hidden bg-gelap text-teks-terang">
+// rapat: tanpa jarak di atas footer (halaman yang isinya sampai ke bawah, mis. Hasil Pencarian)
+const Footer = ({ diperbaruiPada = null, rapat = false }) => (
+  <footer className={`relative ${rapat ? '' : 'mt-18'} overflow-hidden bg-gelap text-teks-terang`}>
     <PolaKawung opasitas={0.08} titikTengah={false} />
     <StripEmas tinggi={6} />
     <div className="relative mx-auto flex max-w-isi flex-col gap-10 px-6 py-12 md:flex-row md:flex-wrap md:justify-between">

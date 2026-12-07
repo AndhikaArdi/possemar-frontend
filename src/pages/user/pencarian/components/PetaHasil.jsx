@@ -4,6 +4,7 @@ import { Marker, useMap } from 'react-leaflet';
 import PetaLeaflet from '@components/PetaLeaflet';
 import { cariKecamatan } from '@data/kecamatan';
 import { adaKoordinat } from '@helpers/filterPencarian';
+import { angka, desimal } from '@helpers/format';
 
 // Pin berbentuk tetes; ujung bawahnya (17, 41) jatuh tepat di koordinat
 const ikonPin = (nomor, sorot, favorit) =>
@@ -58,13 +59,54 @@ const AturPandangan = ({ kunciPas, fokus }) => {
   return null;
 };
 
+const ringkasanWilayah = (statistik) => {
+  if (!statistik) return 'Memuat…';
+  if (statistik.rating_rata === null) return 'Data kurang';
+  return `★ ${desimal(statistik.rating_rata)} · ${angka(statistik.jumlah_ulasan)} ulasan`;
+};
+
+// Kotak kiri atas: kecamatan terpilih (rating wilayah, jumlah kantor pos, "Semua wilayah")
+// dan jumlah kantor pos tanpa titik
+const KotakKeterangan = ({ kecamatan, jumlah, total, statistik, tanpaTitik, onSemuaWilayah }) => (
+  <div className="absolute top-4 left-4 z-10 flex max-w-[300px] flex-col gap-1 rounded-kotak bg-putih px-3.5 py-3 text-13 shadow-peta">
+    {kecamatan && (
+      <>
+        <span className="font-bold">Kec. {kecamatan.nama}</span>
+        <span className="text-teks-2">{ringkasanWilayah(statistik)}</span>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-teks-2">
+            {angka(jumlah)} kantor pos{total > jumlah && ` dari ${angka(total)}`}
+          </span>
+          <button
+            type="button"
+            onClick={onSemuaWilayah}
+            className="min-h-8 shrink-0 rounded-full border border-garis-isian px-3 text-13 font-semibold text-sogan hover:border-sogan"
+          >
+            Semua wilayah
+          </button>
+        </div>
+      </>
+    )}
+    {tanpaTitik > 0 && (
+      <span className="text-teks-2">
+        {tanpaTitik} kantor pos belum punya titik di peta (lihat daftar)
+      </span>
+    )}
+  </div>
+);
+
+// totalKecamatan: jumlah kantor pos di kecamatan terpilih sebelum filter lain;
+// statistik: baris statistik wilayah kecamatan itu (null = belum dimuat)
 const PetaHasil = ({
   hasil,
   kecamatanId,
+  totalKecamatan = 0,
+  statistik = null,
   sorotId,
   fokus,
   idFavorit,
   onPilih,
+  onPilihKecamatan,
   posisiZoom = 'bottomright',
 }) => {
   const kecamatan = kecamatanId ? cariKecamatan(kecamatanId) : null;
@@ -76,9 +118,10 @@ const PetaHasil = ({
     <div className="relative size-full">
       <PetaLeaflet
         label="Peta hasil pencarian"
+        mode="bening"
         terpilih={kecamatan?.kode ?? null}
+        onPilih={onPilihKecamatan}
         labelNama={false}
-        putusTerpilih
         posisiZoom={posisiZoom}
         className="size-full"
       >
@@ -98,19 +141,14 @@ const PetaHasil = ({
       </PetaLeaflet>
 
       {(kecamatan || tanpaTitik > 0) && (
-        <div className="pointer-events-none absolute top-4 left-4 z-10 flex max-w-[260px] flex-col gap-1 rounded-kotak bg-putih px-3.5 py-3 text-13 shadow-peta">
-          {kecamatan && (
-            <>
-              <span className="font-bold">Kec. {kecamatan.nama}</span>
-              <span className="text-teks-2">Garis putus-putus = batas kecamatan terpilih</span>
-            </>
-          )}
-          {tanpaTitik > 0 && (
-            <span className="text-teks-2">
-              {tanpaTitik} kantor pos belum punya titik di peta (lihat daftar)
-            </span>
-          )}
-        </div>
+        <KotakKeterangan
+          kecamatan={kecamatan}
+          jumlah={hasil.length}
+          total={totalKecamatan}
+          statistik={statistik}
+          tanpaTitik={tanpaTitik}
+          onSemuaWilayah={() => onPilihKecamatan(null)}
+        />
       )}
     </div>
   );

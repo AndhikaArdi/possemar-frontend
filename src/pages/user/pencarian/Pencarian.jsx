@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { cariKecamatanKode } from '@data/kecamatan';
 import {
   FILTER_KOSONG,
   alamatCari,
@@ -8,7 +9,7 @@ import {
   jumlahFilterAktif,
   kalimatHasil,
 } from '@helpers/filterPencarian';
-import { useKecamatan, useRingkasanKantor } from '@hooks/data/publik';
+import { useKecamatan, useRingkasanKantor, useStatistikWilayah } from '@hooks/data/publik';
 import { useIdFavorit } from '@hooks/data/saya';
 import { useKeadaanMuat } from '@hooks/useKeadaanMuat';
 import { useLayarDesktop } from '@hooks/useLayarDesktop';
@@ -40,6 +41,7 @@ const Pencarian = () => {
   const kecamatan = useKecamatan({ enabled: terdekat });
   const idFavorit = useIdFavorit(login);
   const keadaanData = useKeadaanMuat(ringkasan);
+  const statistik = useStatistikWilayah(undefined, { enabled: Boolean(filter.kecamatan) });
 
   const menungguAsal = terdekat && kecamatan.isPending;
   const asal = terdekat
@@ -59,6 +61,14 @@ const Pencarian = () => {
   const dariPencarian = `${pathname}${search}`;
 
   const ubah = (baru) => navigate(alamatCari(baru), { replace: true });
+  // Dari peta (klik kecamatan) atau tombol "Semua wilayah"; filter lain tetap
+  const pilihKecamatan = (kode) =>
+    ubah({ ...filter, kecamatan: kode ? (cariKecamatanKode(kode)?.id ?? null) : null });
+  const totalKecamatan = filter.kecamatan
+    ? (ringkasan.data ?? []).filter((k) => k.kecamatan_id === filter.kecamatan).length
+    : 0;
+  const statistikKecamatan =
+    statistik.data?.find((w) => w.kecamatan_id === filter.kecamatan) ?? null;
 
   // Dari daftar: pin disorot dan peta digeser bila pin di luar tampilan
   const sorotDariDaftar = (id) => {
@@ -74,79 +84,86 @@ const Pencarian = () => {
       ? sorot
       : null;
 
+  // Desktop: satu kartu (filter, chip, daftar, peta) di atas latar bertitik, 24 px dari footer.
+  // Ponsel: penuh selebar layar, footer menempel.
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col lg:px-6 lg:pt-4 lg:pb-6">
       <h1 className="sr-only">Hasil pencarian{filter.q ? ` untuk “${filter.q}”` : ''}</h1>
 
-      <KepalaHasil
-        filter={filter}
-        onUbah={ubah}
-        login={login}
-        adaLokasi={Boolean(lokasiTersimpan)}
-        desktop={desktop}
-        jumlahHasil={adaHasil ? hasil.length : null}
-        tampilan={tampilan}
-        onTampilan={setTampilan}
-      />
+      <div className="flex flex-col lg:overflow-hidden lg:rounded-kartu lg:border lg:border-garis lg:bg-putih lg:shadow-kartu">
+        <KepalaHasil
+          filter={filter}
+          onUbah={ubah}
+          login={login}
+          adaLokasi={Boolean(lokasiTersimpan)}
+          desktop={desktop}
+          jumlahHasil={adaHasil ? hasil.length : null}
+          tampilan={tampilan}
+          onTampilan={setTampilan}
+        />
 
-      <div className="flex flex-col lg:h-[calc(100dvh-72px)] lg:min-h-[560px] lg:flex-row">
-        {(desktop || tampilan === 'daftar') && (
-          <section
-            aria-label="Daftar hasil"
-            className="flex min-h-0 flex-col bg-putih lg:w-[440px] lg:shrink-0 lg:border-r lg:border-garis xl:w-[520px]"
-          >
-            <p
-              aria-live="polite"
-              className="min-h-[50px] border-b border-garis-pemisah px-5 py-3.5 text-14 text-teks-2"
+        <div className="flex flex-col lg:h-[calc(100dvh-104px)] lg:min-h-[520px] lg:flex-row">
+          {(desktop || tampilan === 'daftar') && (
+            <section
+              aria-label="Daftar hasil"
+              className="flex min-h-0 flex-col bg-putih lg:w-[440px] lg:shrink-0 lg:border-r lg:border-garis xl:w-[520px]"
             >
-              {adaHasil && kalimatHasil(hasil.length, filter, { namaAsal: asal?.nama ?? null })}
-            </p>
-            <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-              <DaftarHasil
-                keadaan={keadaan}
-                hasil={hasil}
-                aspek={filter.aspek}
-                sorotId={sorotId}
-                gulirKe={sorot?.dari === 'peta' ? sorot : null}
-                dariPencarian={dariPencarian}
-                adaFilter={adaFilter}
-                onSorot={sorotDariDaftar}
-                onCobaLagi={() => ringkasan.refetch()}
-                onKosongkan={() =>
-                  ubah(adaFilter ? { ...FILTER_KOSONG, q: filter.q } : FILTER_KOSONG)
-                }
-              />
-            </div>
-          </section>
-        )}
-
-        {(desktop || tampilan === 'peta') && (
-          <section
-            aria-label="Peta"
-            className="relative h-[calc(100dvh-190px)] min-h-[380px] lg:h-auto lg:min-h-0 lg:flex-1"
-          >
-            <PetaHasil
-              hasil={hasil}
-              kecamatanId={filter.kecamatan}
-              sorotId={sorotId}
-              fokus={fokusPeta}
-              idFavorit={idFavorit}
-              onPilih={sorotDariPeta}
-              posisiZoom={desktop ? 'bottomright' : 'topright'}
-            />
-            {!desktop && kantorSorot && (
-              <div className="absolute inset-x-3 bottom-8 z-10 overflow-hidden rounded-kartu border border-garis shadow-kartu">
-                <BarisHasil
-                  kantor={kantorSorot}
-                  nomor={hasil.indexOf(kantorSorot) + 1}
+              <p
+                aria-live="polite"
+                className="min-h-[50px] border-b border-garis-pemisah px-5 py-3.5 text-14 text-teks-2"
+              >
+                {adaHasil && kalimatHasil(hasil.length, filter, { namaAsal: asal?.nama ?? null })}
+              </p>
+              <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                <DaftarHasil
+                  keadaan={keadaan}
+                  hasil={hasil}
                   aspek={filter.aspek}
-                  tersorot
+                  sorotId={sorotId}
+                  gulirKe={sorot?.dari === 'peta' ? sorot : null}
                   dariPencarian={dariPencarian}
+                  adaFilter={adaFilter}
+                  onSorot={sorotDariDaftar}
+                  onCobaLagi={() => ringkasan.refetch()}
+                  onKosongkan={() =>
+                    ubah(adaFilter ? { ...FILTER_KOSONG, q: filter.q } : FILTER_KOSONG)
+                  }
                 />
               </div>
-            )}
-          </section>
-        )}
+            </section>
+          )}
+
+          {(desktop || tampilan === 'peta') && (
+            <section
+              aria-label="Peta"
+              className="relative h-[calc(100dvh-190px)] min-h-[380px] lg:h-auto lg:min-h-0 lg:flex-1"
+            >
+              <PetaHasil
+                hasil={hasil}
+                kecamatanId={filter.kecamatan}
+                totalKecamatan={totalKecamatan}
+                statistik={statistikKecamatan}
+                onPilihKecamatan={pilihKecamatan}
+                sorotId={sorotId}
+                fokus={fokusPeta}
+                idFavorit={idFavorit}
+                onPilih={sorotDariPeta}
+                posisiZoom={desktop ? 'bottomright' : 'topright'}
+              />
+              {!desktop && kantorSorot && (
+                <div className="absolute inset-x-3 bottom-8 z-10 overflow-hidden rounded-kartu border border-garis shadow-kartu">
+                  <BarisHasil
+                    kantor={kantorSorot}
+                    nomor={hasil.indexOf(kantorSorot) + 1}
+                    aspek={filter.aspek}
+                    tersorot
+                    dariPencarian={dariPencarian}
+                  />
+                </div>
+              )}
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );

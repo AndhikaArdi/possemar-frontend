@@ -32,6 +32,9 @@ export const GAYA_PETA = Object.freeze({
   garisSorot: 2,
   garisTerpilih: 4,
   redup: 0.35,
+  // Peta bening (Hasil Pencarian): area gelap lebih pekat, garis kecamatan terpilih putus-putus
+  redupBening: 0.5,
+  garisBening: 3,
 });
 
 export const BATAS_SEMARANG = Object.freeze([

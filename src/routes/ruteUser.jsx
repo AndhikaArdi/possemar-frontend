@@ -19,7 +19,7 @@ const ruteUser = [
     HydrateFallback: MemuatRute,
     children: [
       { index: true, Component: Beranda },
-      { path: 'cari', Component: Pencarian },
+      { path: 'cari', Component: Pencarian, handle: { footerRapat: true } },
       { path: 'terbaik/:aspek', Component: RankingAspek },
       { path: '*', Component: TidakDitemukan },
     ],

@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import klien from '@apis/client';
 import * as publik from '@apis/publik';
 import * as apiSaya from '@apis/saya';
+import { cariKecamatan } from '@data/kecamatan';
 import { bacaParamCari, cariKantor } from '@helpers/filterPencarian';
+import { angka, desimal } from '@helpers/format';
 import { lupakanBatasKecamatan } from '@hooks/useBatasKecamatan';
 import ruteUser from '@routes/ruteUser';
 import { masukUserUji, tampilkanRute } from './bantuUji';
@@ -68,6 +70,8 @@ describe('Halaman Hasil Pencarian', () => {
 
     const filter = filterBaris();
     expect(within(filter).getByLabelText('Wilayah')).toHaveValue('15');
+    expect(within(filter).getByText('Kec. Tembalang', { selector: 'span' })).toBeInTheDocument();
+    expect(within(filter).getByText('Rating minimal')).toBeInTheDocument();
     expect(within(filter).getByLabelText('Aspek')).toHaveValue('waktu_tunggu_antrean');
     expect(within(filter).getByRole('radio', { name: 'Terbaik' })).toBeChecked();
 
@@ -81,7 +85,14 @@ describe('Halaman Hasil Pencarian', () => {
 
     await tungguPin(hasil.length);
     expect(pinNomor(1)).toHaveClass('pin-hasil-sorot');
-    expect(screen.getByText('Garis putus-putus = batas kecamatan terpilih')).toBeInTheDocument();
+    const statistik = (await publik.statistikWilayah()).data.find((w) => w.kecamatan_id === 15);
+    expect(
+      screen.getByText(
+        `★ ${desimal(statistik.rating_rata)} · ${angka(statistik.jumlah_ulasan)} ulasan`,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${hasil.length} kantor pos`)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Semua wilayah' })).toBeInTheDocument();
   });
 
   it('mengubah filter dan menghapus chip mengganti alamat; teks cari tetap', async () => {
@@ -213,5 +224,44 @@ describe('Halaman Hasil Pencarian', () => {
     expect(await screen.findByRole('region', { name: 'Peta hasil pencarian' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Daftar hasil' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: sisa[0].nama })).toBeInTheDocument();
+  });
+
+  it('peta: klik kecamatan memilihnya; setelah terpilih hanya garisnya; "Semua wilayah" melepas', async () => {
+    const user = userEvent.setup();
+    const router = tampilkanRute(ruteUser, '/cari?rating=3');
+    await barisHasil();
+    await waitFor(() => expect(document.querySelectorAll('path.wilayah')).toHaveLength(16));
+
+    fireEvent.click(document.querySelector(`path.wilayah-${cariKecamatan(15).kode}`));
+    await waitFor(() => expect(router.state.location.search).toBe('?kecamatan=15&rating=3'));
+    await waitFor(() => expect(document.querySelectorAll('path.wilayah')).toHaveLength(1));
+    expect(document.querySelector('path.wilayah')).not.toHaveClass('leaflet-interactive');
+
+    await user.click(screen.getByRole('button', { name: 'Semua wilayah' }));
+    expect(router.state.location.search).toBe('?rating=3');
+    await waitFor(() => expect(document.querySelectorAll('path.wilayah')).toHaveLength(16));
+  });
+
+  it('kotak kecamatan: "N kantor pos dari M" bila filter lain mengurangi; "Data kurang"', async () => {
+    const { data } = await publik.ringkasanKantor();
+    const total = data.filter((k) => k.kecamatan_id === 15).length;
+    const hasil = await harapan('/cari?kecamatan=15&rating=3');
+    expect(hasil.length).toBeLessThan(total);
+    tampilkanRute(ruteUser, '/cari?kecamatan=15&rating=3');
+    expect(await screen.findByText(`${hasil.length} kantor pos dari ${total}`)).toBeInTheDocument();
+
+    cleanup();
+    tampilkanRute(ruteUser, '/cari?kecamatan=3');
+    expect(await screen.findByText('Data kurang')).toBeInTheDocument();
+  });
+
+  it('footer menempel hanya di Hasil Pencarian', async () => {
+    tampilkanRute(ruteUser, '/cari');
+    await barisHasil();
+    expect(screen.getByRole('contentinfo')).not.toHaveClass('mt-18');
+
+    cleanup();
+    tampilkanRute(ruteUser, '/kanal/tidak-ada');
+    expect(await screen.findByRole('contentinfo')).toHaveClass('mt-18');
   });
 });

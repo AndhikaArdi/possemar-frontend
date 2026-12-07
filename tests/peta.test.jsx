@@ -145,6 +145,33 @@ describe('PetaLeaflet', () => {
     expect(onPilih).toHaveBeenCalledWith('smg-09');
   });
 
+  it('mode bening: isi transparan, sorot hanya garis; terpilih = satu garis putus-putus, lainnya gelap', () => {
+    const onPilih = vi.fn();
+    const ref = createRef();
+    const props = { batas: GEOJSON, mode: 'bening', labelNama: false, onPilih, ref };
+    const { rerender } = render(<PetaLeaflet {...props} />);
+    expect(document.querySelectorAll('path.wilayah')).toHaveLength(16);
+    expect(wilayah('smg-01')).toHaveAttribute('fill-opacity', '0');
+    expect(wilayah('smg-01')).toHaveAttribute('stroke-width', '1');
+    expect(document.querySelector('path.redup-luar-kota')).toHaveAttribute('fill-opacity', '0.5');
+
+    const lain = lapisanKode(ref.current, 'smg-09');
+    act(() => lain.fire('mouseover', {}, true));
+    expect(wilayah('smg-09')).toHaveAttribute('stroke', WARNA_PETA.sorot);
+    expect(wilayah('smg-09')).toHaveAttribute('fill-opacity', '0');
+    act(() => lain.fire('click', {}, true));
+    expect(onPilih).toHaveBeenCalledWith('smg-09');
+
+    rerender(<PetaLeaflet {...props} terpilih="smg-15" />);
+    expect(document.querySelectorAll('path.wilayah')).toHaveLength(1);
+    expect(wilayah('smg-15')).toHaveClass('wilayah-terpilih');
+    expect(wilayah('smg-15')).not.toHaveClass('leaflet-interactive');
+    expect(wilayah('smg-15')).toHaveAttribute('stroke', WARNA_PETA.terpilih);
+    expect(wilayah('smg-15')).toHaveAttribute('stroke-width', '3');
+    expect(wilayah('smg-15')).toHaveAttribute('stroke-dasharray', '10 6');
+    expect(wilayah('smg-15')).toHaveAttribute('fill', 'none');
+  });
+
   it('roda mouse tidak memperbesar sebelum peta difokuskan; aktif saat fokus, mati saat blur', () => {
     const ref = createRef();
     const { container } = render(<PetaLeaflet batas={GEOJSON} ref={ref} />);

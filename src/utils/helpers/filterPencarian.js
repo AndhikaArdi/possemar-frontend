@@ -51,6 +51,29 @@ export const labelBuka = (buka) =>
   buka === 'sekarang' ? 'Buka sekarang' : `Buka hari ${LABEL_HARI[buka]}`;
 export const labelRating = (rating) => `★ ${rating} ke atas`;
 
+// Pilihan kontrol filter (dipakai panel filter dan baris pil Hasil Pencarian)
+export const PILIHAN_WILAYAH = [
+  { nilai: '', label: 'Semua kecamatan' },
+  ...KECAMATAN.map((k) => ({ nilai: String(k.id), label: `Kec. ${k.nama}` })),
+];
+export const PILIHAN_RATING = [
+  { nilai: '', label: 'Semua' },
+  { nilai: '3', label: labelRating(3) },
+  { nilai: '4', label: labelRating(4) },
+];
+export const PILIHAN_BUKA = [
+  { nilai: '', label: 'Kapan saja' },
+  ...['sekarang', ...HARI_BUKA].map((b) => ({ nilai: b, label: labelBuka(b) })),
+];
+export const PILIHAN_URUT_ASPEK = URUTAN_ASPEK.map((u) => ({ nilai: u, label: labelUrutan(u) }));
+
+// Alasan "Terdekat" tidak bisa dipilih; null = bisa
+export const alasanTerdekat = (login, adaLokasi) => {
+  if (!login) return 'perlu masuk';
+  if (!adaLokasi) return 'simpan lokasi dulu';
+  return null;
+};
+
 // Nilai yang tidak sah dibuang; urutan disesuaikan dengan ada/tidaknya aspek
 export const rapikanFilter = (filter) => {
   const f = { ...FILTER_KOSONG, ...filter };
@@ -243,6 +266,7 @@ export const saranCari = (daftar, q, maks = 5) => {
 };
 
 export const PILIHAN_ASPEK = Object.freeze(ASPEK.map((a) => ({ nilai: a.kode, label: a.label })));
+export const PILIHAN_ASPEK_SEMUA = [{ nilai: '', label: 'Semua aspek' }, ...PILIHAN_ASPEK];
 
 // Kalimat di atas daftar hasil, mis. "12 kantor pos di Kec. Tembalang, urut skor waktu tunggu terbaik"
 export const kalimatHasil = (jumlah, filter, { namaAsal = null } = {}) => {

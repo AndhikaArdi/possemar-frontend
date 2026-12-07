@@ -2,8 +2,9 @@ import { useRef } from 'react';
 
 const ARAH = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-// Radiogroup bersegmen (Terbaik/Terburuk). Panah kiri/kanan memindah pilihan
-const PilihanSegmen = ({ label, pilihan, nilai, onPilih, className = '' }) => {
+// Radiogroup bersegmen (Terbaik/Terburuk). Panah kiri/kanan memindah pilihan.
+// ringkas: bentuk pil 36 px (baris filter Hasil Pencarian)
+const PilihanSegmen = ({ label, pilihan, nilai, onPilih, ringkas = false, className = '' }) => {
   const tombol = useRef([]);
 
   const geser = (e, i) => {
@@ -19,7 +20,7 @@ const PilihanSegmen = ({ label, pilihan, nilai, onPilih, className = '' }) => {
     <div
       role="radiogroup"
       aria-label={label}
-      className={`inline-flex h-11 overflow-hidden rounded-isian border border-garis-isian ${className}`}
+      className={`inline-flex overflow-hidden border border-garis-isian ${ringkas ? 'h-9 rounded-full' : 'h-11 rounded-isian'} ${className}`}
     >
       {pilihan.map((p, i) => {
         const aktif = p.nilai === nilai;
@@ -35,7 +36,7 @@ const PilihanSegmen = ({ label, pilihan, nilai, onPilih, className = '' }) => {
             tabIndex={aktif ? 0 : -1}
             onClick={() => onPilih(p.nilai)}
             onKeyDown={(e) => geser(e, i)}
-            className={`px-4 text-14 font-bold ${aktif ? 'bg-gelap text-putih' : 'bg-putih text-teks hover:bg-gading'}`}
+            className={`text-14 ${ringkas ? 'px-3.5 font-semibold' : 'px-4 font-bold'} ${aktif ? (ringkas ? 'bg-sogan text-putih' : 'bg-gelap text-putih') : 'bg-putih text-teks hover:bg-gading'}`}
           >
             {p.label}
           </button>
