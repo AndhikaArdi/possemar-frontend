@@ -1,11 +1,13 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import FotoKantor from '@components/FotoKantor';
 import Tombol from '@components/Tombol';
 import { cariKecamatan } from '@data/kecamatan';
 import { alamatLengkap, angka, desimal } from '@helpers/format';
 import { statusBuka } from '@helpers/statusBuka';
-import { tautanRute } from '@helpers/tautan';
+import { alamatMasuk, tautanRute } from '@helpers/tautan';
 import { useHapusFavorit, useTambahFavorit } from '@hooks/data/saya';
+import DialogLaporkan from './DialogLaporkan';
 
 const IkonHati = ({ penuh }) => (
   <svg
@@ -45,32 +47,49 @@ const TombolFavorit = ({ kantorId, favoritServer }) => {
   );
 };
 
-// Tamu: tetap tampil tetapi nonaktif dengan catatan. onLaporkan belum ada → nonaktif juga
-const LaporkanDataTempat = ({ login, onLaporkan }) => {
+// Tamu: tombol tetap tampil tetapi nonaktif, dengan catatan dan tautan Masuk
+const LaporkanDataTempat = ({ kantor, login }) => {
+  const lokasi = useLocation();
   const idCatatan = useId();
+  const [terbuka, setTerbuka] = useState(false);
   return (
-    <p className="mt-1.5 text-13 text-teks-2">
-      Data salah?{' '}
-      <button
-        type="button"
-        onClick={onLaporkan}
-        disabled={!login || !onLaporkan}
-        aria-describedby={login ? undefined : idCatatan}
-        className="font-semibold text-sogan underline underline-offset-2 hover:text-sogan-tua disabled:cursor-not-allowed disabled:text-teks-2 disabled:no-underline"
-      >
-        Laporkan data tempat
-      </button>
-      {!login && (
-        <span id={idCatatan} className="block sm:inline">
-          {' '}
-          Masuk untuk melaporkan data yang salah.
-        </span>
+    <>
+      <p className="mt-1.5 text-13 text-teks-2">
+        Data salah?{' '}
+        <button
+          type="button"
+          onClick={() => setTerbuka(true)}
+          disabled={!login}
+          aria-describedby={login ? undefined : idCatatan}
+          className="font-semibold text-sogan underline underline-offset-2 hover:text-sogan-tua disabled:cursor-not-allowed disabled:text-teks-2 disabled:no-underline"
+        >
+          Laporkan data tempat
+        </button>
+        {!login && (
+          <span id={idCatatan} className="block sm:inline">
+            {' '}
+            <Link
+              to={alamatMasuk(lokasi)}
+              className="font-semibold text-sogan underline underline-offset-2 hover:text-sogan-tua"
+            >
+              Masuk
+            </Link>{' '}
+            untuk melaporkan data yang salah.
+          </span>
+        )}
+      </p>
+      {terbuka && (
+        <DialogLaporkan
+          mode="tempat"
+          sasaran={{ id: kantor.id, nama: kantor.nama }}
+          onTutup={() => setTerbuka(false)}
+        />
       )}
-    </p>
+    </>
   );
 };
 
-const KepalaLokasi = ({ kantor, login, onTulisUlasan, onLaporkan }) => {
+const KepalaLokasi = ({ kantor, login, onTulisUlasan }) => {
   const kecamatan = cariKecamatan(kantor.kecamatan_id);
   const buka = statusBuka(kantor.jam_operasional);
   const rute = tautanRute(kantor);
@@ -122,7 +141,7 @@ const KepalaLokasi = ({ kantor, login, onTulisUlasan, onLaporkan }) => {
           )}
         </div>
 
-        <LaporkanDataTempat login={login} onLaporkan={onLaporkan} />
+        <LaporkanDataTempat kantor={kantor} login={login} />
       </div>
     </section>
   );

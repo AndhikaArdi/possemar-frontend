@@ -1,13 +1,14 @@
 import { ASPEK } from '@data/aspek';
+import { BATAS_FREKUENSI } from '@data/batas';
 import { KECAMATAN, cariKecamatan } from '@data/kecamatan';
 import { ALASAN_LAPORAN_ULASAN, JENIS_LAPORAN_TEMPAT, TOPIK_LAPORAN_SARAN } from '@data/laporan';
 import {
   G,
   POLA_EMAIL,
   angkaBatas,
-  dalam24Jam,
   galat,
   halaman,
+  lewatBatas,
   nomorTiket,
   potong,
   turunMenurut,
@@ -716,15 +717,8 @@ export const RUTE_USER = [
       ) {
         throw G.sudahAda('Kamu sudah punya ulasan di sini.');
       }
-      if (
-        dalam24Jam(
-          db,
-          db.ulasan.filter((u) => u.dibuat_pada),
-          p.id,
-        ) >= 10
-      ) {
-        throw G.terlaluSering();
-      }
+      const ulasanWeb = db.ulasan.filter((u) => u.dibuat_pada);
+      if (lewatBatas(db, ulasanWeb, p.id, BATAS_FREKUENSI.ulasanBaru)) throw G.terlaluSering();
       const rating = Number(body?.rating);
       const teks = typeof body?.teks === 'string' ? body.teks.trim() : '';
       const foto = body?.foto ?? [];
@@ -846,7 +840,9 @@ export const RUTE_USER = [
       if (db.laporanUlasan.some((l) => l.pengguna_id === p.id && l.review_id === u.id)) {
         throw G.sudahAda('Anda sudah melaporkan ulasan ini.');
       }
-      if (dalam24Jam(db, db.laporanUlasan, p.id) >= 20) throw G.terlaluSering();
+      if (lewatBatas(db, db.laporanUlasan, p.id, BATAS_FREKUENSI.laporanUlasan)) {
+        throw G.terlaluSering();
+      }
       db.idBerikut.laporan += 1;
       const laporan = {
         id: db.idBerikut.laporan,
@@ -873,7 +869,9 @@ export const RUTE_USER = [
       if (!KODE_JENIS.has(body?.jenis)) salah.push(['jenis', 'Pilih jenis laporan.']);
       if (body?.isi && String(body.isi).length > 500) salah.push(['isi', 'Maksimal 500 karakter.']);
       if (salah.length) throw G.validasi(salah);
-      if (dalam24Jam(db, db.laporanTempat, p.id) >= 10) throw G.terlaluSering();
+      if (lewatBatas(db, db.laporanTempat, p.id, BATAS_FREKUENSI.laporanTempat)) {
+        throw G.terlaluSering();
+      }
       db.idBerikut.laporan += 1;
       const laporan = {
         id: db.idBerikut.laporan,
@@ -902,7 +900,9 @@ export const RUTE_USER = [
       if (pesan.length < 10 || pesan.length > 2000)
         salah.push(['pesan', 'Pesan 10–2000 karakter.']);
       if (salah.length) throw G.validasi(salah);
-      if (dalam24Jam(db, db.laporanSaran, p.id) >= 5) throw G.terlaluSering();
+      if (lewatBatas(db, db.laporanSaran, p.id, BATAS_FREKUENSI.laporanSaran)) {
+        throw G.terlaluSering();
+      }
       db.idBerikut.laporan += 1;
       const laporan = {
         id: db.idBerikut.laporan,

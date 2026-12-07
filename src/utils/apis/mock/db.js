@@ -185,6 +185,7 @@ export const buatDb = ({ sekarang = Date.now(), jam = () => Date.now() } = {}) =
     idBerikut: { ulasan: 5000, foto: 900, pengguna: 100, laporan: 300, notifikasi: 200 },
     infoDiperbarui: iso(sekarang - 12 * HARI_MS),
     kuotaFotoPenuh: false,
+    terlaluSering: false,
   };
 
   // Pengguna web contoh. Budi (7) = akun kata sandi; Sari (8) = akun Google saja.

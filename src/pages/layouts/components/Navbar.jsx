@@ -5,6 +5,7 @@ import KolomCari from '@components/KolomCari';
 import Logo from '@components/Logo';
 import Modal from '@components/Modal';
 import { FILTER_KOSONG, bacaParamCari } from '@helpers/filterPencarian';
+import { alamatMasuk } from '@helpers/tautan';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import MenuPonsel from './MenuPonsel';
@@ -51,8 +52,7 @@ const Navbar = ({
     setCariPonsel(false);
     navigate(alamat);
   };
-  const asal = `${pathname}${search}`;
-  const keMasuk = asal === '/' ? '/masuk' : `/masuk?kembali=${encodeURIComponent(asal)}`;
+  const keMasuk = alamatMasuk({ pathname, search });
 
   const bagian = new URLSearchParams(search).get('bagian');
   const tautanUtama = [

@@ -170,7 +170,7 @@ describe('Bagian Ulasan', () => {
     const k = (await kartu()).find((x) => x.id === `ulasan-${awal.id}`);
     const tombol = within(k).getByRole('button', { name: `Membantu (${awal.jumlah_membantu})` });
     expect(tombol).toHaveAttribute('aria-pressed', 'false');
-    expect(within(k).getByRole('button', { name: 'Laporkan' })).toBeDisabled();
+    expect(within(k).getByRole('button', { name: 'Laporkan' })).toBeEnabled();
 
     await user.click(tombol);
     await waitFor(() => expect(tombol).toHaveAttribute('aria-pressed', 'true'));

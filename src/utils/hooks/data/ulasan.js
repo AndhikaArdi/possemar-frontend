@@ -5,7 +5,7 @@ import { useMutasi } from './bantu';
 
 const SEGARKAN_ULASAN = [kunciQuery.publik.semua, ['saya', 'ulasan']];
 
-// Galat kirim/ubah ditampilkan di form ulasan, bukan sebagai toast
+// Galat kirim/ubah ulasan dan laporan ditampilkan di form atau dialog, bukan sebagai toast
 const GALAT_DI_FORM = { meta: { galatDiTempat: true } };
 
 // variabel: {kantorId, rating, teks, foto}
@@ -58,9 +58,10 @@ export const useMembantu = () => {
   });
 };
 
-// variabel: {id, alasan}
-export const useLaporkanUlasan = () => useMutasi(({ id, ...badan }) => api.laporkan(id, badan));
+// Galat laporan ditampilkan di dialog. variabel: {id, alasan}
+export const useLaporkanUlasan = () =>
+  useMutasi(({ id, ...badan }) => api.laporkan(id, badan), [], GALAT_DI_FORM);
 
-// variabel: {kantorId, jenis, isi}
+// variabel: {kantorId, jenis, isi?}
 export const useLaporkanTempat = () =>
-  useMutasi(({ kantorId, ...badan }) => api.laporkanTempat(kantorId, badan));
+  useMutasi(({ kantorId, ...badan }) => api.laporkanTempat(kantorId, badan), [], GALAT_DI_FORM);

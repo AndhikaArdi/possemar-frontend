@@ -6,10 +6,9 @@ import KeadaanMuat from '@components/KeadaanMuat';
 import PilPilihan from '@components/PilPilihan';
 import Tombol from '@components/Tombol';
 import { PILIHAN_ASPEK_SEMUA } from '@helpers/filterPencarian';
-import { angka } from '@helpers/format';
 import { useUlasanKantor } from '@hooks/data/publik';
-import { useMembantu } from '@hooks/data/ulasan';
 import { useKeadaanMuat } from '@hooks/useKeadaanMuat';
+import AksiUlasan from './AksiUlasan';
 import TulisUlasan from './TulisUlasan';
 
 const SUMBER = [
@@ -18,34 +17,6 @@ const SUMBER = [
   { nilai: 'google', label: 'Google' },
 ];
 const ID_SAH = /^[1-9]\d*$/;
-
-// Membantu (login, bukan ulasan sendiri). Laporkan: dialognya menyusul, sementara nonaktif.
-const AksiUlasan = ({ ulasan }) => {
-  const membantu = useMembantu();
-  const aktif = ulasan.saya.membantu;
-  return (
-    <div className="flex flex-wrap gap-2 text-13">
-      <button
-        type="button"
-        aria-pressed={aktif}
-        aria-busy={membantu.isPending || undefined}
-        onClick={() => {
-          if (!membantu.isPending) membantu.mutate({ id: ulasan.id, aktif: !aktif });
-        }}
-        className={`inline-flex min-h-9 items-center rounded-full border px-3 font-semibold ${aktif ? 'border-sogan bg-chip-aktif text-sogan-tua' : 'border-garis-isian bg-putih text-teks-2 hover:bg-gading'}`}
-      >
-        Membantu ({angka(ulasan.jumlah_membantu)})
-      </button>
-      <button
-        type="button"
-        disabled
-        className="inline-flex min-h-9 items-center rounded-full px-3 font-semibold text-teks-2 disabled:cursor-not-allowed"
-      >
-        Laporkan
-      </button>
-    </div>
-  );
-};
 
 const Saringan = ({ urut, sumber, aspek, onUbah }) => {
   const idUrut = useId();

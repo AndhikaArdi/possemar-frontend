@@ -421,6 +421,24 @@ describe('ulasan dan laporan', () => {
     expect(besok.status).toBe(201);
     expect(besok.body.data.nomor_tiket).toMatch(/^#LS-\d{4}$/);
   });
+
+  it('mode terlalu-sering: ulasan baru dan semua laporan langsung 429', () => {
+    const token = tokenBudi();
+    const ulasanLain = db.ulasan.find(
+      (x) => x.sumber === 'google_maps' && x.kantor_id === 1 && !x.hilang_pada,
+    );
+    db.terlaluSering = true;
+    [
+      ['/kantor-pos/2/ulasan', { rating: 5 }],
+      [`/ulasan/${ulasanLain.id}/laporan`, { alasan: 'spam_promosi' }],
+      ['/kantor-pos/1/laporan', { jenis: 'jam_operasional' }],
+      ['/laporan-saran', { topik: 'saran_fitur', pesan: 'Mohon tambahkan mode gelap.' }],
+    ].forEach(([path, body]) => {
+      const r = minta('POST', path, { token, body });
+      expect(r.status).toBe(429);
+      expect(r.body.galat.kode).toBe('TERLALU_SERING');
+    });
+  });
 });
 
 describe('notifikasi dan pesan', () => {

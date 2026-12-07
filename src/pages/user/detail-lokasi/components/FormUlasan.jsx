@@ -5,6 +5,7 @@ import Tombol from '@components/Tombol';
 import { kunciQuery } from '@apis/kunciQuery';
 import { BATAS } from '@data/batas';
 import { alamatFoto } from '@helpers/avatar';
+import { pesanTerlaluSering } from '@helpers/batasFrekuensi';
 import { lepasPratinjau } from '@helpers/kompresGambar';
 import { beritahu, pesanGalat } from '@helpers/notifikasi';
 import { galatIsianServer, periksaIsian, periksaRating, periksaTeks } from '@helpers/validasi';
@@ -61,6 +62,10 @@ const FormUlasan = ({ kantorId, ulasan = null, onSelesai, onBatal }) => {
     }
     if (g?.kode === 'VALIDASI_GAGAL') {
       setGalat(galatIsianServer(g));
+      return;
+    }
+    if (g?.kode === 'TERLALU_SERING' && !edit) {
+      setGalatUmum(pesanTerlaluSering('ulasanBaru'));
       return;
     }
     if (g?.kode === 'BERKAS_TERLALU_BESAR' || g?.kode === 'JENIS_BERKAS_DITOLAK') {

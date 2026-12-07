@@ -13,6 +13,12 @@ export const tujuanKembali = (nilai, { awalan = '/', tolak = [], cadangan = '/' 
   return diArea && !ditolak ? path : cadangan;
 };
 
+// Tombol Masuk yang membawa user kembali ke halaman ini setelah login
+export const alamatMasuk = ({ pathname, search = '' }) => {
+  const asal = `${pathname}${search}`;
+  return asal === '/' ? '/masuk' : `/masuk?kembali=${encodeURIComponent(asal)}`;
+};
+
 // "Rute di Google Maps": URL dari Google bila memang alamat Google Maps; selain itu rute ke
 // koordinat kantor pos; null bila keduanya tidak ada
 const URL_GOOGLE_MAPS =

@@ -87,4 +87,8 @@ export const dalam24Jam = (db, daftar, penggunaId) =>
     (x) => x.pengguna_id === penggunaId && db.jam() - Date.parse(x.dibuat_pada) < 86400000,
   ).length;
 
+// Batas frekuensi per akun. Mode MSW "terlalu-sering" membuat semua batas langsung penuh.
+export const lewatBatas = (db, daftar, penggunaId, batas) =>
+  db.terlaluSering || dalam24Jam(db, daftar, penggunaId) >= batas;
+
 export const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
