@@ -19,6 +19,7 @@ const IsianTeks = ({
   wajib = false,
   labelTersembunyi = false,
   gayaLabel = 'form',
+  akhiran = null,
   id,
   className = '',
   ...sisa
@@ -29,6 +30,16 @@ const IsianTeks = ({
   const idGalat = galat ? `${idIsian}-galat` : undefined;
   const dijelaskan = [idKeterangan, idGalat].filter(Boolean).join(' ') || undefined;
   const Elemen = multiBaris ? 'textarea' : 'input';
+  const isian = (
+    <Elemen
+      id={idIsian}
+      required={wajib}
+      aria-invalid={galat ? true : undefined}
+      aria-describedby={dijelaskan}
+      className={`${ISIAN} ${multiBaris ? 'min-h-28 resize-y py-2.5' : 'min-h-11 admin:min-h-[42px]'} ${akhiran ? 'pr-12' : ''}`}
+      {...sisa}
+    />
+  );
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -41,14 +52,14 @@ const IsianTeks = ({
           </span>
         )}
       </label>
-      <Elemen
-        id={idIsian}
-        required={wajib}
-        aria-invalid={galat ? true : undefined}
-        aria-describedby={dijelaskan}
-        className={`${ISIAN} ${multiBaris ? 'min-h-28 resize-y py-2.5' : 'min-h-11 admin:min-h-[42px]'}`}
-        {...sisa}
-      />
+      {akhiran ? (
+        <div className="relative">
+          {isian}
+          <div className="absolute top-1 right-1">{akhiran}</div>
+        </div>
+      ) : (
+        isian
+      )}
       {keterangan && (
         <p id={idKeterangan} className="text-12 text-teks-2">
           {keterangan}

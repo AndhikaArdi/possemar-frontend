@@ -43,3 +43,6 @@ export const BATAS_FREKUENSI = Object.freeze({
   laporanTempat: 10,
   laporanSaran: 5,
 });
+
+// Percobaan masuk dan daftar, dihitung backend per IP dan per email
+export const BATAS_PERCOBAAN_MASUK = Object.freeze({ jumlah: 10, menit: 15 });

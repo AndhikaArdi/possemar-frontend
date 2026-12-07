@@ -19,6 +19,24 @@ export const alamatMasuk = ({ pathname, search = '' }) => {
   return asal === '/' ? '/masuk' : `/masuk?kembali=${encodeURIComponent(asal)}`;
 };
 
+const NAMA_HALAMAN = [
+  ['/kantor-pos/', 'halaman kantor pos'],
+  ['/profil', 'Profil'],
+  ['/laporan-saran', 'Laporan & Saran'],
+  ['/cari', 'Hasil Pencarian'],
+  ['/terbaik/', 'Ranking aspek'],
+  ['/lets-review', "Let's Review"],
+  ['/hubungi-kami', 'Hubungi Kami'],
+];
+
+// Nama halaman asal untuk catatan "Setelah masuk, Anda kembali ke …"
+export const namaHalamanAsal = (path) => {
+  const tanpaQuery = String(path).split(/[?#]/)[0];
+  return (
+    NAMA_HALAMAN.find(([awalan]) => tanpaQuery.startsWith(awalan))?.[1] ?? 'halaman sebelumnya'
+  );
+};
+
 // "Rute di Google Maps": URL dari Google bila memang alamat Google Maps; selain itu rute ke
 // koordinat kantor pos; null bila keduanya tidak ada
 const URL_GOOGLE_MAPS =

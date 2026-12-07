@@ -3,9 +3,9 @@ import MemuatRute from '@components/MemuatRute';
 import { MENU_PROFIL } from '@data/menuProfil';
 import LayoutProfil from '@layouts/LayoutProfil';
 import LayoutUser from '@layouts/LayoutUser';
-import MasukSementara from '@user/akun/MasukSementara';
 import Beranda from '@user/beranda/Beranda';
 import DetailLokasi from '@user/detail-lokasi/DetailLokasi';
+import Masuk from '@user/masuk/Masuk';
 import Pencarian from '@user/pencarian/Pencarian';
 import ProfilSementara from '@user/profil/ProfilSementara';
 import RankingAspek from '@user/ranking-aspek/RankingAspek';
@@ -39,13 +39,14 @@ const ruteUser = [
         : { path: m.ke.replace('/profil/', ''), Component: ProfilSementara },
     ),
   },
-  ...['/masuk', '/daftar'].map((path) => ({
-    path,
-    Component: MasukSementara,
+  {
+    // Satu halaman untuk dua alamat, jadi berpindah tab tidak memasang ulang halaman
+    Component: Masuk,
     loader: hanyaTamuUser,
     ErrorBoundary: GalatRute,
     HydrateFallback: MemuatRute,
-  })),
+    children: [{ path: '/masuk' }, { path: '/daftar' }],
+  },
 ];
 
 export default ruteUser;

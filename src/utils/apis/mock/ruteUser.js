@@ -418,6 +418,7 @@ export const RUTE_USER = [
     method: 'POST',
     path: '/daftar',
     jalankan: ({ db, body }) => {
+      if (db.terlaluSering) throw G.terlaluSering(900);
       const { nama_tampilan: nama, email, kata_sandi: kataSandi } = body ?? {};
       const salah = [];
       if (panjangTeks(nama) < 2 || panjangTeks(nama) > 50) {
@@ -453,6 +454,7 @@ export const RUTE_USER = [
     method: 'POST',
     path: '/masuk',
     jalankan: ({ db, body }) => {
+      if (db.terlaluSering) throw G.terlaluSering(900);
       const email = String(body?.email ?? '').toLowerCase();
       const p = db.pengguna.find((x) => x.email.toLowerCase() === email);
       if (!p || !p.kata_sandi || p.kata_sandi !== body?.kata_sandi) throw G.kredensialSalah();

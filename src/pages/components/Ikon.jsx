@@ -7,6 +7,8 @@ const PATH = {
   ),
   filter: <path d="M4 6h16M7 12h10M10 18h4" />,
   favorit: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  bintang: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  pesan: <path d="M4 5h16v11H8l-4 4z" />,
   lonceng: <path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0" />,
   panah: <path d="M6 9l6 6 6-6" />,
   kembali: <path d="M15 18l-6-6 6-6" />,
