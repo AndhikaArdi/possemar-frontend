@@ -11,6 +11,7 @@ import { useKantor } from '@hooks/data/publik';
 import { useKeadaanMuat } from '@hooks/useKeadaanMuat';
 import { useSesiUserStore } from '@stores/sesiUser';
 import TidakDitemukan from '@user/TidakDitemukan';
+import BagianUlasan from './components/BagianUlasan';
 import KepalaLokasi from './components/KepalaLokasi';
 import SampingLokasi from './components/SampingLokasi';
 
@@ -135,16 +136,7 @@ const Isi = ({ kantor, login, dariPencarian }) => {
           <SkorPerAspek kantor={kantor} />
         </div>
         <SampingLokasi kantor={kantor} className="lg:col-start-2 lg:row-span-3 lg:row-start-1" />
-        {/* SEMENTARA: isi Bagian Ulasan (daftar, form) menyusul */}
-        <section
-          id="ulasan"
-          tabIndex={-1}
-          aria-labelledby="judul-ulasan"
-          className={`${KARTU} scroll-mt-24 p-6 focus:outline-none lg:col-start-1`}
-        >
-          <JudulBagian id="judul-ulasan" judul="Ulasan" ukuran="kecil" />
-          <p className="mt-3 text-14 text-teks-2">Daftar ulasan sedang disiapkan.</p>
-        </section>
+        <BagianUlasan kantorId={kantor.id} login={login} className="lg:col-start-1" />
       </div>
     </>
   );

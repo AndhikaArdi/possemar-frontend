@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import PilPilihan, { GAYA_PIL, PIL_KOSONG, PIL_TERISI } from '@components/PilPilihan';
 import PilihanSegmen from '@components/PilihanSegmen';
 import { BATAS_MINIMAL_ULASAN } from '@data/batas';
 import {
@@ -11,51 +12,6 @@ import {
   labelUrutan,
   rapikanFilter,
 } from '@helpers/filterPencarian';
-
-const PANAH = (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 20 20"
-    className="pointer-events-none size-4 shrink-0 fill-none stroke-current"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M5 8l5 5 5-5" />
-  </svg>
-);
-
-const GAYA_PIL =
-  'relative inline-flex h-9 items-center gap-1.5 rounded-full border text-14 font-semibold';
-const PIL_KOSONG = 'border-garis-isian bg-putih text-teks';
-const PIL_TERISI = 'border-sogan bg-chip-aktif text-sogan-tua';
-
-// Tombol pil: teks = nama filter (kosong) atau pilihan yang aktif; <select> transparen di atasnya
-// tetap menangani klik, keyboard, dan pembaca layar
-const Pil = ({ label, labelAksesibel = label, pilihan, nilai, bawaan = '', onUbah }) => {
-  const terisi = nilai !== bawaan;
-  const teks = terisi ? pilihan.find((p) => p.nilai === nilai)?.label : label;
-  return (
-    <div
-      className={`${GAYA_PIL} px-3.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-sogan ${terisi ? PIL_TERISI : PIL_KOSONG}`}
-    >
-      <span aria-hidden="true">{teks}</span>
-      {PANAH}
-      <select
-        aria-label={labelAksesibel}
-        value={nilai}
-        onChange={(e) => onUbah(e.target.value)}
-        className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
-      >
-        {pilihan.map((p) => (
-          <option key={p.nilai} value={p.nilai} disabled={p.nonaktif}>
-            {p.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-};
 
 // Baris filter desktop Hasil Pencarian dalam bentuk pil (36 px)
 const FilterPil = ({ nilai, onUbah, login = false, adaLokasi = false }) => {
@@ -74,13 +30,13 @@ const FilterPil = ({ nilai, onUbah, login = false, adaLokasi = false }) => {
 
   return (
     <div role="group" aria-label="Filter" className="flex flex-wrap items-center gap-2">
-      <Pil
+      <PilPilihan
         label="Wilayah"
         pilihan={PILIHAN_WILAYAH}
         nilai={nilai.kecamatan ? String(nilai.kecamatan) : ''}
         onUbah={(v) => ubah({ kecamatan: v || null })}
       />
-      <Pil
+      <PilPilihan
         label="Aspek"
         pilihan={PILIHAN_ASPEK_SEMUA}
         nilai={nilai.aspek ?? ''}
@@ -95,7 +51,7 @@ const FilterPil = ({ nilai, onUbah, login = false, adaLokasi = false }) => {
           ringkas
         />
       ) : (
-        <Pil
+        <PilPilihan
           label="Urutkan"
           labelAksesibel="Urutkan (tanpa aspek)"
           pilihan={pilihanUrut}
@@ -104,13 +60,13 @@ const FilterPil = ({ nilai, onUbah, login = false, adaLokasi = false }) => {
           onUbah={(v) => ubah({ urutan: v })}
         />
       )}
-      <Pil
+      <PilPilihan
         label="Rating minimal"
         pilihan={PILIHAN_RATING}
         nilai={nilai.rating ? String(nilai.rating) : ''}
         onUbah={(v) => ubah({ rating: v || null })}
       />
-      <Pil
+      <PilPilihan
         label="Jam buka"
         pilihan={PILIHAN_BUKA}
         nilai={nilai.buka ?? ''}
@@ -119,7 +75,7 @@ const FilterPil = ({ nilai, onUbah, login = false, adaLokasi = false }) => {
       <label
         htmlFor={idCukup}
         title={nilai.aspek ? undefined : 'Pilih aspek dulu'}
-        className={`${GAYA_PIL} px-3 ${!nilai.aspek ? 'cursor-not-allowed border-garis-isian bg-krem text-teks-2' : `cursor-pointer ${nilai.cukup ? PIL_TERISI : PIL_KOSONG}`}`}
+        className={`${GAYA_PIL} h-9 px-3 ${!nilai.aspek ? 'cursor-not-allowed border-garis-isian bg-krem text-teks-2' : `cursor-pointer ${nilai.cukup ? PIL_TERISI : PIL_KOSONG}`}`}
       >
         <input
           id={idCukup}
