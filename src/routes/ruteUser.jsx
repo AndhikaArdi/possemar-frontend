@@ -5,6 +5,7 @@ import LayoutProfil from '@layouts/LayoutProfil';
 import LayoutUser from '@layouts/LayoutUser';
 import MasukSementara from '@user/akun/MasukSementara';
 import Beranda from '@user/beranda/Beranda';
+import DetailLokasi from '@user/detail-lokasi/DetailLokasi';
 import Pencarian from '@user/pencarian/Pencarian';
 import ProfilSementara from '@user/profil/ProfilSementara';
 import RankingAspek from '@user/ranking-aspek/RankingAspek';
@@ -20,6 +21,7 @@ const ruteUser = [
     children: [
       { index: true, Component: Beranda },
       { path: 'cari', Component: Pencarian, handle: { footerRapat: true } },
+      { path: 'kantor-pos/:id', Component: DetailLokasi },
       { path: 'terbaik/:aspek', Component: RankingAspek },
       { path: '*', Component: TidakDitemukan },
     ],

@@ -12,3 +12,16 @@ export const tujuanKembali = (nilai, { awalan = '/', tolak = [], cadangan = '/' 
   const ditolak = tolak.some((t) => tanpaQuery === t || tanpaQuery.startsWith(`${t}/`));
   return diArea && !ditolak ? path : cadangan;
 };
+
+// "Rute di Google Maps": URL dari Google bila memang alamat Google Maps; selain itu rute ke
+// koordinat kantor pos; null bila keduanya tidak ada
+const URL_GOOGLE_MAPS =
+  /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+\/|maps\.app\.goo\.gl\/)/i;
+
+export const tautanRute = ({ url_google_maps: url, lat, lng }) => {
+  if (typeof url === 'string' && URL_GOOGLE_MAPS.test(url)) return url;
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  }
+  return null;
+};

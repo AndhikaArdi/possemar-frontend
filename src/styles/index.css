@@ -147,6 +147,8 @@
   --text-40--line-height: 1.15;
   --text-46: 2.875rem;
   --text-46--line-height: 1.1;
+  --text-52: 3.25rem; /* angka Rating umum Detail Lokasi */
+  --text-52--line-height: 1;
   --text-56: 3.5rem;
   --text-56--line-height: 1.05;
 
@@ -328,6 +330,13 @@
 
 .peta-possemar .pin-hasil-sorot {
   background: var(--color-pin-sorot);
+}
+
+.peta-possemar .pin-titik {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-emas-muda);
 }
 
 .peta-possemar .pin-hati {
