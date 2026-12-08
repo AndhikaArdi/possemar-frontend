@@ -114,7 +114,9 @@ const Pencarian = () => {
               >
                 {adaHasil && kalimatHasil(hasil.length, filter, { namaAsal: asal?.nama ?? null })}
               </p>
-              <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+              {/* relative: teks pembaca layar (sr-only, absolute) di baris bawah ikut terkurung di
+                  daftar yang bergulir; tanpanya halaman memanjang di bawah footer */}
+              <div className="relative lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <DaftarHasil
                   keadaan={keadaan}
                   hasil={hasil}
