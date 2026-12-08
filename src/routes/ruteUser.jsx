@@ -5,6 +5,7 @@ import LayoutProfil from '@layouts/LayoutProfil';
 import LayoutUser from '@layouts/LayoutUser';
 import Beranda from '@user/beranda/Beranda';
 import DetailLokasi from '@user/detail-lokasi/DetailLokasi';
+import LetsReview from '@user/lets-review/LetsReview';
 import Masuk from '@user/masuk/Masuk';
 import Pencarian from '@user/pencarian/Pencarian';
 import AkunKeamanan from '@user/profil/AkunKeamanan';
@@ -40,6 +41,7 @@ const ruteUser = [
       { path: 'cari', Component: Pencarian, handle: { footerRapat: true } },
       { path: 'kantor-pos/:id', Component: DetailLokasi },
       { path: 'terbaik/:aspek', Component: RankingAspek },
+      { path: 'lets-review', Component: LetsReview },
       { path: '*', Component: TidakDitemukan },
     ],
   },
