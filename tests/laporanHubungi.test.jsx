@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import klien from '@apis/client';
 import { AKUN_CONTOH } from '@apis/mock/db';
+import { KANAL_KONTAK, KONTAK, samarkanNomor } from '@data/kanal';
 import ruteUser from '@routes/ruteUser';
 import { masukUserUji, tampilkanRute } from './bantuUji';
 
@@ -183,6 +184,8 @@ describe('Hubungi Kami', () => {
     expect(salinEmail).toHaveAccessibleName('Disalin Email');
 
     expect(screen.queryByText('+62 800 0000 0000')).not.toBeInTheDocument();
+    expect(screen.getByText('+62 8•• ••••')).toBeVisible();
+    expect(screen.getByText('Nomor disembunyikan')).toHaveClass('sr-only');
     expect(screen.queryByRole('button', { name: 'Salin WhatsApp' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Lihat nomor WhatsApp' }));
     expect(screen.getByText('+62 800 0000 0000')).toBeVisible();
@@ -208,6 +211,26 @@ describe('Hubungi Kami', () => {
       'href',
       '/laporan-saran',
     );
+  });
+
+  it('nomor tersamar pendek dan berpanjang tetap; hanya kartu WhatsApp yang kolomnya selebar teks', async () => {
+    expect(samarkanNomor('+62 800 0000 0000')).toBe('+62 8•• ••••');
+    expect(samarkanNomor('+62 812-3456-7890-1234')).toBe('+62 8•• ••••');
+    expect(samarkanNomor('0812 3456 7890')).toBe('08•• ••••');
+    expect(KONTAK.whatsapp.disamarkan).toBe(samarkanNomor(KONTAK.whatsapp.nomor));
+    expect(KANAL_KONTAK.filter((k) => k.disamarkan).map((k) => k.kunci)).toEqual(['whatsapp']);
+
+    const user = userEvent.setup();
+    tampilkanRute(ruteUser, '/hubungi-kami');
+    const kartuWa = (await screen.findByText('WhatsApp', { selector: 'p' })).closest('li');
+    const kartuIg = screen.getByText('Instagram', { selector: 'p' }).closest('li');
+    const kolom = (kartu) => kartu.querySelector('p').parentElement;
+    expect(kolom(kartuWa)).toHaveClass('flex-[1_1_auto]');
+    expect(kolom(kartuIg)).toHaveClass('flex-[1_1_160px]');
+
+    await user.click(within(kartuWa).getByRole('button', { name: 'Lihat nomor WhatsApp' }));
+    expect(within(kartuWa).getByText('+62 800 0000 0000')).toBeVisible();
+    expect(within(kartuWa).getByRole('button', { name: 'Salin WhatsApp' })).toHaveFocus();
   });
 
   it('kanal: bila papan klip ditolak, teks dipilih untuk disalin manual', async () => {

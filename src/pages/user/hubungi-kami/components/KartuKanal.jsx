@@ -54,7 +54,9 @@ const KartuKanal = ({ kanal }) => {
       >
         <IkonSosmed kunci={kanal.kunci} kode={kanal.kode} />
       </span>
-      <div className="min-w-0 flex-[1_1_160px]">
+      {/* Kartu bernomor tersamar punya dua tombol lebar: kolom nilainya selebar teks agar
+          tombol tetap di samping. Kartu lain tetap 160 px. */}
+      <div className={`min-w-0 ${kanal.disamarkan ? 'flex-[1_1_auto]' : 'flex-[1_1_160px]'}`}>
         <p className="text-13 text-teks-2">{kanal.nama}</p>
         <p className="text-15 font-bold break-all">
           {terlihat ? (
