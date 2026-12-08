@@ -2,16 +2,11 @@ import { Link } from 'react-router';
 import { waktuRelatif } from '@helpers/format';
 import { pathInternal } from '@helpers/tautan';
 import Ikon from '@components/Ikon';
-
-const JENIS = {
-  balasan_laporan: { ikon: 'balas', warna: 'bg-chip-aktif text-sogan' },
-  ulasan_disembunyikan: { ikon: 'sembunyi', warna: 'bg-peringatan text-peringatan-teks-2' },
-  ulasan_dimunculkan: { ikon: 'tampil', warna: 'bg-info text-info-teks-2' },
-};
+import { jenisNotifikasi } from '@data/notifikasi';
 
 const ItemNotifikasi = ({ notif, onPilih }) => {
   const baru = !notif.dibaca_pada;
-  const jenis = JENIS[notif.jenis] ?? JENIS.balasan_laporan;
+  const jenis = jenisNotifikasi(notif.jenis);
   return (
     <li>
       <Link

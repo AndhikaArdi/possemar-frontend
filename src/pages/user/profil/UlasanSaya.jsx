@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import Bintang from '@components/Bintang';
 import FotoKantor from '@components/FotoKantor';
 import KeadaanMuat from '@components/KeadaanMuat';
@@ -28,13 +29,16 @@ const CatatanSembunyi = ({ disembunyikan }) => (
 
 // Satu baris: kantor pos, bintang, tanggal, jumlah foto, cuplikan, catatan, dan tombol.
 // Kantor pos tersembunyi: Lihat dan Edit nonaktif, Hapus tetap aktif.
-const BarisUlasan = ({ ulasan, onHapus, menghapus }) => {
+const BarisUlasan = ({ ulasan, onHapus, menghapus, disorot }) => {
   const { kantor } = ulasan;
   const keKantor = `/kantor-pos/${kantor.id}`;
   const namaUntukPembaca = <span className="sr-only">: {kantor.nama}</span>;
 
   return (
-    <li className="flex flex-wrap items-center gap-4 border-b border-garis-pemisah px-5 py-[18px] last:border-b-0">
+    <li
+      id={`ulasan-saya-${ulasan.id}`}
+      className={`flex scroll-mt-24 flex-wrap items-center gap-4 border-b border-garis-pemisah px-5 py-[18px] last:border-b-0 ${disorot ? 'bg-terpilih' : ''}`}
+    >
       <FotoKantor src={null} className="size-14 shrink-0 rounded-isian" ukuranIkon={24} />
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1">
         <h2 className="text-16 font-bold">
@@ -99,11 +103,19 @@ const BarisUlasan = ({ ulasan, onHapus, menghapus }) => {
   );
 };
 
-// Menu Ulasan saya: daftar ulasan milik user (termasuk yang disembunyikan admin)
+// Menu Ulasan saya: daftar ulasan milik user (termasuk yang disembunyikan admin).
+// ?ulasan=<id> (dari notifikasi) menyorot baris itu bila ada di halaman pertama.
 const UlasanSaya = () => {
+  const [cari] = useSearchParams();
+  const sorot = Number(cari.get('ulasan')) || null;
   const query = useUlasanSaya({ batas: 20 });
   const hapus = useHapusUlasan();
   const keadaan = useKeadaanMuat(query, { kosong: (d) => d.daftar.length === 0 });
+
+  useEffect(() => {
+    if (keadaan !== 'siap' || !sorot) return;
+    document.getElementById(`ulasan-saya-${sorot}`)?.scrollIntoView?.({ block: 'center' });
+  }, [keadaan, sorot]);
 
   const hapusUlasan = async (ulasan) => {
     const ya = await konfirmasi({
@@ -144,6 +156,7 @@ const UlasanSaya = () => {
               ulasan={u}
               onHapus={hapusUlasan}
               menghapus={hapus.isPending && hapus.variables === u.id}
+              disorot={u.id === sorot}
             />
           ))}
         </ul>

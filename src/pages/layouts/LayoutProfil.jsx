@@ -32,7 +32,8 @@ const LayoutProfil = () => {
   const [panel, setPanel] = useState(false);
   const pengguna = sesi.pengguna;
   const badge = { notifikasi: notif.jumlahBelumDibaca, pesan: sesi.jumlahPesanBelumDibaca };
-  const belumDibaca = (badge.notifikasi ?? 0) + (badge.pesan ?? 0);
+  // Jumlah notifikasi sudah termasuk balasan (Pesan diterima), jadi tidak dijumlah dua kali
+  const belumDibaca = badge.notifikasi ?? 0;
   const aktif = menuAktif(pathname);
 
   // Layar dilebarkan ke ≥ 1024 px: panel ditutup (sidebar mengambil alih)

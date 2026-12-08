@@ -10,8 +10,9 @@ import Pencarian from '@user/pencarian/Pencarian';
 import AkunKeamanan from '@user/profil/AkunKeamanan';
 import Favorit from '@user/profil/Favorit';
 import LokasiTersimpan from '@user/profil/LokasiTersimpan';
+import Notifikasi from '@user/profil/Notifikasi';
+import PesanDiterima from '@user/profil/PesanDiterima';
 import ProfilSaya from '@user/profil/ProfilSaya';
-import ProfilSementara from '@user/profil/ProfilSementara';
 import UlasanSaya from '@user/profil/UlasanSaya';
 import RankingAspek from '@user/ranking-aspek/RankingAspek';
 import TidakDitemukan from '@user/TidakDitemukan';
@@ -23,6 +24,8 @@ const halamanProfil = {
   ulasan: UlasanSaya,
   favorit: Favorit,
   lokasi: LokasiTersimpan,
+  notifikasi: Notifikasi,
+  pesan: PesanDiterima,
   akun: AkunKeamanan,
 };
 
@@ -47,12 +50,15 @@ const ruteUser = [
     ErrorBoundary: GalatRute,
     HydrateFallback: MemuatRute,
 
-    children: MENU_PROFIL.map((m) => {
-      const Component = halamanProfil[m.kunci] ?? ProfilSementara;
-      return m.ke === '/profil'
-        ? { index: true, Component }
-        : { path: m.ke.replace('/profil/', ''), Component };
-    }),
+    children: [
+      ...MENU_PROFIL.map((m) => {
+        const Component = halamanProfil[m.kunci];
+        return m.ke === '/profil'
+          ? { index: true, Component }
+          : { path: m.ke.replace('/profil/', ''), Component };
+      }),
+      { path: 'pesan/:balasanId', Component: PesanDiterima },
+    ],
   },
   {
     // Satu halaman untuk dua alamat, jadi berpindah tab tidak memasang ulang halaman
