@@ -7,6 +7,7 @@ const DASAR =
 
 const UKURAN = {
   kecil: 'min-h-9 px-3 text-13',
+  sedang: 'min-h-10 px-3.5 text-14',
   normal: 'min-h-11 px-5 text-15 admin:min-h-[42px] admin:px-4 admin:text-14',
   besar: 'min-h-12 px-6 text-16 admin:min-h-11 admin:px-5 admin:text-14',
 };
@@ -16,6 +17,7 @@ const VARIAN = {
   sekunder:
     'border border-garis-tombol bg-putih text-teks hover:bg-gading admin:border-garis-isian',
   bahaya: 'bg-bahaya text-putih hover:bg-peringatan-teks',
+  garisBahaya: 'border border-bahaya-garis bg-putih text-bahaya hover:bg-peringatan',
   teks: 'bg-transparent px-1 text-sogan underline-offset-2 hover:text-sogan-tua hover:underline',
 };
 
