@@ -26,6 +26,8 @@ const Navbar = ({
   sesi,
   tampilCari = true,
   notifikasi = [],
+  keadaanNotifikasi = 'siap',
+  onMuatUlangNotifikasi,
   jumlahNotifBelumDibaca = 0,
   onTandaiDibaca,
   onTandaiSemua,
@@ -121,6 +123,8 @@ const Navbar = ({
             <>
               <Lonceng
                 notifikasi={notifikasi}
+                keadaan={keadaanNotifikasi}
+                onMuatUlang={onMuatUlangNotifikasi}
                 jumlahBelumDibaca={jumlahNotifBelumDibaca}
                 onTandaiDibaca={onTandaiDibaca}
                 onTandaiSemua={onTandaiSemua}

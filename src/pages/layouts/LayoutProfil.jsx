@@ -4,6 +4,7 @@ import BadgeJumlah from '@components/BadgeJumlah';
 import Ikon from '@components/Ikon';
 import Modal from '@components/Modal';
 import { MENU_PROFIL } from '@data/menuProfil';
+import { useGulirSaatPindah } from '@hooks/useGulirSaatPindah';
 import { useLayarDesktop } from '@hooks/useLayarDesktop';
 import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import { useSesi } from '@hooks/useSesi';
@@ -35,6 +36,7 @@ const LayoutProfil = () => {
   // Jumlah notifikasi sudah termasuk balasan (Pesan diterima), jadi tidak dijumlah dua kali
   const belumDibaca = badge.notifikasi ?? 0;
   const aktif = menuAktif(pathname);
+  useGulirSaatPindah();
 
   // Layar dilebarkan ke ≥ 1024 px: panel ditutup (sidebar mengambil alih)
   if (desktop && panel) setPanel(false);

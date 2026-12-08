@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet, useLocation, useMatches } from 'react-router';
 import { useInfo } from '@hooks/data/publik';
+import { useGulirSaatPindah } from '@hooks/useGulirSaatPindah';
 import { useNotifikasiTerbaru } from '@hooks/useNotifikasi';
 import { useSesi } from '@hooks/useSesi';
 import Footer from './components/Footer';
@@ -15,6 +16,7 @@ const LayoutUser = () => {
   const notif = useNotifikasiTerbaru(sesi.status === 'login');
   const info = useInfo();
   const tampilCari = pathname !== '/' || heroTerlihat === false;
+  useGulirSaatPindah();
 
   return (
     <div className="latar-titik flex min-h-screen flex-col text-15">
@@ -23,6 +25,8 @@ const LayoutUser = () => {
         sesi={sesi}
         tampilCari={tampilCari}
         notifikasi={notif.notifikasi}
+        keadaanNotifikasi={notif.keadaan}
+        onMuatUlangNotifikasi={notif.muatUlang}
         jumlahNotifBelumDibaca={notif.jumlahBelumDibaca}
         onTandaiDibaca={notif.tandaiDibaca}
         onTandaiSemua={notif.tandaiSemuaDibaca}

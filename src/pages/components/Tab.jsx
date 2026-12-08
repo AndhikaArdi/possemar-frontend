@@ -7,12 +7,6 @@ const GAYA = {
     aktif: 'bg-putih text-teks shadow-kartu-masuk',
     pasif: 'text-teks-2 hover:text-teks',
   },
-  pil: {
-    daftar: 'flex flex-wrap gap-2',
-    tab: 'h-11 rounded-full border px-4 text-14 font-bold',
-    aktif: 'border-gelap bg-gelap text-putih',
-    pasif: 'border-garis-isian bg-putih text-teks hover:bg-gading',
-  },
   garis: {
     daftar: 'flex gap-6 border-b border-garis',
     tab: '-mb-px h-11 border-b-[3px] px-1 text-14 font-bold',

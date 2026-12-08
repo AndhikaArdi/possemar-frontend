@@ -206,7 +206,6 @@ const LetsReview = () => {
           aktif={mode}
           onGanti={gantiTab}
           label="Sumber saran"
-          gaya="pil"
           ujung={
             <Tombol
               varian="sekunder"

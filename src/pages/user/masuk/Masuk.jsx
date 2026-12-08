@@ -9,6 +9,7 @@ import TombolGoogle from '@components/TombolGoogle';
 import { pesanGalatAkun } from '@helpers/galatAkun';
 import { namaHalamanAsal } from '@helpers/tautan';
 import { useMasukGoogle } from '@hooks/data/akun';
+import { useGulirSaatPindah } from '@hooks/useGulirSaatPindah';
 import { tujuanSetelahMasukUser } from '@routes/penjaga';
 import FormDaftar from './components/FormDaftar';
 import FormMasuk from './components/FormMasuk';
@@ -71,6 +72,7 @@ const PanelManfaat = () => (
 const Masuk = () => {
   const { pathname, search } = useLocation();
   const [cari] = useSearchParams();
+  useGulirSaatPindah();
   const navigate = useNavigate();
   const google = useMasukGoogle();
   const [galatUmum, setGalatUmum] = useState(null);

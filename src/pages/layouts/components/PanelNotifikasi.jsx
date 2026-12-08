@@ -35,8 +35,54 @@ const ItemNotifikasi = ({ notif, onPilih }) => {
   );
 };
 
+// Daftar notifikasi sesuai keadaan: kerangka saat memuat, pesan + Coba lagi saat galat
+const DaftarPanel = ({ keadaan, notifikasi, onPilih, onMuatUlang }) => {
+  if (keadaan === 'memuat') {
+    return (
+      <div role="status" className="flex flex-col gap-2 px-4 py-3">
+        <span className="sr-only">Memuat notifikasi</span>
+        {[1, 2, 3].map((i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="h-12 animate-kedip rounded-isian bg-kerangka"
+          />
+        ))}
+      </div>
+    );
+  }
+  if (keadaan === 'galat') {
+    return (
+      <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+        <p role="alert" className="text-14 text-teks-2">
+          Notifikasi gagal dimuat.
+        </p>
+        <button
+          type="button"
+          onClick={onMuatUlang}
+          className="min-h-11 rounded-tombol px-3 text-14 font-bold text-sogan hover:text-sogan-tua"
+        >
+          Coba lagi
+        </button>
+      </div>
+    );
+  }
+  if (notifikasi.length === 0) {
+    return <p className="px-4 py-6 text-center text-14 text-teks-2">Belum ada notifikasi.</p>;
+  }
+  return (
+    <ul className="flex flex-col px-1.5">
+      {notifikasi.map((n) => (
+        <ItemNotifikasi key={n.id} notif={n} onPilih={onPilih} />
+      ))}
+    </ul>
+  );
+};
+
 const PanelNotifikasi = ({
   notifikasi,
+  keadaan = 'siap',
+  onMuatUlang,
   jumlahBelumDibaca,
   onPilih,
   onTandaiSemua,
@@ -59,15 +105,12 @@ const PanelNotifikasi = ({
         </button>
       )}
     </div>
-    {notifikasi.length === 0 ? (
-      <p className="px-4 py-6 text-center text-14 text-teks-2">Belum ada notifikasi.</p>
-    ) : (
-      <ul className="flex flex-col px-1.5">
-        {notifikasi.map((n) => (
-          <ItemNotifikasi key={n.id} notif={n} onPilih={onPilih} />
-        ))}
-      </ul>
-    )}
+    <DaftarPanel
+      keadaan={keadaan}
+      notifikasi={notifikasi}
+      onPilih={onPilih}
+      onMuatUlang={onMuatUlang}
+    />
     <Link
       to="/profil/notifikasi"
       onClick={onTutup}
