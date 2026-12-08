@@ -24,3 +24,29 @@ export const MEDIA_SOSIAL = Object.freeze(
     { kunci: 'tiktok', nama: 'TikTok', kode: 'TT', akun: '@possemar', bisaSalin: true },
   ].map((m) => Object.freeze({ ...m, ke: `/kanal/${m.kunci}` })),
 );
+
+// Kanal di Hubungi Kami (urutan kanvas): email dan WhatsApp dulu, lalu media sosial.
+// `disamarkan`: nilai yang tampil sebelum "Lihat nomor"; `labelBuka`: teks tombol Buka.
+const LABEL_BUKA = { whatsapp: 'Buka WhatsApp' };
+const URUTAN = ['whatsapp', 'instagram', 'x', 'youtube', 'tiktok'];
+
+export const KANAL_KONTAK = Object.freeze([
+  Object.freeze({
+    kunci: 'email',
+    nama: 'Email',
+    kode: '@',
+    akun: KONTAK.email,
+    bisaSalin: true,
+    ke: '/kanal/email',
+    labelBuka: 'Kirim email',
+    disamarkan: null,
+  }),
+  ...URUTAN.map((kunci) => {
+    const m = MEDIA_SOSIAL.find((x) => x.kunci === kunci);
+    return Object.freeze({
+      ...m,
+      labelBuka: LABEL_BUKA[kunci] ?? 'Buka',
+      disamarkan: kunci === 'whatsapp' ? KONTAK.whatsapp.disamarkan : null,
+    });
+  }),
+]);

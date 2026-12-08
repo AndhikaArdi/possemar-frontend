@@ -5,6 +5,8 @@ import LayoutProfil from '@layouts/LayoutProfil';
 import LayoutUser from '@layouts/LayoutUser';
 import Beranda from '@user/beranda/Beranda';
 import DetailLokasi from '@user/detail-lokasi/DetailLokasi';
+import HubungiKami from '@user/hubungi-kami/HubungiKami';
+import LaporanSaran from '@user/laporan-saran/LaporanSaran';
 import LetsReview from '@user/lets-review/LetsReview';
 import Masuk from '@user/masuk/Masuk';
 import Pencarian from '@user/pencarian/Pencarian';
@@ -42,6 +44,8 @@ const ruteUser = [
       { path: 'kantor-pos/:id', Component: DetailLokasi },
       { path: 'terbaik/:aspek', Component: RankingAspek },
       { path: 'lets-review', Component: LetsReview },
+      { path: 'laporan-saran', Component: LaporanSaran },
+      { path: 'hubungi-kami', Component: HubungiKami },
       { path: '*', Component: TidakDitemukan },
     ],
   },

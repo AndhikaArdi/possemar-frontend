@@ -9,6 +9,7 @@ const ISIAN =
   'w-full rounded-isian border border-garis-isian bg-putih px-3 text-15 text-teks ' +
   'placeholder:text-teks-2 focus:border-sogan aria-[invalid=true]:border-bahaya ' +
   'disabled:cursor-not-allowed disabled:bg-krem disabled:text-teks-isi ' +
+  'read-only:bg-krem read-only:text-teks-isi ' +
   'admin:rounded-tombol admin:text-14';
 
 const IsianTeks = ({
