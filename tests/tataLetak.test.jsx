@@ -368,6 +368,13 @@ describe('LayoutUser dan LayoutProfil lewat router', () => {
     tampilkan('/profil/ulasan');
     expect(await screen.findByRole('heading', { name: 'Ulasan saya' })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Menu profil' });
+    // Sidebar hanya di >= 1024 px; di bawahnya bilah dengan hamburger (bukan tab geser)
+    expect(menu.closest('aside')).toHaveClass('hidden', 'lg:flex');
+    expect(menu).not.toHaveClass('overflow-x-auto');
+    const hamburger = screen.getByRole('button', { name: /^Menu profil/ });
+    expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+    expect(hamburger.parentElement).toHaveClass('lg:hidden');
+    expect(within(hamburger.parentElement).getByText('Ulasan saya')).toBeInTheDocument();
     expect(within(menu).getByRole('link', { name: 'Ulasan saya' })).toHaveAttribute(
       'aria-current',
       'page',
