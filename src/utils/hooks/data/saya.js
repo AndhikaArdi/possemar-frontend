@@ -7,6 +7,9 @@ import { opsiHalaman, useMutasi } from './bantu';
 
 const k = kunciQuery.saya;
 
+// Galat ditampilkan di form atau dialog Profil, bukan sebagai toast
+const GALAT_DI_TEMPAT = { meta: { galatDiTempat: true } };
+
 const useSegarkanPublik = () => {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: kunciQuery.publik.semua });
@@ -15,6 +18,7 @@ const useSegarkanPublik = () => {
 export const useUbahProfil = () => {
   const segarkanPublik = useSegarkanPublik();
   return useMutation({
+    ...GALAT_DI_TEMPAT,
     mutationFn: api.ubahProfil,
     onSuccess: (isi) => {
       perbaruiPengguna(isi.data);
@@ -24,11 +28,12 @@ export const useUbahProfil = () => {
 };
 
 export const useHapusAkun = () =>
-  useMutation({ mutationFn: api.hapusAkun, onSuccess: () => keluarUser() });
+  useMutation({ ...GALAT_DI_TEMPAT, mutationFn: api.hapusAkun, onSuccess: () => keluarUser() });
 
 export const useUnggahFotoProfil = () => {
   const segarkanPublik = useSegarkanPublik();
   return useMutation({
+    ...GALAT_DI_TEMPAT,
     mutationFn: (foto) => api.unggahFotoProfil(foto),
     onSuccess: (isi) => {
       perbaruiPengguna({ foto: isi.data.foto });
@@ -47,12 +52,17 @@ export const useHapusFotoProfil = () => {
 
 export const useGantiKataSandi = () =>
   useMutation({
+    ...GALAT_DI_TEMPAT,
     mutationFn: api.gantiKataSandi,
     onSuccess: (isi) => gantiTokenUser(isi.data.token),
   });
 
 export const useHubungkanGoogle = () =>
-  useMutation({ mutationFn: api.hubungkanGoogle, onSuccess: (isi) => perbaruiPengguna(isi.data) });
+  useMutation({
+    ...GALAT_DI_TEMPAT,
+    mutationFn: api.hubungkanGoogle,
+    onSuccess: (isi) => perbaruiPengguna(isi.data),
+  });
 
 export const useSimpanLokasi = () => {
   const queryClient = useQueryClient();

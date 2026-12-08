@@ -7,10 +7,15 @@ import Beranda from '@user/beranda/Beranda';
 import DetailLokasi from '@user/detail-lokasi/DetailLokasi';
 import Masuk from '@user/masuk/Masuk';
 import Pencarian from '@user/pencarian/Pencarian';
+import AkunKeamanan from '@user/profil/AkunKeamanan';
+import ProfilSaya from '@user/profil/ProfilSaya';
 import ProfilSementara from '@user/profil/ProfilSementara';
 import RankingAspek from '@user/ranking-aspek/RankingAspek';
 import TidakDitemukan from '@user/TidakDitemukan';
 import { butuhLoginUser, hanyaTamuUser } from './penjaga';
+
+// Menu Profil yang sudah dibangun; menu lain masih halaman sementara
+const halamanProfil = { profil: ProfilSaya, akun: AkunKeamanan };
 
 const ruteUser = [
   {
@@ -33,11 +38,12 @@ const ruteUser = [
     ErrorBoundary: GalatRute,
     HydrateFallback: MemuatRute,
 
-    children: MENU_PROFIL.map((m) =>
-      m.ke === '/profil'
-        ? { index: true, Component: ProfilSementara }
-        : { path: m.ke.replace('/profil/', ''), Component: ProfilSementara },
-    ),
+    children: MENU_PROFIL.map((m) => {
+      const Component = halamanProfil[m.kunci] ?? ProfilSementara;
+      return m.ke === '/profil'
+        ? { index: true, Component }
+        : { path: m.ke.replace('/profil/', ''), Component };
+    }),
   },
   {
     // Satu halaman untuk dua alamat, jadi berpindah tab tidak memasang ulang halaman
@@ -45,7 +51,10 @@ const ruteUser = [
     loader: hanyaTamuUser,
     ErrorBoundary: GalatRute,
     HydrateFallback: MemuatRute,
-    children: [{ path: '/masuk' }, { path: '/daftar' }],
+    children: [
+      { path: '/masuk', element: null },
+      { path: '/daftar', element: null },
+    ],
   },
 ];
 

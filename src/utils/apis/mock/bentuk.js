@@ -14,6 +14,16 @@ const fotoInisial = (nama, idWarna) => ({
 
 // 2.1 Foto orang
 export const bentukFotoPengguna = (p) => {
+  if (!p.foto_versi && p.foto_google) {
+    const url = `${PREFIX_API}/foto-profil/${p.id}?v=google`;
+    return {
+      jenis: 'google',
+      url,
+      url_kecil: url,
+      inisial: inisial(p.nama_tampilan),
+      indeks_warna: indeksWarnaAvatar(p.id),
+    };
+  }
   if (!p.foto_versi) return fotoInisial(p.nama_tampilan, p.id);
   const url = `${PREFIX_API}/foto-profil/${p.id}?v=${p.foto_versi}`;
   return {

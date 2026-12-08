@@ -22,7 +22,7 @@ const LANGKAH = [
 
 // Orientasi EXIF dipakai saat membaca, lalu gambar ditulis ulang di canvas sehingga metadata
 // (termasuk lokasi GPS) tidak ikut terkirim
-const bacaGambar = async (berkas) => {
+export const bacaGambar = async (berkas) => {
   if (typeof createImageBitmap === 'function') {
     return createImageBitmap(berkas, { imageOrientation: 'from-image' });
   }

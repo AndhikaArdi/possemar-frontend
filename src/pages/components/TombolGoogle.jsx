@@ -7,10 +7,12 @@ const JENIS = {
   masuk: { label: 'Masuk dengan Google', gis: 'signin_with' },
   daftar: { label: 'Daftar dengan Google', gis: 'signup_with' },
   lanjut: { label: 'Lanjutkan dengan Google', gis: 'continue_with' },
+  hubungkan: { label: 'Hubungkan Google', gis: 'continue_with' },
+  konfirmasi: { label: 'Masuk ulang dengan Google', gis: 'signin_with' },
 };
 
 const KELAS_TOMBOL =
-  'flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-garis-isian ' +
+  'flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-garis-isian px-5 ' +
   'bg-putih text-15 font-bold text-teks hover:bg-gading disabled:cursor-not-allowed disabled:opacity-50';
 
 const HurufG = () => (

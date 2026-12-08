@@ -405,8 +405,11 @@ export const RUTE_USER = [
     kode: 'U-13',
     method: 'GET',
     path: '/foto-profil/:penggunaId',
-    jalankan: ({ db, params }) => {
+    jalankan: ({ db, params, query }) => {
       const p = db.pengguna.find((x) => x.id === Number(params.penggunaId));
+      if (p?.foto_google && query.get('v') === 'google') {
+        return { gambar: svgContoh(`Google ${bentukFotoPengguna(p).inisial}`, '#D7CFE6') };
+      }
       if (!p || !p.foto_versi) throw G.tidakDitemukan('Foto tidak ditemukan.');
       return { gambar: svgContoh(bentukFotoPengguna(p).inisial, '#C9D6C2') };
     },

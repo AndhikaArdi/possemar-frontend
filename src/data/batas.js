@@ -46,3 +46,6 @@ export const BATAS_FREKUENSI = Object.freeze({
 
 // Percobaan masuk dan daftar, dihitung backend per IP dan per email
 export const BATAS_PERCOBAAN_MASUK = Object.freeze({ jumlah: 10, menit: 15 });
+
+// Foto profil: dipotong persegi di browser lalu dikirim sebagai JPEG 512 px
+export const BATAS_FOTO_PROFIL = Object.freeze({ sisiPx: 512, kualitas: 0.85, zoomMaks: 3 });
