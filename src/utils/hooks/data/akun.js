@@ -2,14 +2,18 @@ import { useMutation } from '@tanstack/react-query';
 import * as api from '@apis/akun';
 import { keluarUser, masukUser } from '@stores/sesiUser';
 
-export const useDaftar = () =>
-  useMutation({ mutationFn: api.daftar, onSuccess: (isi) => masukUser(isi.data) });
+// Galat masuk dan daftar ditampilkan di halaman Masuk & Daftar, bukan sebagai toast
+const masukDenganToken = (mutationFn) => ({
+  mutationFn,
+  onSuccess: (isi) => masukUser(isi.data),
+  meta: { galatDiTempat: true },
+});
 
-export const useMasuk = () =>
-  useMutation({ mutationFn: api.masuk, onSuccess: (isi) => masukUser(isi.data) });
+export const useDaftar = () => useMutation(masukDenganToken(api.daftar));
 
-export const useMasukGoogle = () =>
-  useMutation({ mutationFn: api.masukGoogle, onSuccess: (isi) => masukUser(isi.data) });
+export const useMasuk = () => useMutation(masukDenganToken(api.masuk));
+
+export const useMasukGoogle = () => useMutation(masukDenganToken(api.masukGoogle));
 
 export const useKeluar = () =>
   useMutation({

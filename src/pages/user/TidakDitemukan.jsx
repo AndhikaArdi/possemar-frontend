@@ -23,21 +23,36 @@ const IkonAmplop = () => (
   </svg>
 );
 
-const TidakDitemukan = () => (
+// Kartu 404. Judul dan pesan bisa diganti (mis. kantor pos tidak ditemukan / tidak tersedia lagi)
+const TidakDitemukan = ({
+  judul = 'Halaman tidak ditemukan',
+  pesan = 'Halaman yang Anda cari belum tersedia atau tidak ada.',
+  tautanCari = false,
+}) => (
   <div className="flex flex-1 items-center justify-center px-6 py-16">
     <div className="w-full max-w-[560px] overflow-hidden rounded-hero border border-garis bg-putih text-center shadow-kartu">
       <StripEmas tinggi={7} />
       <div className="flex flex-col items-center gap-3.5 px-10 pt-10 pb-11">
         <IkonAmplop />
         <p className="font-judul text-56 leading-none font-extrabold text-gelap">404</p>
-        <h1 className="text-26 font-extrabold">Halaman tidak ditemukan</h1>
-        <p className="text-16 text-teks-2">Halaman yang Anda cari belum tersedia atau tidak ada.</p>
-        <Link
-          to="/"
-          className="mt-2.5 inline-flex min-h-12 items-center rounded-full bg-sogan px-6 font-bold text-putih no-underline hover:bg-sogan-tua"
-        >
-          Kembali ke Beranda
-        </Link>
+        <h1 className="text-26 font-extrabold">{judul}</h1>
+        <p className="text-16 text-teks-2">{pesan}</p>
+        <div className="mt-2.5 flex flex-wrap justify-center gap-2.5">
+          <Link
+            to="/"
+            className="inline-flex min-h-12 items-center rounded-full bg-sogan px-6 font-bold text-putih no-underline hover:bg-sogan-tua"
+          >
+            Kembali ke Beranda
+          </Link>
+          {tautanCari && (
+            <Link
+              to="/cari"
+              className="inline-flex min-h-12 items-center rounded-full border border-garis-tombol bg-putih px-6 font-bold text-teks no-underline hover:bg-gading"
+            >
+              Cari kantor pos lain
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   </div>

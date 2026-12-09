@@ -102,6 +102,16 @@ describe('warnaSkor dan BatangSkor (ambang P-02)', () => {
     expect(screen.getByTestId('isi-batang')).toHaveStyle({ width: '0%' });
     expect(screen.getByText('—')).toBeInTheDocument();
   });
+
+  it('BatangSkor sebaris (panel Peta Wilayah): label, batang sogan, angka atau "Data kurang"', () => {
+    const { rerender } = render(<BatangSkor label="Parkir" skor={63} netral sebaris />);
+    expect(screen.getByText('Parkir')).toBeInTheDocument();
+    expect(screen.getByText('63')).toBeInTheDocument();
+    expect(screen.getByTestId('isi-batang')).toHaveAttribute('data-warna', 'sogan');
+    rerender(<BatangSkor label="Parkir" skor={null} netral sebaris teksKosong="Data kurang" />);
+    expect(screen.getByText('Data kurang')).toBeInTheDocument();
+    expect(screen.getByTestId('isi-batang')).toHaveStyle({ width: '0%' });
+  });
 });
 
 describe('SkorAspek, Bintang, Logo', () => {

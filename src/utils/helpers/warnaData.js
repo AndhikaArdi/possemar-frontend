@@ -35,6 +35,8 @@ const campur = (dari, ke, t) => {
   return keHex(a.map((v, i) => v + (b[i] - v) * t));
 };
 
+export const campurWarna = campur;
+
 const jepit = (n, min, maks) => Math.min(maks, Math.max(min, n));
 
 const angkaSah = (n) => n !== null && n !== undefined && Number.isFinite(Number(n));

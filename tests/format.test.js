@@ -68,4 +68,20 @@ describe('urlFoto (U-24)', () => {
     );
     expect(urlFoto(null)).toBeNull();
   });
+
+  it('kecil memilih url_kecil; path unggahan tetap diawali /api/v1 bila VITE_API_URL kosong', () => {
+    const foto = {
+      jenis: 'unggahan',
+      url: '/api/v1/foto-profil/7?v=1',
+      url_kecil: '/api/v1/foto-profil/7?v=1&ukuran=kecil',
+    };
+    expect(urlFoto(foto)).toBe('/api/v1/foto-profil/7?v=1');
+    expect(urlFoto(foto, { kecil: true })).toBe('/api/v1/foto-profil/7?v=1&ukuran=kecil');
+    expect(
+      urlFoto(
+        { jenis: 'google', url: 'https://contoh.invalid/g.jpg', url_kecil: null },
+        { kecil: true },
+      ),
+    ).toBe('https://contoh.invalid/g.jpg');
+  });
 });

@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { bacaFilter, queryFilter } from '@hooks/useFilterUrl';
@@ -123,9 +123,11 @@ describe('FilterGlobal: Periode dan Sumber di URL', () => {
     await user.click(screen.getByRole('button', { name: 'Google' }));
 
     const nav = screen.getByRole('navigation', { name: 'Navigasi admin' });
-    expect(within(nav).getByRole('link', { name: 'Peta Wilayah' })).toHaveAttribute(
-      'href',
-      '/dashboard-admin/wilayah?periode=90h&sumber=google',
+    await waitFor(() =>
+      expect(within(nav).getByRole('link', { name: 'Peta Wilayah' })).toHaveAttribute(
+        'href',
+        '/dashboard-admin/wilayah?periode=90h&sumber=google',
+      ),
     );
 
     expect(within(nav).getByRole('link', { name: 'Pembaruan Data' })).toHaveAttribute(

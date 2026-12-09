@@ -33,9 +33,11 @@ const segarkanSemua = (queryClient, daftar) =>
 
 // Mutation biasa. onSuccess menunggu penyegaran selesai, jadi tombol tetap "memuat" sampai
 // data baru tampil.
-export const useMutasi = (mutationFn, segarkan = []) => {
+// opsi: opsi useMutation lain, mis. {meta: {galatDiTempat: true}} bila galat ditampilkan di form
+export const useMutasi = (mutationFn, segarkan = [], opsi = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
+    ...opsi,
     mutationFn,
     onSuccess: (hasil, variabel) =>
       segarkanSemua(queryClient, daftarSegarkan(segarkan, variabel, hasil)),

@@ -54,6 +54,8 @@
   --color-garis-gelap: #4a3424;
   --color-garis-gelap-2: #6b5440; /* lingkaran ikon media sosial di footer */
   --color-garis-aktif: #6b4a2e;
+  --color-garis-hero: #8a6a3a; /* tombol cepat Hero */
+  --color-teks-hero: #f3e9d8;
 
   /* Status */
   --color-badge: #c2571a;
@@ -85,6 +87,7 @@
 
   /* Peta Wilayah user: terang -> sogan */
   --color-peta-terang: #f0e2cc;
+  --color-pin-sorot: #c2410c; /* pin Hasil Pencarian yang tersorot */
 
   /* Avatar inisial */
   --color-avatar-1: #e7c65a;
@@ -144,6 +147,8 @@
   --text-40--line-height: 1.15;
   --text-46: 2.875rem;
   --text-46--line-height: 1.1;
+  --text-52: 3.25rem; /* angka Rating umum Detail Lokasi */
+  --text-52--line-height: 1;
   --text-56: 3.5rem;
   --text-56--line-height: 1.05;
 
@@ -276,4 +281,83 @@
 
 .peta-possemar .leaflet-control-attribution a {
   color: var(--color-sogan);
+}
+
+/* Nama kecamatan tetap tampil di tengah wilayah */
+.peta-possemar .label-kecamatan {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-gelap);
+  text-shadow:
+    0 0 3px var(--color-putih),
+    0 0 3px var(--color-putih),
+    0 0 2px var(--color-putih);
+}
+
+.peta-possemar .label-kecamatan::before {
+  display: none;
+}
+
+/* Pin bernomor Halaman Hasil Pencarian (L.divIcon) */
+.peta-possemar .pin-hasil-wadah {
+  border: 0;
+  background: none;
+}
+
+.peta-possemar .pin-hasil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--color-emas-muda);
+  border-radius: 999px 999px 999px 0;
+  background: var(--color-gelap);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  color: var(--color-putih);
+  font-size: 13px;
+  font-weight: 800;
+  transform: rotate(-45deg);
+}
+
+.peta-possemar .pin-hasil > span {
+  transform: rotate(45deg);
+}
+
+.peta-possemar .pin-hasil-sorot {
+  background: var(--color-pin-sorot);
+}
+
+.peta-possemar .pin-titik {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-emas-muda);
+}
+
+.peta-possemar .pin-hati {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-putih);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  color: var(--color-sogan);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.peta-possemar .leaflet-marker-icon:focus-visible {
+  outline: 3px solid var(--color-sogan);
+  outline-offset: 2px;
+  border-radius: 999px;
 }

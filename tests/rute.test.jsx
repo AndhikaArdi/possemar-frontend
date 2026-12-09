@@ -20,7 +20,12 @@ afterEach(() => {
 describe('router sisi user', () => {
   it('Beranda tampil di /', async () => {
     tampilkan('/');
-    expect(await screen.findByRole('heading', { name: 'Beranda' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Cari kantor pos terbaik menurut ulasan nyata',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('rute tak dikenal menampilkan 404 user', async () => {

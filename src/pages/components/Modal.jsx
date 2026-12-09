@@ -30,6 +30,16 @@ const TAMPILAN = {
     panel: 'h-full bg-putih p-5 text-teks',
     tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
   },
+  bawah: {
+    lapisan: 'items-end',
+    panel: 'max-h-[88vh] rounded-t-panel bg-putih p-5 text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
+  kiri: {
+    lapisan: 'items-stretch justify-start',
+    panel: 'latar-titik-rapat h-full max-w-[300px] px-4 py-5 text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
   laci: {
     lapisan: 'items-stretch justify-start',
     panel: 'h-full max-w-[280px] bg-gelap px-3.5 py-5 text-teks-terang',
@@ -38,6 +48,7 @@ const TAMPILAN = {
 };
 
 const Modal = ({
+  id,
   terbuka,
   onTutup,
   judul,
@@ -110,6 +121,7 @@ const Modal = ({
     >
       <div
         ref={refPanel}
+        id={id}
         role="dialog"
         aria-modal="true"
         aria-labelledby={idJudul}

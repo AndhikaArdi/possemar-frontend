@@ -21,7 +21,7 @@ const alamat = (router) => `${router.state.location.pathname}${router.state.loca
 describe('penjaga sisi user', () => {
   it('tamu ke /profil diarahkan ke Masuk dengan ?kembali= berisi alamat asal', async () => {
     const router = buka('/profil/ulasan?urut=lama');
-    expect(await screen.findByRole('heading', { name: 'Masuk' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Masuk ke PosSemar' })).toBeInTheDocument();
     expect(alamat(router)).toBe('/masuk?kembali=%2Fprofil%2Fulasan%3Furut%3Dlama');
   });
 
@@ -35,7 +35,7 @@ describe('penjaga sisi user', () => {
   it('token yang tidak berlaku lagi dihapus dan pengunjung menjadi tamu', async () => {
     window.localStorage.setItem('possemar.token.user', 'contoh-user-7-v99');
     const router = buka('/profil');
-    expect(await screen.findByRole('heading', { name: 'Masuk' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Masuk ke PosSemar' })).toBeInTheDocument();
     expect(alamat(router)).toBe('/masuk?kembali=%2Fprofil');
     expect(window.localStorage.getItem('possemar.token.user')).toBeNull();
     expect(useSesiUserStore.getState().status).toBe('tamu');

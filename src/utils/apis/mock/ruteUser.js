@@ -1,13 +1,14 @@
 import { ASPEK } from '@data/aspek';
+import { BATAS_FREKUENSI } from '@data/batas';
 import { KECAMATAN, cariKecamatan } from '@data/kecamatan';
 import { ALASAN_LAPORAN_ULASAN, JENIS_LAPORAN_TEMPAT, TOPIK_LAPORAN_SARAN } from '@data/laporan';
 import {
   G,
   POLA_EMAIL,
   angkaBatas,
-  dalam24Jam,
   galat,
   halaman,
+  lewatBatas,
   nomorTiket,
   potong,
   turunMenurut,
@@ -20,7 +21,7 @@ import {
   bentukUlasan,
   statistikKantor,
 } from './bentuk';
-import { TITIK_TENGAH, ringkasRating, skorAspek, ulasanTampil } from './db';
+import { BATAS_MINIMAL, TITIK_TENGAH, ringkasRating, skorAspek, ulasanTampil } from './db';
 
 const KODE_ASPEK = new Set(ASPEK.map((a) => a.kode));
 const KODE_ALASAN = new Set(ALASAN_LAPORAN_ULASAN.map((a) => a.kode));
@@ -111,6 +112,34 @@ const simpanFoto = (db, ulasanId, daftar) =>
 const svgContoh = (teks, warna) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="${warna}"/><text x="256" y="270" font-family="sans-serif" font-size="40" text-anchor="middle" fill="#3B2A1A">${teks}</text></svg>`;
 
+// Statistik 16 kecamatan; ulasan kantor pos tersembunyi tidak dihitung
+const statistikWilayah = (db) => {
+  const tampil = ulasanTampil(db);
+  return KECAMATAN.map((kec) => {
+    const kantor = daftarKantorTampil(db).filter((k) => k.kecamatan_id === kec.id);
+    const idKantor = new Set(kantor.map((k) => k.id));
+    const ulasan = tampil.filter((u) => idKantor.has(u.kantor_id));
+    const rating = ringkasRating(ulasan);
+    return {
+      kecamatan_id: kec.id,
+      kode: kec.kode,
+      nama: kec.nama,
+      jumlah_kantor: kantor.length,
+      jumlah_ulasan: ulasan.length,
+      rating_rata: ulasan.length >= BATAS_MINIMAL ? rating.rating_rata : null,
+      aspek: bentukSkorAspek(skorAspek(db, ulasan)),
+    };
+  });
+};
+
+// Kecamatan dengan ulasan tampil terbanyak yang lolos batas minimal; seri → id terkecil
+const kecamatanTerbanyak = (db) => {
+  const [teratas] = statistikWilayah(db)
+    .filter((w) => w.jumlah_ulasan >= BATAS_MINIMAL)
+    .sort((a, b) => b.jumlah_ulasan - a.jumlah_ulasan || a.kecamatan_id - b.kecamatan_id);
+  return teratas ? { kecamatan_id: teratas.kecamatan_id } : null;
+};
+
 // Urutan : yang punya skor dulu menurut skor_urut, lalu "Data kurang" menurut jumlah
 const urutRanking = (arah) => (a, b) => {
   const adaA = a.pilihan.skor !== null;
@@ -150,6 +179,7 @@ export const RUTE_USER = [
             daftar: isi.map((u) => bentukUlasan(db, u, pengguna?.id ?? null)),
             berikutnya: meta.berikutnya,
           },
+          kecamatan_terbanyak: kecamatanTerbanyak(db),
         },
       };
     },
@@ -321,26 +351,7 @@ export const RUTE_USER = [
     kode: 'U-09',
     method: 'GET',
     path: '/wilayah/statistik',
-    jalankan: ({ db }) => {
-      const tampil = ulasanTampil(db);
-      return {
-        data: KECAMATAN.map((kec) => {
-          const kantor = daftarKantorTampil(db).filter((k) => k.kecamatan_id === kec.id);
-          const idKantor = new Set(kantor.map((k) => k.id));
-          const ulasan = tampil.filter((u) => idKantor.has(u.kantor_id));
-          const rating = ringkasRating(ulasan);
-          return {
-            kecamatan_id: kec.id,
-            kode: kec.kode,
-            nama: kec.nama,
-            jumlah_kantor: kantor.length,
-            jumlah_ulasan: ulasan.length,
-            rating_rata: ulasan.length >= 5 ? rating.rating_rata : null,
-            aspek: bentukSkorAspek(skorAspek(db, ulasan)),
-          };
-        }),
-      };
-    },
+    jalankan: ({ db }) => ({ data: statistikWilayah(db) }),
   },
   {
     kode: 'U-10',
@@ -394,8 +405,11 @@ export const RUTE_USER = [
     kode: 'U-13',
     method: 'GET',
     path: '/foto-profil/:penggunaId',
-    jalankan: ({ db, params }) => {
+    jalankan: ({ db, params, query }) => {
       const p = db.pengguna.find((x) => x.id === Number(params.penggunaId));
+      if (p?.foto_google && query.get('v') === 'google') {
+        return { gambar: svgContoh(`Google ${bentukFotoPengguna(p).inisial}`, '#D7CFE6') };
+      }
       if (!p || !p.foto_versi) throw G.tidakDitemukan('Foto tidak ditemukan.');
       return { gambar: svgContoh(bentukFotoPengguna(p).inisial, '#C9D6C2') };
     },
@@ -407,6 +421,7 @@ export const RUTE_USER = [
     method: 'POST',
     path: '/daftar',
     jalankan: ({ db, body }) => {
+      if (db.terlaluSering) throw G.terlaluSering(900);
       const { nama_tampilan: nama, email, kata_sandi: kataSandi } = body ?? {};
       const salah = [];
       if (panjangTeks(nama) < 2 || panjangTeks(nama) > 50) {
@@ -442,6 +457,7 @@ export const RUTE_USER = [
     method: 'POST',
     path: '/masuk',
     jalankan: ({ db, body }) => {
+      if (db.terlaluSering) throw G.terlaluSering(900);
       const email = String(body?.email ?? '').toLowerCase();
       const p = db.pengguna.find((x) => x.email.toLowerCase() === email);
       if (!p || !p.kata_sandi || p.kata_sandi !== body?.kata_sandi) throw G.kredensialSalah();
@@ -706,15 +722,8 @@ export const RUTE_USER = [
       ) {
         throw G.sudahAda('Kamu sudah punya ulasan di sini.');
       }
-      if (
-        dalam24Jam(
-          db,
-          db.ulasan.filter((u) => u.dibuat_pada),
-          p.id,
-        ) >= 10
-      ) {
-        throw G.terlaluSering();
-      }
+      const ulasanWeb = db.ulasan.filter((u) => u.dibuat_pada);
+      if (lewatBatas(db, ulasanWeb, p.id, BATAS_FREKUENSI.ulasanBaru)) throw G.terlaluSering();
       const rating = Number(body?.rating);
       const teks = typeof body?.teks === 'string' ? body.teks.trim() : '';
       const foto = body?.foto ?? [];
@@ -836,7 +845,9 @@ export const RUTE_USER = [
       if (db.laporanUlasan.some((l) => l.pengguna_id === p.id && l.review_id === u.id)) {
         throw G.sudahAda('Anda sudah melaporkan ulasan ini.');
       }
-      if (dalam24Jam(db, db.laporanUlasan, p.id) >= 20) throw G.terlaluSering();
+      if (lewatBatas(db, db.laporanUlasan, p.id, BATAS_FREKUENSI.laporanUlasan)) {
+        throw G.terlaluSering();
+      }
       db.idBerikut.laporan += 1;
       const laporan = {
         id: db.idBerikut.laporan,
@@ -863,7 +874,9 @@ export const RUTE_USER = [
       if (!KODE_JENIS.has(body?.jenis)) salah.push(['jenis', 'Pilih jenis laporan.']);
       if (body?.isi && String(body.isi).length > 500) salah.push(['isi', 'Maksimal 500 karakter.']);
       if (salah.length) throw G.validasi(salah);
-      if (dalam24Jam(db, db.laporanTempat, p.id) >= 10) throw G.terlaluSering();
+      if (lewatBatas(db, db.laporanTempat, p.id, BATAS_FREKUENSI.laporanTempat)) {
+        throw G.terlaluSering();
+      }
       db.idBerikut.laporan += 1;
       const laporan = {
         id: db.idBerikut.laporan,
@@ -892,7 +905,9 @@ export const RUTE_USER = [
       if (pesan.length < 10 || pesan.length > 2000)
         salah.push(['pesan', 'Pesan 10–2000 karakter.']);
       if (salah.length) throw G.validasi(salah);
-      if (dalam24Jam(db, db.laporanSaran, p.id) >= 5) throw G.terlaluSering();
+      if (lewatBatas(db, db.laporanSaran, p.id, BATAS_FREKUENSI.laporanSaran)) {
+        throw G.terlaluSering();
+      }
       db.idBerikut.laporan += 1;
       const laporan = {
         id: db.idBerikut.laporan,

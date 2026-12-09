@@ -21,11 +21,19 @@ export const BATAS = Object.freeze({
 
 export const BATAS_RATING = Object.freeze({ min: 1, maks: 5 });
 
+// Angka statistik baru tampil bila dihitung dari minimal 5 ulasan ("Data kurang")
+export const BATAS_MINIMAL_ULASAN = 5;
+
 export const BATAS_BIAYA_USD = Object.freeze({ min: 0.5, maks: 20 });
 
 export const BATAS_FOTO = Object.freeze({
   jumlahPerUlasan: 5,
   ukuranAsliByte: 10 * 1024 * 1024,
+  // Dikecilkan di browser sebelum diunggah; backend menolak foto di atas ukuranKirimByte
+  sisiMaksPx: 1280,
+  kualitas: 0.75,
+  ukuranKirimByte: 300 * 1024,
+  jenis: ['image/jpeg', 'image/png', 'image/webp'],
 });
 
 // Per akun dalam 24 jam bergulir; Laporan & Saran per hari
@@ -35,3 +43,9 @@ export const BATAS_FREKUENSI = Object.freeze({
   laporanTempat: 10,
   laporanSaran: 5,
 });
+
+// Percobaan masuk dan daftar, dihitung backend per IP dan per email
+export const BATAS_PERCOBAAN_MASUK = Object.freeze({ jumlah: 10, menit: 15 });
+
+// Foto profil: dipotong persegi di browser lalu dikirim sebagai JPEG 512 px
+export const BATAS_FOTO_PROFIL = Object.freeze({ sisiPx: 512, kualitas: 0.85, zoomMaks: 3 });

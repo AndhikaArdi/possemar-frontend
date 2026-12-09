@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import BadgeJumlah from '@components/BadgeJumlah';
 import Modal from '@components/Modal';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 
 const KELAS_ITEM =
   'flex min-h-12 items-center justify-between gap-2 rounded-tombol px-3 text-16 font-semibold ' +

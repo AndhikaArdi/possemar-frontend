@@ -29,3 +29,5 @@ desktop.ini
 *.backup
 dataset_*.json
 data/mentah/
+
+hasil-uji*.txt

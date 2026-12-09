@@ -88,3 +88,49 @@ export const statusBuka = (jam, sekarang = new Date()) => {
   const kapan = ['', 'besok '][nanti.selisihHari] ?? `${LABEL_HARI[nanti.hari]} `;
   return { buka: false, teks: `Tutup · buka ${kapan}${nanti.jam}` };
 };
+
+// Urutan baris jam operasional di Detail Lokasi: Senin dulu
+export const HARI_TAMPIL = Object.freeze([
+  'senin',
+  'selasa',
+  'rabu',
+  'kamis',
+  'jumat',
+  'sabtu',
+  'minggu',
+]);
+
+export const hariIniWib = (sekarang = new Date()) => KUNCI_HARI[waktuWib(sekarang).hari];
+
+// [["08:00","15:00"],["16:00","18:00"]] -> "08.00–15.00, 16.00–18.00"; [] -> "Tutup"
+export const teksRentangJam = (rentang) => {
+  if (!rentang?.length) return 'Tutup';
+  return rentang
+    .map(([a, b]) => {
+      const mulai = keMenit(a);
+      const akhir = keMenit(b);
+      if (mulai === akhir || (mulai === 0 && akhir >= SEHARI)) return 'Buka 24 jam';
+      return `${keJam(mulai)}–${keJam(akhir)}`;
+    })
+    .join(', ');
+};
+
+// Baris {kunci, hari, jam, hariIni} untuk tabel jam: dari hasil parse, atau teks asli dari Google
+// bila parse gagal; [] bila tidak ada data jam sama sekali
+export const jadwalMingguan = (jam, teks, sekarang = new Date()) => {
+  const hariIni = hariIniWib(sekarang);
+  if (jam) {
+    return HARI_TAMPIL.map((kunci) => ({
+      kunci,
+      hari: LABEL_HARI[kunci],
+      jam: teksRentangJam(jam[kunci]),
+      hariIni: kunci === hariIni,
+    }));
+  }
+  return (teks ?? []).map((t, i) => ({
+    kunci: `${i}-${t.hari}`,
+    hari: t.hari,
+    jam: t.jam,
+    hariIni: String(t.hari).toLocaleLowerCase('id') === hariIni,
+  }));
+};

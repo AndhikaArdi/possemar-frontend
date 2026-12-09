@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '@apis/notifikasi';
 import { kunciQuery } from '@apis/kunciQuery';
 import { ambilData, opsiHalaman, useMutasi } from './bantu';
@@ -26,11 +26,24 @@ export const useTandaiSemuaNotifikasiDibaca = () => useMutasi(api.tandaiSemuaDib
 export const useDaftarPesan = (params, opsi) =>
   useInfiniteQuery({ ...opsiHalaman(k.pesan(params), api.pesan, params), ...opsi });
 
-export const useDetailPesan = (balasanId, opsi) =>
-  useQuery({
+// Server menandai notifikasi surat dibaca saat surat dibuka: badge, daftar notifikasi, dan
+// daftar pesan disegarkan. Kunci surat itu sendiri tidak ikut, agar tidak dimuat ulang terus.
+const bukanSuratIni = (query) => {
+  const [, bagian, ketiga] = query.queryKey;
+  return bagian !== 'pesan' || typeof ketiga === 'object';
+};
+
+export const useDetailPesan = (balasanId, opsi) => {
+  const queryClient = useQueryClient();
+  return useQuery({
     queryKey: k.detailPesan(balasanId),
-    queryFn: ({ signal }) => api.detailPesan(balasanId, { signal }),
+    queryFn: async ({ signal }) => {
+      const isi = await api.detailPesan(balasanId, { signal });
+      queryClient.invalidateQueries({ queryKey: k.semua, predicate: bukanSuratIni });
+      return isi;
+    },
     select: ambilData,
     enabled: balasanId !== undefined && balasanId !== null,
     ...opsi,
   });
+};

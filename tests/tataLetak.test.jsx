@@ -1,8 +1,10 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import queryClient from '@apis/queryClient';
 import Footer from '@layouts/components/Footer';
 import Navbar from '@layouts/components/Navbar';
 import ruteUser from '@routes/ruteUser';
@@ -71,7 +73,11 @@ const NavbarLogin = ({ onKeluar = () => {} }) => {
 };
 
 const denganRouter = (isi, alamat = '/') =>
-  render(<MemoryRouter initialEntries={[alamat]}>{isi}</MemoryRouter>);
+  render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[alamat]}>{isi}</MemoryRouter>
+    </QueryClientProvider>,
+  );
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -289,7 +295,7 @@ describe('Navbar ponsel: menu garis tiga', () => {
     denganRouter(<Navbar sesi={TAMU} />, '/kantor-pos/1');
     await user.click(screen.getByRole('button', { name: 'Cari kantor pos' }));
     const panel = screen.getByRole('dialog', { name: 'Cari kantor pos' });
-    expect(within(panel).getByRole('searchbox', { name: 'Cari kantor pos' })).toHaveFocus();
+    expect(within(panel).getByRole('combobox', { name: 'Cari kantor pos' })).toHaveFocus();
     expect(within(panel).getByRole('button', { name: 'Buka filter' })).toBeInTheDocument();
   });
 });
@@ -332,19 +338,21 @@ describe('LayoutUser dan LayoutProfil lewat router', () => {
       'IntersectionObserver',
       class {
         constructor(cb) {
-          lapor = cb;
+          // Pengamat pertama milik Hero; pengamat lain (Peta Wilayah) diabaikan
+          lapor ??= cb;
         }
         observe() {}
         disconnect() {}
       },
     );
     tampilkan('/');
-    await screen.findByRole('heading', { name: 'Beranda' });
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+    await screen.findByRole('heading', { level: 1 });
+    const navbar = screen.getByRole('navigation', { name: 'Navigasi utama' });
+    expect(within(navbar).queryByRole('search')).not.toBeInTheDocument();
     act(() => lapor([{ isIntersecting: true }]));
-    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+    expect(within(navbar).queryByRole('search')).not.toBeInTheDocument();
     act(() => lapor([{ isIntersecting: false }]));
-    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(within(navbar).getByRole('search')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
@@ -360,6 +368,13 @@ describe('LayoutUser dan LayoutProfil lewat router', () => {
     tampilkan('/profil/ulasan');
     expect(await screen.findByRole('heading', { name: 'Ulasan saya' })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Menu profil' });
+    // Sidebar hanya di >= 1024 px; di bawahnya bilah dengan hamburger (bukan tab geser)
+    expect(menu.closest('aside')).toHaveClass('hidden', 'lg:flex');
+    expect(menu).not.toHaveClass('overflow-x-auto');
+    const hamburger = screen.getByRole('button', { name: /^Menu profil/ });
+    expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+    expect(hamburger.parentElement).toHaveClass('lg:hidden');
+    expect(within(hamburger.parentElement).getByText('Ulasan saya')).toBeInTheDocument();
     expect(within(menu).getByRole('link', { name: 'Ulasan saya' })).toHaveAttribute(
       'aria-current',
       'page',

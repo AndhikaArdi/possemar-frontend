@@ -87,3 +87,20 @@ export const persen = (n, digit = 0) => (sah(n) ? `${bilangan(n, digit)}%` : KOS
 
 // Batas biaya: 1.5 -> "US$1,50"
 export const usd = (n) => (sah(n) ? `US$${bilangan(n, 2)}` : KOSONG);
+
+const memuat = (teks, bagian) =>
+  teks.toLocaleLowerCase('id').includes(bagian.toLocaleLowerCase('id'));
+
+// "Jl. …, Kel. X, Kec. Y, Kota Semarang 50xxx". Bagian yang sudah tertulis di alamat dari Google
+// tidak diulang.
+export const alamatLengkap = ({ alamat, kelurahan, kode_pos: kodePos }, namaKecamatan = null) => {
+  const dasar = (alamat ?? '').trim();
+  const bagian = dasar ? [dasar] : [];
+  if (kelurahan && !memuat(dasar, kelurahan)) bagian.push(`Kel. ${kelurahan}`);
+  if (namaKecamatan && !new RegExp(`kec(amatan|\\.)?\\s*${namaKecamatan}`, 'i').test(dasar)) {
+    bagian.push(`Kec. ${namaKecamatan}`);
+  }
+  if (!memuat(dasar, 'Kota Semarang')) bagian.push('Kota Semarang');
+  const teks = bagian.join(', ');
+  return kodePos && !memuat(dasar, kodePos) ? `${teks} ${kodePos}` : teks;
+};

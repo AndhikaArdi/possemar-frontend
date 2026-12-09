@@ -9,6 +9,9 @@ import { adapterTiruan } from './adapterTiruan';
 
 configure({ asyncUtilTimeout: 5000 });
 
+// jsdom tidak punya window.scrollTo (dipakai saat pindah halaman)
+window.scrollTo = () => {};
+
 beforeEach(() => {
   klien.defaults.adapter = adapterTiruan();
 });

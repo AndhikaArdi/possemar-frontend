@@ -2,10 +2,17 @@ import { useEffect, useId, useRef, useState } from 'react';
 import BadgeJumlah from '@components/BadgeJumlah';
 import Modal from '@components/Modal';
 import { layarDesktop } from '@helpers/layar';
-import Ikon from './Ikon';
+import Ikon from '@components/Ikon';
 import PanelNotifikasi from './PanelNotifikasi';
 
-const Lonceng = ({ notifikasi, jumlahBelumDibaca, onTandaiDibaca, onTandaiSemua }) => {
+const Lonceng = ({
+  notifikasi,
+  keadaan = 'siap',
+  onMuatUlang,
+  jumlahBelumDibaca,
+  onTandaiDibaca,
+  onTandaiSemua,
+}) => {
   const [terbuka, setTerbuka] = useState(null); // null | 'tarik' | 'penuh'
   const refWadah = useRef(null);
   const refTombol = useRef(null);
@@ -44,6 +51,8 @@ const Lonceng = ({ notifikasi, jumlahBelumDibaca, onTandaiDibaca, onTandaiSemua 
   const isi = (tampilJudul) => (
     <PanelNotifikasi
       notifikasi={notifikasi}
+      keadaan={keadaan}
+      onMuatUlang={onMuatUlang}
       jumlahBelumDibaca={jumlahBelumDibaca}
       onPilih={pilih}
       onTandaiSemua={onTandaiSemua}

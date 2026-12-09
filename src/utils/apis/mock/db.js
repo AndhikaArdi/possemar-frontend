@@ -185,6 +185,7 @@ export const buatDb = ({ sekarang = Date.now(), jam = () => Date.now() } = {}) =
     idBerikut: { ulasan: 5000, foto: 900, pengguna: 100, laporan: 300, notifikasi: 200 },
     infoDiperbarui: iso(sekarang - 12 * HARI_MS),
     kuotaFotoPenuh: false,
+    terlaluSering: false,
   };
 
   // Pengguna web contoh. Budi (7) = akun kata sandi; Sari (8) = akun Google saja.
@@ -206,7 +207,7 @@ export const buatDb = ({ sekarang = Date.now(), jam = () => Date.now() } = {}) =
       foto_versi: 1764311000,
       lokasi_kecamatan_id: 15,
     }),
-    pengguna(8, 'Sari Wulandari', 'sari@example.com', { google: true }),
+    pengguna(8, 'Sari Wulandari', 'sari@example.com', { google: true, foto_google: true }),
     pengguna(9, 'dimas_s', 'dimas@example.com', { kata_sandi: 'contoh123' }),
     pengguna(10, 'ayu.permata', 'ayu@example.com', { kata_sandi: 'contoh123' }),
     pengguna(11, 'teguh88', 'teguh@example.com', { kata_sandi: 'contoh123' }),

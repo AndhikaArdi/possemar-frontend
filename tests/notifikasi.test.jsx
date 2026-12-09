@@ -87,7 +87,7 @@ describe('sesi berakhir saat halaman terbuka', () => {
     await screen.findByRole('heading', { name: 'Favorit' });
     window.localStorage.setItem('possemar.token.user', 'contoh-user-7-v99');
     await act(() => apiSaya.favorit().catch(() => null));
-    expect(await screen.findByRole('heading', { name: 'Masuk' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Masuk ke PosSemar' })).toBeInTheDocument();
     expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(
       '/masuk?kembali=%2Fprofil%2Ffavorit',
     );

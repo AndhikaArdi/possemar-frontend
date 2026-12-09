@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import Ikon from '@components/Ikon';
+import KolomCari from '@components/KolomCari';
 import Logo from '@components/Logo';
 import Modal from '@components/Modal';
-import Ikon from './Ikon';
-import KolomCariNavbar from './KolomCariNavbar';
+import { FILTER_KOSONG, bacaParamCari } from '@helpers/filterPencarian';
+import { alamatMasuk } from '@helpers/tautan';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import MenuPonsel from './MenuPonsel';
@@ -24,16 +26,35 @@ const Navbar = ({
   sesi,
   tampilCari = true,
   notifikasi = [],
+  keadaanNotifikasi = 'siap',
+  onMuatUlangNotifikasi,
   jumlahNotifBelumDibaca = 0,
   onTandaiDibaca,
   onTandaiSemua,
   onKeluar,
 }) => {
   const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const [cariPonsel, setCariPonsel] = useState(false);
   const login = sesi.status === 'login';
-  const asal = `${pathname}${search}`;
-  const keMasuk = asal === '/' ? '/masuk' : `/masuk?kembali=${encodeURIComponent(asal)}`;
+
+  // Di Halaman Hasil Pencarian kolom cari terisi dari alamat; kunci memasang ulang saat alamat berubah
+  const diPencarian = pathname === '/cari';
+  const kunciCari = diPencarian ? search : 'luar';
+  const propsCari = {
+    awal: diPencarian ? bacaParamCari(new URLSearchParams(search)) : FILTER_KOSONG,
+    login,
+    adaLokasi: Boolean(sesi.pengguna?.lokasi_tersimpan),
+    onBukaKantor: (id) => {
+      setCariPonsel(false);
+      navigate(`/kantor-pos/${id}`);
+    },
+  };
+  const cari = (alamat) => {
+    setCariPonsel(false);
+    navigate(alamat);
+  };
+  const keMasuk = alamatMasuk({ pathname, search });
 
   const bagian = new URLSearchParams(search).get('bagian');
   const tautanUtama = [
@@ -66,7 +87,7 @@ const Navbar = ({
           aria-hidden={!tampilCari || undefined}
           className={`hidden min-w-0 transition-[opacity,translate] duration-200 lg:block ${login ? 'flex-[0_1_400px]' : 'flex-[0_1_460px]'} ${tampilCari ? 'opacity-100' : 'invisible -translate-y-1 opacity-0'}`}
         >
-          <KolomCariNavbar />
+          <KolomCari key={kunciCari} {...propsCari} onCari={cari} />
         </div>
 
         <div className="ml-auto flex items-center gap-1">
@@ -102,6 +123,8 @@ const Navbar = ({
             <>
               <Lonceng
                 notifikasi={notifikasi}
+                keadaan={keadaanNotifikasi}
+                onMuatUlang={onMuatUlangNotifikasi}
                 jumlahBelumDibaca={jumlahNotifBelumDibaca}
                 onTandaiDibaca={onTandaiDibaca}
                 onTandaiSemua={onTandaiSemua}
@@ -144,7 +167,7 @@ const Navbar = ({
         judul="Cari kantor pos"
         tampilan="penuh"
       >
-        <KolomCariNavbar otomatisFokus onSelesai={() => setCariPonsel(false)} />
+        <KolomCari key={kunciCari} {...propsCari} onCari={cari} filterSebaris otomatisFokus />
       </Modal>
     </header>
   );

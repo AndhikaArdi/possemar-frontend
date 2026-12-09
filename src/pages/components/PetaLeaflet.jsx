@@ -1,13 +1,46 @@
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useId, useRef } from 'react';
-import { GeoJSON, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { BATAS_SEMARANG, PUSAT_SEMARANG, WARNA_PETA } from '@helpers/warnaPeta';
+import { useEffect, useId, useMemo, useRef } from 'react';
+import {
+  GeoJSON,
+  MapContainer,
+  Polygon,
+  TileLayer,
+  ZoomControl,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet';
+import {
+  BATAS_GESER,
+  BATAS_SEMARANG,
+  GAYA_PETA,
+  PUSAT_SEMARANG,
+  WARNA_PETA,
+} from '@helpers/warnaPeta';
 import { useBatasKecamatan } from '@hooks/useBatasKecamatan';
 import Tombol from './Tombol';
 
 const TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATRIBUSI =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+const DUNIA = [
+  [-89, -179],
+  [-89, 179],
+  [89, 179],
+  [89, -179],
+];
+
+const GAYA_SOROT = {
+  color: WARNA_PETA.sorot,
+  weight: GAYA_PETA.garisSorot,
+  fillOpacity: 1,
+};
+
+// Cincin luar kecamatan menjadi lubang di lapisan gelap: area di luarnya tampak redup
+const cincinLuar = (f) => {
+  const poligon = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  return poligon.map((p) => p[0].map(([lng, lat]) => [lat, lng]));
+};
 
 const RodaSetelahFokus = () => {
   const peta = useMapEvents({
@@ -17,31 +50,47 @@ const RodaSetelahFokus = () => {
   return null;
 };
 
+// Zoom awal: seluruh kota pas di wadah, tanpa padding dan tanpa animasi
 const PasKeSemarang = () => {
   const peta = useMap();
   useEffect(() => {
     const ukuran = peta.getSize();
-    if (ukuran.x > 0 && ukuran.y > 0) peta.fitBounds(BATAS_SEMARANG, { padding: [16, 16] });
+    if (ukuran.x > 0 && ukuran.y > 0) {
+      peta.setView(PUSAT_SEMARANG, peta.getBoundsZoom(BATAS_SEMARANG), { animate: false });
+    }
   }, [peta]);
   return null;
 };
 
-const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola }) => {
+const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola, labelNama, bening }) => {
   const ref = useRef(null);
 
   const gaya = (fitur) => {
     const kode = fitur.properties.kode;
+    if (bening) {
+      return {
+        className: `wilayah wilayah-${kode}`,
+        color: WARNA_PETA.garis,
+        weight: GAYA_PETA.garis,
+        fillColor: WARNA_PETA.sorot,
+        fillOpacity: 0,
+      };
+    }
     const isi = warna ? warna(kode) : WARNA_PETA.bawaan;
     const pilih = kode === terpilih;
     return {
       className: `wilayah wilayah-${kode}`,
       color: pilih ? WARNA_PETA.terpilih : WARNA_PETA.garis,
-      weight: pilih ? 4 : 2,
-      dashArray: pilih ? '12 6' : null,
+      weight: pilih ? GAYA_PETA.garisTerpilih : GAYA_PETA.garis,
       fillColor: isi ?? `url(#${idPola})`,
-      fillOpacity: 1,
+      fillOpacity: pilih ? 1 : GAYA_PETA.isi,
     };
   };
+
+  const depankanTerpilih = (grup) =>
+    grup?.eachLayer((l) => {
+      if (l.feature?.properties.kode === terpilih) l.bringToFront();
+    });
 
   useEffect(() => {
     ref.current?.eachLayer((l) => {
@@ -54,20 +103,69 @@ const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola }) => {
       ref={ref}
       data={data}
       style={gaya}
-      onEachFeature={(fitur, lapisan) =>
-        lapisan.bindTooltip(fitur.properties.nama, { sticky: true, direction: 'top' })
-      }
-      eventHandlers={{ click: (e) => onPilih?.(e.layer.feature.properties.kode) }}
+      onEachFeature={(fitur, lapisan) => {
+        if (labelNama) {
+          lapisan.bindTooltip(fitur.properties.nama, {
+            permanent: true,
+            direction: 'center',
+            className: 'label-kecamatan',
+          });
+        } else {
+          const nama = fitur.properties.nama;
+          const teks = bening && onPilih ? `Kec. ${nama} · klik untuk memilih` : nama;
+          lapisan.bindTooltip(teks, { sticky: true, direction: 'top' });
+        }
+      }}
+      eventHandlers={{
+        click: (e) => onPilih?.(e.layer.feature.properties.kode),
+        mouseover: (e) => {
+          if (bening) {
+            e.layer.setStyle({ color: WARNA_PETA.sorot, weight: GAYA_PETA.garisSorot });
+            e.layer.bringToFront();
+          } else if (e.layer.feature.properties.kode === terpilih) {
+            e.layer.setStyle({ weight: GAYA_PETA.garisTerpilih + 1 });
+          } else {
+            e.layer.setStyle(GAYA_SOROT);
+            e.layer.bringToFront();
+          }
+        },
+        mouseout: (e) => {
+          e.layer.setStyle(gaya(e.layer.feature));
+          depankanTerpilih(ref.current);
+        },
+      }}
     />
   );
 };
 
+// Peta bening dengan kecamatan terpilih: hanya garis kecamatan itu, tidak bisa diklik
+const GarisTerpilih = ({ fitur }) => (
+  <GeoJSON
+    data={fitur}
+    interactive={false}
+    style={() => ({
+      className: `wilayah wilayah-${fitur.properties.kode} wilayah-terpilih`,
+      color: WARNA_PETA.terpilih,
+      weight: GAYA_PETA.garisBening,
+      dashArray: '10 6',
+      fill: false,
+    })}
+  />
+);
+
+// mode "warna": isi kecamatan diwarnai (Beranda). mode "bening": isi transparan sehingga peta
+// asli terlihat; bila ada kecamatan terpilih, hanya kecamatan itu yang terang dan bergaris,
+// kecamatan lain ikut gelap seperti luar kota (Hasil Pencarian)
 const PetaLeaflet = ({
   warna,
   terpilih = null,
   onPilih,
   batas,
   label = 'Peta kecamatan Kota Semarang',
+  labelNama = true,
+  redup = true,
+  mode = 'warna',
+  posisiZoom = 'topleft',
   className = 'h-[520px]',
   ref,
   children,
@@ -75,6 +173,15 @@ const PetaLeaflet = ({
   const dimuat = useBatasKecamatan(!batas);
   const data = batas ?? dimuat.data;
   const idPola = `data-kurang-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`;
+  const bening = mode === 'bening';
+  const fiturTerpilih =
+    bening && terpilih && data
+      ? (data.features.find((f) => f.properties.kode === terpilih) ?? null)
+      : null;
+  const lubang = useMemo(() => {
+    if (!data) return [];
+    return fiturTerpilih ? cincinLuar(fiturTerpilih) : data.features.flatMap(cincinLuar);
+  }, [data, fiturTerpilih]);
 
   if (!data) {
     return (
@@ -117,17 +224,38 @@ const PetaLeaflet = ({
         zoom={11}
         minZoom={10}
         maxZoom={18}
+        maxBounds={BATAS_GESER}
         scrollWheelZoom={false}
+        zoomControl={false}
         className="size-full"
       >
+        <ZoomControl position={posisiZoom} zoomInTitle="Perbesar" zoomOutTitle="Perkecil" />
         <TileLayer url={TILE} attribution={ATRIBUSI} />
-        <LapisanWilayah
-          data={data}
-          warna={warna}
-          terpilih={terpilih}
-          onPilih={onPilih}
-          idPola={idPola}
-        />
+        {redup && (
+          <Polygon
+            positions={[DUNIA, ...lubang]}
+            interactive={false}
+            className="redup-luar-kota"
+            pathOptions={{
+              stroke: false,
+              fillColor: WARNA_PETA.redup,
+              fillOpacity: bening ? GAYA_PETA.redupBening : GAYA_PETA.redup,
+            }}
+          />
+        )}
+        {fiturTerpilih ? (
+          <GarisTerpilih key={fiturTerpilih.properties.kode} fitur={fiturTerpilih} />
+        ) : (
+          <LapisanWilayah
+            data={data}
+            warna={warna}
+            terpilih={terpilih}
+            onPilih={onPilih}
+            idPola={idPola}
+            labelNama={labelNama}
+            bening={bening}
+          />
+        )}
         <RodaSetelahFokus />
         <PasKeSemarang />
         {children}

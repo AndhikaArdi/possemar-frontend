@@ -14,6 +14,16 @@ const fotoInisial = (nama, idWarna) => ({
 
 // 2.1 Foto orang
 export const bentukFotoPengguna = (p) => {
+  if (!p.foto_versi && p.foto_google) {
+    const url = `${PREFIX_API}/foto-profil/${p.id}?v=google`;
+    return {
+      jenis: 'google',
+      url,
+      url_kecil: url,
+      inisial: inisial(p.nama_tampilan),
+      indeks_warna: indeksWarnaAvatar(p.id),
+    };
+  }
   if (!p.foto_versi) return fotoInisial(p.nama_tampilan, p.id);
   const url = `${PREFIX_API}/foto-profil/${p.id}?v=${p.foto_versi}`;
   return {
@@ -27,6 +37,7 @@ export const bentukFotoPengguna = (p) => {
 
 // 2.2 Foto ulasan web
 const bentukFotoUlasan = (idFoto) => ({
+  id: idFoto,
   url: `${PREFIX_API}/foto/${idFoto}`,
   url_kecil: `${PREFIX_API}/foto/${idFoto}?ukuran=kecil`,
 });
@@ -80,6 +91,7 @@ export const bentukKartuLokasi = (db, k, { aspek = null, statistik } = {}) => {
   return {
     id: k.id,
     nama: k.nama,
+    alamat: k.alamat ?? null,
     kecamatan_id: k.kecamatan_id ?? null,
     foto_url: k.foto_url,
     rating_rata: st.rating_rata,
