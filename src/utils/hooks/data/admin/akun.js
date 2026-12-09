@@ -10,8 +10,15 @@ const SEGARKAN_AKUN = [
   ['admin', 'log'],
 ];
 
+// Galat ditampilkan di form atau halaman (bukan toast umum)
+const GALAT_DI_TEMPAT = { meta: { galatDiTempat: true } };
+
 export const useMasukAdmin = () =>
-  useMutation({ mutationFn: api.masuk, onSuccess: (isi) => masukAdmin(isi.data) });
+  useMutation({
+    mutationFn: api.masuk,
+    onSuccess: (isi) => masukAdmin(isi.data),
+    ...GALAT_DI_TEMPAT,
+  });
 
 export const useKeluarAdmin = () =>
   useMutation({
@@ -26,16 +33,25 @@ export const useKeluarAdmin = () =>
   });
 
 export const useUbahProfilAdmin = () =>
-  useMutation({ mutationFn: api.ubahSaya, onSuccess: (isi) => perbaruiAdmin(isi.data) });
+  useMutation({
+    mutationFn: api.ubahSaya,
+    onSuccess: (isi) => perbaruiAdmin(isi.data),
+    ...GALAT_DI_TEMPAT,
+  });
 
 export const useGantiKataSandiAdmin = () =>
   useMutation({
     mutationFn: api.gantiKataSandi,
     onSuccess: (isi) => gantiTokenAdmin(isi.data.token),
+    ...GALAT_DI_TEMPAT,
   });
 
 export const useKeluarSemuaAdmin = () =>
-  useMutation({ mutationFn: () => api.keluarSemua(), onSuccess: () => keluarAdmin() });
+  useMutation({
+    mutationFn: () => api.keluarSemua(),
+    onSuccess: () => keluarAdmin(),
+    ...GALAT_DI_TEMPAT,
+  });
 
 export const useDaftarAkunAdmin = (params, opsi) =>
   useQuery({

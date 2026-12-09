@@ -648,6 +648,7 @@ export const RUTE_ADMIN = [
     path: '/admin/masuk',
     peran: null,
     jalankan: ({ db, body }) => {
+      if (db.terlaluSering) throw G.terlaluSering(900);
       const email = String(body?.email ?? '').toLowerCase();
       const a = db.admin.find((x) => x.email.toLowerCase() === email);
       const terkunci = a?.dikunci_sampai && Date.parse(a.dikunci_sampai) > db.jam();

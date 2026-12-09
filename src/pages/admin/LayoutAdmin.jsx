@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import Modal from '@components/Modal';
 import { useSesiAdmin } from '@hooks/useSesiAdmin';
+import { useSisiAdmin } from '@hooks/useSisiAdmin';
 import LewatiKeKonten from '@layouts/components/LewatiKeKonten';
 import Sidebar from './components/Sidebar';
 
@@ -10,13 +11,7 @@ const LayoutAdmin = () => {
   const sesi = useSesiAdmin();
   const navigate = useNavigate();
 
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    html.dataset.sisi = 'admin';
-    return () => {
-      delete html.dataset.sisi;
-    };
-  }, []);
+  useSisiAdmin();
 
   const keluar = async () => {
     setLaci(false);

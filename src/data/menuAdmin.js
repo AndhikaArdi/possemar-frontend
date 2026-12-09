@@ -6,6 +6,19 @@ export const LABEL_PERAN = Object.freeze({
   pemantau: 'Pemantau',
 });
 
+// Lencana dan keterangan peran (Profil saya; kelak juga Akun Admin)
+export const WARNA_PERAN = Object.freeze({
+  superuser: 'gelap',
+  admin: 'kuning',
+  pemantau: 'abu',
+});
+
+export const KETERANGAN_PERAN = Object.freeze({
+  superuser: 'Semua fitur, termasuk Akun Admin dan Log Aktivitas.',
+  admin: 'Kelola data, moderasi, pembaruan, dan ekspor.',
+  pemantau: 'Melihat analisis dan mengekspor laporan.',
+});
+
 const SEMUA = PERAN;
 const KELOLA = ['superuser', 'admin'];
 const SUPERUSER = ['superuser'];

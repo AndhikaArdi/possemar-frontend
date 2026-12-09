@@ -25,7 +25,7 @@ const ruteAdmin = {
     {
       path: 'masuk',
       loader: hanyaTamuAdmin,
-      lazy: muat(() => import('@admin/MasukAdminSementara')),
+      lazy: muat(() => import('@admin/masuk/MasukAdmin')),
     },
     {
       loader: butuhAdmin,
@@ -49,7 +49,11 @@ const ruteAdmin = {
             sementara('moderasi', 'Moderasi', jagaMenu('moderasi')),
             sementara('akun', 'Akun Admin', jagaMenu('akun')),
             sementara('log', 'Log Aktivitas', jagaMenu('log')),
-            sementara('saya', 'Profil saya'),
+            {
+              path: 'saya',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/profil/ProfilAdmin')),
+            },
             {
               path: '*',
               loader: butuhAdmin,

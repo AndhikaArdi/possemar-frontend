@@ -71,6 +71,7 @@
   --color-info-teks-2: #24496d;
   --color-kuning: #fff1d6;
   --color-kuning-teks: #7a4b00;
+  --color-kuning-garis: #e8c989; /* kotak kata sandi sementara (Profil admin) */
   --color-buka: #0f766e;
 
   /* Lencana skor dan sorot */
@@ -212,6 +213,11 @@
   :focus-visible {
     outline: 2px solid var(--color-sogan);
     outline-offset: 2px;
+  }
+
+  /* Edge menambah tombol mata sendiri di isian kata sandi; IsianSandi sudah punya tombolnya */
+  input::-ms-reveal {
+    display: none;
   }
 }
 
