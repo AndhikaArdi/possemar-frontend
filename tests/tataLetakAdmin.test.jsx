@@ -111,7 +111,8 @@ describe('FilterGlobal: Periode dan Sumber di URL', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Periode' }), '30h');
     await user.click(screen.getByRole('button', { name: 'Web' }));
     expect(router.state.location.search).toBe('?periode=30h&sumber=web');
-    expect(screen.getByText('30 hari terakhir', { selector: 'strong' })).toBeInTheDocument();
+    // 6.6: teks sementara "Filter aktif: …" diganti isi Ringkasan; pilihan tetap terbaca dari URL
+    expect(screen.getByRole('combobox', { name: 'Periode' })).toHaveValue('30h');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Periode' }), '12b');
     expect(router.state.location.search).toBe('?sumber=web');
   });

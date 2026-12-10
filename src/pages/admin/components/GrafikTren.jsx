@@ -78,7 +78,9 @@ const GrafikTren = ({
         ? (t[batang.kunci] ?? 0)
         : 0,
   );
-  const maksBatang = Math.max(1, ...totalBatang);
+  // Tanpa garis, batang punya sumbu sendiri (angka bulat kelipatan 10) agar bisa dibaca
+  const sumbuBatang = !garis && batang && !tumpuk && !ringkas;
+  const maksBatang = sumbuBatang ? batasAtasSumbu(totalBatang) : Math.max(1, ...totalBatang);
   const tinggiBatang = (v) => (v / maksBatang) * tinggiPlot;
   const lebarBatang = slot * (ringkas ? 0.5 : 0.62);
   const adaSebagian = titik.some((t) => t.sebagian);
@@ -93,27 +95,19 @@ const GrafikTren = ({
         aria-hidden="true"
         data-grafik="tren"
       >
-        {garis &&
+        {(garis || sumbuBatang) &&
           !ringkas &&
-          [0, 0.5, 1].map((f) => (
-            <g key={f}>
-              <line
-                x1={kiri}
-                x2={LEBAR}
-                y1={yGaris(maksGaris * f)}
-                y2={yGaris(maksGaris * f)}
-                stroke="#f1ece3"
-              />
-              <text
-                x={kiri - 8}
-                y={yGaris(maksGaris * f) + 4}
-                textAnchor="end"
-                className="fill-teks-2 text-[11px]"
-              >
-                {format(maksGaris * f)}
-              </text>
-            </g>
-          ))}
+          [0, 0.5, 1].map((f) => {
+            const y = garis ? yGaris(maksGaris * f) : atas + tinggiPlot - f * tinggiPlot;
+            return (
+              <g key={f}>
+                <line x1={kiri} x2={LEBAR} y1={y} y2={y} stroke="#f1ece3" />
+                <text x={kiri - 8} y={y + 4} textAnchor="end" className="fill-teks-2 text-[11px]">
+                  {garis ? format(maksGaris * f) : angka(maksBatang * f)}
+                </text>
+              </g>
+            );
+          })}
 
         {titik.map((t, i) => {
           const x = tengahX(i) - lebarBatang / 2;

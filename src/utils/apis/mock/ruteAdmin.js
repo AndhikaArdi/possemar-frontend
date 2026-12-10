@@ -1012,6 +1012,7 @@ export const RUTE_ADMIN = [
               const k = db.kantor.find((x) => x.id === u.kantor_id);
               return {
                 id: u.id,
+                sumber: u.sumber,
                 kantor: { id: k.id, nama: k.nama },
                 rating: u.rating ?? null,
                 cuplikan: potong(u.teks ?? '', 160),
@@ -1414,7 +1415,7 @@ export const RUTE_ADMIN = [
       const sentimen = query.get('sentimen')
         ? pilihan(query, 'sentimen', ['positive', 'negative', 'neutral'], null)
         : null;
-      if (sentimen && !aspek) throw G.tidakValid('sentimen hanya bisa dipilih bersama aspek.');
+      // sentimen tanpa aspek = ulasan yang punya minimal satu sebutan bersentimen itu (Q1 6.6)
       const analisis = query.get('analisis')
         ? pilihan(query, 'analisis', ['selesai', 'belum', 'gagal', 'tanpa_aspek'], null)
         : null;
@@ -1437,8 +1438,10 @@ export const RUTE_ADMIN = [
         .filter((u) => !bintang || bintang.has(u.rating))
         .filter(
           (u) =>
-            !aspek ||
-            u.aspek.some((a) => a.aspek === aspek && (!sentimen || a.sentimen === sentimen)),
+            (!aspek && !sentimen) ||
+            u.aspek.some(
+              (a) => (!aspek || a.aspek === aspek) && (!sentimen || a.sentimen === sentimen),
+            ),
         )
         .filter((u) => !analisis || statusAnalisis(u) === analisis)
         .filter((u) => !pekerjaan || u.analisis?.pekerjaan_id === pekerjaan)
