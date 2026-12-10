@@ -78,8 +78,8 @@ const GrafikTren = ({
         ? (t[batang.kunci] ?? 0)
         : 0,
   );
-  // Tanpa garis, batang punya sumbu sendiri (angka bulat kelipatan 10) agar bisa dibaca
-  const sumbuBatang = !garis && batang && !tumpuk && !ringkas;
+  // Tanpa garis, batang (tunggal atau bertumpuk) punya sumbu sendiri (kelipatan 10) agar bisa dibaca
+  const sumbuBatang = !garis && (batang || tumpuk) && !ringkas;
   const maksBatang = sumbuBatang ? batasAtasSumbu(totalBatang) : Math.max(1, ...totalBatang);
   const tinggiBatang = (v) => (v / maksBatang) * tinggiPlot;
   const lebarBatang = slot * (ringkas ? 0.5 : 0.62);
