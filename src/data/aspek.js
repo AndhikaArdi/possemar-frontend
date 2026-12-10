@@ -94,3 +94,21 @@ export const ASPEK = Object.freeze([
 const PETA_ASPEK = new Map(ASPEK.map((a) => [a.kode, a]));
 
 export const cariAspek = (kode) => PETA_ASPEK.get(kode) ?? null;
+
+// Aspek ke-11 hasil model; hanya di halaman admin tertentu (tab Analisis per Aspek, label ulasan)
+export const ASPEK_LAINNYA = Object.freeze({
+  kode: 'lainnya',
+  label: 'Lainnya',
+  labelPendek: 'Lainnya',
+});
+
+// Label untuk kode aspek mana pun (10 aspek + lainnya); kode tak dikenal ditampilkan apa adanya
+export const labelPendekAspek = (kode) =>
+  kode === ASPEK_LAINNYA.kode ? ASPEK_LAINNYA.labelPendek : (cariAspek(kode)?.labelPendek ?? kode);
+
+// Sentimen dari backend apa adanya (bentuk_respons_admin.md 9 no. 6); label Indonesia di frontend
+export const LABEL_SENTIMEN = Object.freeze({
+  positive: 'positif',
+  neutral: 'netral',
+  negative: 'negatif',
+});
