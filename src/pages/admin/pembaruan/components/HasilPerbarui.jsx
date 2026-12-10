@@ -1,8 +1,8 @@
-import KartuKpi from '@admin/components/KartuKpi';
 import Tombol from '@components/Tombol';
-import { angka, tanggalJam, usd } from '@helpers/format';
+import { angka, tanggalJam } from '@helpers/format';
 import { TAHAP_PERBARUI, teksDurasi } from '@helpers/pekerjaan';
 import PenandaTahap from './PenandaTahap';
+import RingkasanPerbarui from './RingkasanPerbarui';
 import TempatDitahan from './TempatDitahan';
 
 const JUDUL = {
@@ -25,7 +25,6 @@ const HasilPerbarui = ({
   const durasi = pekerjaan.selesai
     ? (Date.parse(pekerjaan.selesai) - Date.parse(pekerjaan.mulai)) / 1000
     : null;
-  const banding = pekerjaan.banding_run_sebelumnya;
   const perluAnalisis = (r.review_baru ?? 0) + (r.review_berubah ?? 0);
   const berhasil = pekerjaan.status === 'selesai';
 
@@ -69,32 +68,7 @@ const HasilPerbarui = ({
 
         {berhasil && (
           <>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
-              <KartuKpi varian="sisip" label="Review baru" nilaiTeks={`+${angka(r.review_baru)}`} />
-              <KartuKpi varian="sisip" label="Berubah teks" nilaiTeks={angka(r.review_berubah)} />
-              <KartuKpi
-                varian="sisip"
-                label="Tidak muncul lagi"
-                nilaiTeks={angka(r.review_hilang)}
-              />
-              <KartuKpi varian="sisip" label="Tempat ditahan" nilaiTeks={angka(r.ditahan)} />
-              <KartuKpi
-                varian="sisip"
-                label="Biaya akhir"
-                nilaiTeks={usd(pekerjaan.biaya_usd)}
-                keterangan={
-                  pekerjaan.batas_biaya_usd
-                    ? `dari batas ${usd(pekerjaan.batas_biaya_usd)}`
-                    : undefined
-                }
-              />
-            </div>
-            {banding && (
-              <p className="text-13 text-teks-2">
-                Run sebelumnya: +{angka(banding.review_baru)} baru, {angka(banding.review_hilang)}{' '}
-                hilang, biaya {usd(banding.biaya_usd)}.
-              </p>
-            )}
+            <RingkasanPerbarui pekerjaan={pekerjaan} />
             <TempatDitahan
               pekerjaanId={pekerjaan.id}
               daftar={ditahan}

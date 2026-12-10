@@ -332,7 +332,14 @@ const selesaikan = (db, job, mulaiMs) => {
   }
   if (job.jenis === 'tambah_kantor') {
     job.biaya_usd = 0.09;
-    job.ringkasan = { ...job.ringkasan, siap: true };
+    job.ringkasan = {
+      ...job.ringkasan,
+      siap: true,
+      nama: 'Kantor Pos Contoh Baru',
+      place_id: job.sim.placeId,
+      kategori: 'Kantor Pos',
+      jumlah_ulasan_google: 37,
+    };
   }
   if (job.jenis === 'persetujuan_tempat') {
     const r = db.pekerjaanTempat.find(

@@ -1,7 +1,9 @@
 import { useNavigate, useSearchParams } from 'react-router';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
+import { alamatPekerjaan } from '@helpers/pekerjaan';
 import Tab from '@components/Tab';
 import TabPerbaruiData from './components/TabPerbaruiData';
+import TabRiwayat from './components/TabRiwayat';
 import TabUpdateAnalisis from './components/TabUpdateAnalisis';
 
 const TAB = [
@@ -10,13 +12,6 @@ const TAB = [
   { nilai: 'riwayat', label: 'Riwayat' },
 ];
 
-// SEMENTARA: isi tab Riwayat (6.5)
-const BelumDibuat = ({ langkah }) => (
-  <section className="rounded-kotak border border-garis bg-putih p-6 text-14 text-teks-2">
-    Tab ini dibuat di langkah {langkah}.
-  </section>
-);
-
 // Pembaruan Data (A7): tab di URL (?tab=), pekerjaan yang dibuka di URL (?pekerjaan=<id>) agar
 // refresh dan tautan langsung tetap menampilkan kemajuan (fitur_perbarui_data.md 13)
 const Pembaruan = () => {
@@ -24,6 +19,8 @@ const Pembaruan = () => {
   const navigate = useNavigate();
   const tab = TAB.some((t) => t.nilai === cari.get('tab')) ? cari.get('tab') : 'perbarui-data';
   const idPekerjaan = Number(cari.get('pekerjaan')) || null;
+  const bukaUlasanGagal = (id) =>
+    navigate(`/dashboard-admin/ulasan?analisis=gagal&pekerjaan=${id}`);
 
   const ubah = (perubahan) =>
     setCari(
@@ -44,7 +41,12 @@ const Pembaruan = () => {
           daftar={TAB}
           aktif={tab}
           onGanti={(nilai) =>
-            ubah({ tab: nilai === 'perbarui-data' ? null : nilai, pekerjaan: null })
+            ubah({
+              tab: nilai === 'perbarui-data' ? null : nilai,
+              pekerjaan: null,
+              jenis: null,
+              status: null,
+            })
           }
           label="Bagian Pembaruan Data"
           gaya="garis"
@@ -60,12 +62,18 @@ const Pembaruan = () => {
             <TabUpdateAnalisis
               idPekerjaan={idPekerjaan}
               onBukaPekerjaan={(id) => ubah({ pekerjaan: id })}
-              onBukaUlasanGagal={(id) =>
-                navigate(`/dashboard-admin/ulasan?analisis=gagal&pekerjaan=${id}`)
-              }
+              onBukaUlasanGagal={bukaUlasanGagal}
             />
           )}
-          {tab === 'riwayat' && <BelumDibuat langkah="6.5" />}
+          {tab === 'riwayat' && (
+            <TabRiwayat
+              idPekerjaan={idPekerjaan}
+              saringan={{ jenis: cari.get('jenis') ?? '', status: cari.get('status') ?? '' }}
+              onUbah={ubah}
+              onBukaKemajuan={(p) => navigate(alamatPekerjaan(p))}
+              onBukaUlasanGagal={bukaUlasanGagal}
+            />
+          )}
         </Tab>
       </div>
     </HalamanAdmin>
