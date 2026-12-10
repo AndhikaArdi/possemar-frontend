@@ -1,5 +1,7 @@
 import { angka, usd, waktuRelatif } from '@helpers/format';
 import { teksDurasi, teksSisa } from '@helpers/pekerjaan';
+import KotakKemajuan from './KotakKemajuan';
+import PeringatanKemajuan from './PeringatanKemajuan';
 
 const teksSisaSingkat = (detik) => {
   if (detik === null || detik === undefined) return '–';
@@ -8,31 +10,6 @@ const teksSisaSingkat = (detik) => {
 
 const AMBANG_BIAYA = 0.8; // peringatan pada 80% batas (fitur_admin_pembaruan_data.md 2.2)
 const AMBANG_MACET_MENIT = 5;
-
-const Kotak = ({ label, nilai, persen, warnaBatang = 'bg-data-positif', keterangan }) => (
-  <div className="flex min-w-0 flex-col gap-1 rounded-isian border border-garis bg-gading px-4 py-3.5">
-    <p className="text-13 text-teks-2">{label}</p>
-    <p className="text-[26px] leading-tight font-extrabold tracking-tight tabular-nums">{nilai}</p>
-    {persen !== undefined && (
-      <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-garis-pemisah">
-        <span
-          className={`block h-full rounded-full ${warnaBatang}`}
-          style={{ width: `${Math.min(100, Math.max(0, persen))}%` }}
-        />
-      </span>
-    )}
-    {keterangan && <p className="text-12 text-teks-2">{keterangan}</p>}
-  </div>
-);
-
-const Peringatan = ({ children }) => (
-  <p
-    role="alert"
-    className="rounded-isian border border-kuning-garis bg-kuning px-3.5 py-2.5 text-14 text-kuning-teks"
-  >
-    {children}
-  </p>
-);
 
 const kalimatPosisi = (p, s) => {
   if (p.tahap === 'menyiapkan') {
@@ -76,21 +53,21 @@ const KartuScraping = ({ pekerjaan, pratinjau, sekarang }) => {
       </p>
 
       {s?.tanpa_kemajuan_menit >= AMBANG_MACET_MENIT && (
-        <Peringatan>
+        <PeringatanKemajuan>
           Belum ada kemajuan {angka(s.tanpa_kemajuan_menit)} menit terakhir; Apify masih berstatus{' '}
           {apify?.status ?? 'RUNNING'}.
-        </Peringatan>
+        </PeringatanKemajuan>
       )}
       {rasioBiaya >= AMBANG_BIAYA && (
-        <Peringatan>
+        <PeringatanKemajuan>
           Biaya sudah {angka(rasioBiaya * 100)}% dari batas {usd(batasBiaya)}. Perilaku run saat
           batas tercapai mengikuti Apify; tempat yang belum selesai akan berstatus tidak
           dikembalikan.
-        </Peringatan>
+        </PeringatanKemajuan>
       )}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
-        <Kotak
+        <KotakKemajuan
           label="Kantor pos selesai"
           nilai={s ? `${angka(s.tempat_selesai)} / ${angka(s.tempat_total)}` : '–'}
           persen={s?.tempat_total ? (s.tempat_selesai / s.tempat_total) * 100 : 0}
@@ -98,7 +75,7 @@ const KartuScraping = ({ pekerjaan, pratinjau, sekarang }) => {
             s ? `${angka(s.tempat_total - s.tempat_selesai)} menunggu` : 'Menunggu run dimulai'
           }
         />
-        <Kotak
+        <KotakKemajuan
           label="Ulasan terambil"
           nilai={angka(s?.ulasan_terambil ?? 0)}
           keterangan={
@@ -107,7 +84,7 @@ const KartuScraping = ({ pekerjaan, pratinjau, sekarang }) => {
               : 'Dihitung saat kantor pos selesai'
           }
         />
-        <Kotak
+        <KotakKemajuan
           label="Kecepatan · perkiraan sisa"
           nilai={teksSisaSingkat(sisaDetik)}
           keterangan={
@@ -116,7 +93,7 @@ const KartuScraping = ({ pekerjaan, pratinjau, sekarang }) => {
               : 'Perkiraan muncul setelah beberapa tempat selesai'
           }
         />
-        <Kotak
+        <KotakKemajuan
           label="Lama berjalan"
           nilai={teksDurasi(berjalanDetik)}
           persen={batasWaktu ? (berjalanDetik / batasWaktu) * 100 : undefined}
@@ -125,14 +102,14 @@ const KartuScraping = ({ pekerjaan, pratinjau, sekarang }) => {
             batasWaktu ? `dari batas waktu run ${angka(batasWaktu / 60)} menit` : undefined
           }
         />
-        <Kotak
+        <KotakKemajuan
           label="Biaya berjalan"
           nilai={usd(biaya)}
           persen={rasioBiaya * 100}
           warnaBatang={rasioBiaya >= AMBANG_BIAYA ? 'bg-data-negatif' : 'bg-emas'}
           keterangan={batasBiaya ? `dari batas ${usd(batasBiaya)} · peringatan di 80%` : undefined}
         />
-        <Kotak
+        <KotakKemajuan
           label="Pratinjau perubahan"
           nilai={`+${angka(pratinjau.baru)} · ${angka(pratinjau.hilang)} hilang`}
           keterangan={`${angka(pratinjau.berubah)} teks berubah · ${angka(pratinjau.ditahan)} tempat akan ditahan`}

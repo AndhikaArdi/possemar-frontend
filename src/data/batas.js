@@ -26,6 +26,9 @@ export const BATAS_MINIMAL_ULASAN = 5;
 
 export const BATAS_BIAYA_USD = Object.freeze({ min: 0.5, maks: 20 });
 
+// Update Analisis mengirim maks. 200 review per panggilan ke layanan ML (fitur_update_analisis.md 4)
+export const UKURAN_BATCH_ANALISIS = 200;
+
 export const BATAS_FOTO = Object.freeze({
   jumlahPerUlasan: 5,
   ukuranAsliByte: 10 * 1024 * 1024,

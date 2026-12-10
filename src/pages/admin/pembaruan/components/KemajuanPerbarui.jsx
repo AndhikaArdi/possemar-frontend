@@ -6,6 +6,7 @@ import { useBatalkanPekerjaan, useLogPekerjaan } from '@hooks/data/admin/pekerja
 import { useSekarang } from '@hooks/useSekarang';
 import KartuScraping from './KartuScraping';
 import PenandaTahap from './PenandaTahap';
+import TautanNotifikasi from './TautanNotifikasi';
 
 const WARNA_LINIMASA = { info: 'bg-data-positif', peringatan: 'bg-emas', galat: 'bg-bahaya' };
 const BISA_DIBATALKAN = ['menyiapkan', 'scraping'];
@@ -99,8 +100,6 @@ const KemajuanPerbarui = ({ pekerjaan, pratinjau, diperbaruiPada, bolehJalankan 
   const apify = pekerjaan.scraping?.apify;
   const detikLalu = Math.max(0, Math.round((sekarang - diperbaruiPada) / 1000));
   const bisaDibatalkan = BISA_DIBATALKAN.includes(pekerjaan.tahap);
-  const izinNotifikasi = typeof Notification !== 'undefined' ? Notification.permission : null;
-  const [mintaIzin, setMintaIzin] = useState(izinNotifikasi === 'default');
 
   const hentikan = async (paksa) => {
     const ya = await konfirmasi(
@@ -185,18 +184,7 @@ const KemajuanPerbarui = ({ pekerjaan, pratinjau, diperbaruiPada, bolehJalankan 
                 )}
               </div>
             )}
-            {mintaIzin && (
-              <button
-                type="button"
-                className="self-start text-13 font-bold text-sogan underline"
-                onClick={async () => {
-                  await Notification.requestPermission();
-                  setMintaIzin(false);
-                }}
-              >
-                Beri tahu saya lewat notifikasi browser saat selesai
-              </button>
-            )}
+            <TautanNotifikasi />
           </div>
         </div>
       </section>

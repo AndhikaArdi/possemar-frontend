@@ -24,6 +24,8 @@ import {
   trenBulanan,
 } from './statistikAdmin';
 import {
+  BATCH_DIULANG,
+  DETIK_PER_BATCH,
   UKURAN_BATCH_CONTOH,
   batalkan,
   buatPekerjaan,
@@ -228,12 +230,52 @@ const bentukAkunAdmin = (db, a) => ({
   dibuat_pada: a.dibuat_pada,
 });
 
-// Mode ?msw=macet: Perbarui Data seolah tanpa kemajuan di detik 20–65 (uji peringatan macet
-// dan tombol Hentikan paksa). Waktu sungguhan: 5 dan 10 menit.
+// Mode ?msw=macet: pekerjaan seolah macet (uji peringatan macet dan tombol Hentikan paksa):
+// Perbarui Data pada detik 20–65, Update Analisis pada detik 10–22. Waktu sungguhan: 5/10 menit.
 const macetTiruan = (db, job) => {
-  if (!db.macet || job.status !== 'berjalan' || job.jenis !== 'perbarui_data') return false;
+  if (!db.macet || job.status !== 'berjalan') return false;
   const t = (db.jam() - Date.parse(job.mulai)) / 1000;
-  return t >= 20 && t < 65;
+  if (job.jenis === 'perbarui_data') return t >= 20 && t < 65;
+  if (job.jenis === 'analisis') return t >= 10 && t < 22;
+  return false;
+};
+
+// Isi PekerjaanDetail.analisis (bentuk_respons_admin.md 7)
+const rincianAnalisis = (db, job, t) => {
+  const { sim } = job;
+  const selesaiBatch = Math.floor(sim.diproses / UKURAN_BATCH_CONTOH);
+  const dampak = [...sim.dampak.entries()]
+    .map(([kantorId, d]) => {
+      const k = db.kantor.find((x) => x.id === kantorId);
+      return { kantor: { id: k.id, nama: k.nama }, ...d };
+    })
+    .sort((a, b) => b.dianalisis - a.dianalisis || b.negatif_bertambah - a.negatif_bertambah)
+    .slice(0, 10);
+  const akhirAnalisis = 10 + DETIK_PER_BATCH * sim.batchTotal;
+  const berhasil = sim.perlu.slice(0, sim.diproses).filter(({ u }) => !sim.gagalId.has(u.id));
+  return {
+    mode: job.ringkasan.mode,
+    batch_selesai:
+      sim.diproses >= sim.perlu.length ? sim.batchTotal : Math.min(sim.batchTotal, selesaiBatch),
+    batch_total: sim.batchTotal,
+    review_selesai: sim.diproses,
+    review_total: sim.perlu.length,
+    gagal: job.ringkasan.gagal,
+    jalur_aturan: job.ringkasan.jalur_aturan,
+    versi_model: t >= 8 || job.status !== 'berjalan' ? VERSI_ANALISIS : null,
+    rata_detik_per_batch: selesaiBatch > 0 || job.status !== 'berjalan' ? DETIK_PER_BATCH : null,
+    perkiraan_sisa_detik:
+      job.status === 'berjalan' ? Math.max(0, Math.round(akhirAnalisis + 3 - t)) : null,
+    distribusi: KODE_11.map((kode) =>
+      sebutanAspek(
+        kode,
+        berhasil.map((p) => p.u),
+        null,
+      ),
+    ),
+    dampak_kantor: dampak,
+    perubahan_skor: job.status === 'selesai' ? (sim.perubahanSkor ?? []) : [],
+  };
 };
 
 const bentukPekerjaan = (db, job) => {
@@ -2229,36 +2271,7 @@ export const RUTE_ADMIN = [
               };
             })()
           : null;
-      const analisis =
-        job.jenis === 'analisis' && job.sim
-          ? {
-              mode: job.ringkasan.mode,
-              batch_selesai: Math.min(
-                job.sim.batchTotal,
-                Math.floor(job.sim.diproses / UKURAN_BATCH_CONTOH),
-              ),
-              batch_total: job.sim.batchTotal,
-              review_selesai: job.sim.diproses,
-              review_total: job.sim.perlu.length,
-              gagal: 0,
-              jalur_aturan: job.ringkasan.jalur_aturan,
-              versi_model: VERSI_ANALISIS,
-              rata_detik_per_batch: 3,
-              perkiraan_sisa_detik:
-                job.status === 'berjalan'
-                  ? Math.max(0, Math.round(10 + 3 * job.sim.batchTotal + 3 - t))
-                  : null,
-              distribusi: KODE_11.map((kode) =>
-                sebutanAspek(
-                  kode,
-                  job.sim.perlu.slice(0, job.sim.diproses).map((p) => p.u),
-                  null,
-                ),
-              ),
-              dampak_kantor: [],
-              perubahan_skor: [],
-            }
-          : null;
+      const analisis = job.jenis === 'analisis' && job.sim ? rincianAnalisis(db, job, t) : null;
       const sebelum =
         job.jenis === 'perbarui_data' && job.status === 'selesai'
           ? db.pekerjaan.find(
@@ -2309,11 +2322,11 @@ export const RUTE_ADMIN = [
     method: 'POST',
     path: '/admin/pekerjaan/:id/batal',
     peran: 'AS',
-    jalankan: ({ db, params, admin }) => {
+    jalankan: ({ db, params, admin, body }) => {
       const job = cariPekerjaan(db, params.id);
       if (job.status === 'berjalan')
         catatLog(db, admin.id, 'batalkan_pekerjaan', 'pekerjaan', job.id);
-      batalkan(db, job);
+      batalkan(db, job, { paksa: body?.paksa === true });
       return { data: bentukPekerjaan(db, job) };
     },
   },
@@ -2346,33 +2359,43 @@ export const RUTE_ADMIN = [
       const job = cariPekerjaan(db, params.id);
       if (job.jenis !== 'analisis' || !job.sim) return { data: [] };
       const mulai = Date.parse(job.mulai);
+      const { sim } = job;
       return {
-        data: Array.from({ length: job.sim.batchTotal }, (_, i) => {
-          const jumlah = Math.min(
-            UKURAN_BATCH_CONTOH,
-            job.sim.perlu.length - i * UKURAN_BATCH_CONTOH,
-          );
-          const selesai = Math.max(0, Math.min(jumlah, job.sim.diproses - i * UKURAN_BATCH_CONTOH));
-          const status =
-            selesai === jumlah
-              ? 'selesai'
-              : selesai > 0 ||
-                  (job.sim.diproses === i * UKURAN_BATCH_CONTOH && job.tahap === 'menganalisis')
-                ? 'berjalan'
-                : 'menunggu';
-          const t0 = mulai + (10 + 3 * i) * 1000;
+        data: Array.from({ length: sim.batchTotal }, (_, i) => {
+          const no = i + 1;
+          const awal = i * UKURAN_BATCH_CONTOH;
+          const isi = sim.perlu.slice(awal, awal + UKURAN_BATCH_CONTOH);
+          const jumlah = isi.length;
+          const diproses = Math.max(0, Math.min(jumlah, sim.diproses - awal));
+          const gagal = isi.slice(0, diproses).filter(({ u }) => sim.gagalId.has(u.id)).length;
+          const aturan = isi.slice(0, diproses).filter(({ u }) => !u.teks).length;
+          const dikirim = diproses > 0 || (sim.diproses === awal && job.tahap === 'menganalisis');
+          const tuntas = diproses === jumlah;
+          const status = tuntas
+            ? gagal === jumlah
+              ? 'gagal'
+              : 'selesai'
+            : dikirim && job.status === 'berjalan'
+              ? 'berjalan'
+              : 'menunggu';
+          const diulang = no === BATCH_DIULANG && status !== 'menunggu';
+          const t0 = mulai + (10 + DETIK_PER_BATCH * i) * 1000;
           return {
-            no: i + 1,
+            no,
             jumlah,
-            selesai,
-            gagal: 0,
-            jalur_aturan: 0,
-            percobaan: status === 'menunggu' ? 0 : 1,
+            selesai: diproses - gagal,
+            gagal,
+            jalur_aturan: aturan,
+            percobaan: status === 'menunggu' ? 0 : diulang ? (sim.batchGagal ? 3 : 2) : 1,
             status,
             mulai: status === 'menunggu' ? null : iso(t0),
-            selesai_pada: status === 'selesai' ? iso(t0 + 3000) : null,
-            durasi_detik: status === 'selesai' ? 3 : null,
-            pesan_error: null,
+            selesai_pada: tuntas ? iso(t0 + DETIK_PER_BATCH * 1000) : null,
+            durasi_detik: tuntas ? DETIK_PER_BATCH : null,
+            pesan_error: !diulang
+              ? null
+              : sim.batchGagal
+                ? 'Batas waktu habis 3 kali; review batch ini ditandai gagal (contoh).'
+                : 'Batas waktu habis, diulang 2/3 (contoh).',
           };
         }),
       };

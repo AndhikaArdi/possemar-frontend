@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import Modal from '@components/Modal';
+import { alamatPekerjaan } from '@helpers/pekerjaan';
 import { useSesiAdmin } from '@hooks/useSesiAdmin';
 import { useSisiAdmin } from '@hooks/useSisiAdmin';
 import LewatiKeKonten from '@layouts/components/LewatiKeKonten';
@@ -12,6 +13,8 @@ const LayoutAdmin = () => {
   const navigate = useNavigate();
 
   useSisiAdmin();
+  // Penanda pekerjaan di bilah atas; status 'wajibGanti' (kata sandi sementara) tidak memantau
+  const pantauPekerjaan = sesi.status === 'login';
 
   const keluar = async () => {
     setLaci(false);
@@ -39,7 +42,12 @@ const LayoutAdmin = () => {
         {isiSidebar(false)}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Outlet context={{ bukaMenu: () => setLaci(true) }} />
+        <Outlet
+          context={{
+            bukaMenu: () => setLaci(true),
+            bukaPekerjaan: pantauPekerjaan ? (p) => navigate(alamatPekerjaan(p)) : null,
+          }}
+        />
       </div>
       <Modal
         terbuka={laci}

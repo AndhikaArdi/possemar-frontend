@@ -1,12 +1,16 @@
 import { jamWib, posisiTahap } from '@helpers/pekerjaan';
 
-// Deret langkah pekerjaan (Perbarui Data; kelak Update Analisis di 6.4), masing-masing dengan jam
-// mulai dari `tahap_mulai` (PekerjaanDetail, Q3 6.3); langkah Selesai memakai jam `selesai`.
+const KOLOM_LEBAR = { 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
+
+// Deret langkah pekerjaan (Perbarui Data 6 langkah, Update Analisis 5 langkah), masing-masing
+// dengan jam mulai dari `tahap_mulai` (PekerjaanDetail, Q3 6.3); langkah Selesai memakai jam `selesai`.
 const PenandaTahap = ({ daftar, pekerjaan }) => {
   const posisi = posisiTahap(daftar, pekerjaan);
   const selesai = pekerjaan.status === 'selesai';
   return (
-    <ol className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+    <ol
+      className={`grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 ${KOLOM_LEBAR[daftar.length] ?? 'lg:grid-cols-6'}`}
+    >
       {daftar.map((t, i) => {
         const lewat = i < posisi || (selesai && i === posisi);
         const sekarang = i === posisi && !selesai;

@@ -1,7 +1,8 @@
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import Tab from '@components/Tab';
 import TabPerbaruiData from './components/TabPerbaruiData';
+import TabUpdateAnalisis from './components/TabUpdateAnalisis';
 
 const TAB = [
   { nilai: 'perbarui-data', label: 'Perbarui Data' },
@@ -9,7 +10,7 @@ const TAB = [
   { nilai: 'riwayat', label: 'Riwayat' },
 ];
 
-// SEMENTARA: isi tab Update Analisis (6.4) dan Riwayat (6.5)
+// SEMENTARA: isi tab Riwayat (6.5)
 const BelumDibuat = ({ langkah }) => (
   <section className="rounded-kotak border border-garis bg-putih p-6 text-14 text-teks-2">
     Tab ini dibuat di langkah {langkah}.
@@ -20,6 +21,7 @@ const BelumDibuat = ({ langkah }) => (
 // refresh dan tautan langsung tetap menampilkan kemajuan (fitur_perbarui_data.md 13)
 const Pembaruan = () => {
   const [cari, setCari] = useSearchParams();
+  const navigate = useNavigate();
   const tab = TAB.some((t) => t.nilai === cari.get('tab')) ? cari.get('tab') : 'perbarui-data';
   const idPekerjaan = Number(cari.get('pekerjaan')) || null;
 
@@ -54,7 +56,15 @@ const Pembaruan = () => {
               onKeAnalisis={() => ubah({ tab: 'analisis', pekerjaan: null })}
             />
           )}
-          {tab === 'analisis' && <BelumDibuat langkah="6.4" />}
+          {tab === 'analisis' && (
+            <TabUpdateAnalisis
+              idPekerjaan={idPekerjaan}
+              onBukaPekerjaan={(id) => ubah({ pekerjaan: id })}
+              onBukaUlasanGagal={(id) =>
+                navigate(`/dashboard-admin/ulasan?analisis=gagal&pekerjaan=${id}`)
+              }
+            />
+          )}
           {tab === 'riwayat' && <BelumDibuat langkah="6.5" />}
         </Tab>
       </div>

@@ -22,6 +22,62 @@ export const TAHAP_PERBARUI = Object.freeze([
   { kode: 'selesai', label: 'Selesai', keterangan: 'Ringkasan hasil' },
 ]);
 
+// Deret langkah Update Analisis (fitur_admin_pembaruan_data.md 3.2; label pendek kanvas)
+export const TAHAP_ANALISIS = Object.freeze([
+  { kode: 'membangunkan_ml', label: 'Bangunkan ML', keterangan: 'Layanan ML, ± 1 menit' },
+  { kode: 'mengambil', label: 'Ambil review', keterangan: 'Review perlu dianalisis' },
+  { kode: 'menganalisis', label: 'Analisis per batch', keterangan: 'Maks. 200 per batch' },
+  { kode: 'menghitung_statistik', label: 'Hitung statistik', keterangan: 'Ringkasan kantor pos' },
+  { kode: 'selesai', label: 'Selesai', keterangan: 'Ringkasan run' },
+]);
+
+// Tahap dalam kalimat penanda bilah atas: "Perbarui Data: menyimpan 37/120"
+const LABEL_TAHAP = Object.freeze({
+  menyiapkan: 'menyiapkan',
+  scraping: 'scraping',
+  mengunduh: 'mengunduh',
+  memvalidasi: 'memvalidasi',
+  menyimpan: 'menyimpan',
+  membangunkan_ml: 'membangunkan ML',
+  mengambil: 'mengambil review',
+  menganalisis: 'menganalisis',
+  menghitung_statistik: 'menghitung statistik',
+});
+
+export const teksPenanda = (pekerjaan) => {
+  const jenis = LABEL_JENIS_PEKERJAAN[pekerjaan.jenis] ?? 'Pekerjaan';
+  const tahap = LABEL_TAHAP[pekerjaan.tahap] ?? 'berjalan';
+  const k = pekerjaan.kemajuan;
+  return `${jenis}: ${tahap}${k ? ` ${angka(k.selesai)}/${angka(k.total)}` : ''}`;
+};
+
+// Halaman tempat kemajuan pekerjaan dibaca (tujuan klik penanda bilah atas)
+export const alamatPekerjaan = (pekerjaan) => {
+  if (pekerjaan.jenis === 'analisis') {
+    return `/dashboard-admin/pembaruan?tab=analisis&pekerjaan=${pekerjaan.id}`;
+  }
+  if (pekerjaan.jenis === 'perbarui_data') {
+    return `/dashboard-admin/pembaruan?pekerjaan=${pekerjaan.id}`;
+  }
+  if (pekerjaan.jenis === 'tambah_kantor') return '/dashboard-admin/data-kantor-pos';
+  return '/dashboard-admin/pembaruan';
+};
+
+// Alasan review masuk antrean (A-81); null = analisis ulang versi lama
+export const LABEL_ALASAN = Object.freeze({
+  baru: { label: 'Review baru', warna: 'biru' },
+  teks_berubah: { label: 'Teks berubah', warna: 'kuning' },
+  gagal_sebelumnya: { label: 'Gagal sebelumnya', warna: 'oranye' },
+  versi_lama: { label: 'Versi lama', warna: 'abu' },
+});
+
+export const STATUS_BATCH = Object.freeze({
+  menunggu: { label: 'Menunggu', warna: 'abu' },
+  berjalan: { label: 'Dikirim', warna: 'kuning' },
+  selesai: { label: 'Selesai', warna: 'biru' },
+  gagal: { label: 'Gagal', warna: 'oranye' },
+});
+
 // Indeks langkah yang sedang berjalan; selesai = langkah terakhir; gagal/dibatalkan = -1
 export const posisiTahap = (daftar, pekerjaan) => {
   if (!pekerjaan) return -1;

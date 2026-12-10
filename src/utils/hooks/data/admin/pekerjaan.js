@@ -39,9 +39,11 @@ export const useSetujuiTempat = () =>
     [...SEGARKAN_PEKERJAAN, ['admin', 'data-kantor-pos']],
   );
 
-// variabel: {mode?}. Bertanda IK.
+// variabel: {mode?}. Bertanda IK. Galat ditampilkan di dialog.
 export const useJalankanAnalisis = () =>
-  useMutasiIdempoten((badan, kunci) => api.jalankanAnalisis(badan, kunci), SEGARKAN_PEKERJAAN);
+  useMutasiIdempoten((badan, kunci) => api.jalankanAnalisis(badan, kunci), SEGARKAN_PEKERJAAN, {
+    meta: { galatDiTempat: true },
+  });
 
 export const useRiwayatPekerjaan = (params, opsi) =>
   useInfiniteQuery({ ...opsiHalaman(k.pekerjaan.daftar(params), api.daftar, params), ...opsi });
@@ -72,6 +74,15 @@ export const useTempatPekerjaan = (id, params, opsi) =>
     ...opsi,
   });
 
+// Saat pekerjaan baru saja berakhir: satu kali muat lagi agar angka akhir ikut masuk
+export const useMuatSaatBerakhir = (refetch, berjalan) => {
+  const tadiBerjalan = useRef(berjalan);
+  useEffect(() => {
+    if (tadiBerjalan.current && !berjalan) refetch();
+    tadiBerjalan.current = berjalan;
+  }, [berjalan, refetch]);
+};
+
 // Tabel langsung per Place ID: muat penuh sekali, lalu tiap 5 detik hanya baris yang berubah
 // sejak `waktu_server` terakhir (A-79 `sejak`), digabung menurut kantor. → {baris, waktu_server}
 export const useTempatLangsung = (id, { berjalan = false } = {}) => {
@@ -91,13 +102,7 @@ export const useTempatLangsung = (id, { berjalan = false } = {}) => {
     staleTime: 0,
     refetchInterval: berjalan ? JEDA_RINCIAN_PEKERJAAN_MS : false,
   });
-  // Saat pekerjaan baru saja berakhir: satu kali muat lagi agar angka akhir ikut masuk
-  const { refetch } = q;
-  const tadiBerjalan = useRef(berjalan);
-  useEffect(() => {
-    if (tadiBerjalan.current && !berjalan) refetch();
-    tadiBerjalan.current = berjalan;
-  }, [berjalan, refetch]);
+  useMuatSaatBerakhir(q.refetch, berjalan);
   return q;
 };
 
@@ -114,6 +119,24 @@ export const useBatchPekerjaan = (id, opsi) =>
 
 export const useTerbaruPekerjaan = (id, opsi) =>
   useQuery({ ...rincian(k.pekerjaan.terbaru(id), api.terbaru, id), ...opsi });
+
+// Tabel batch dan 20 review terbaru Update Analisis: tiap 5 detik selama pekerjaan berjalan,
+// lalu sekali lagi saat berakhir
+const opsiLangsung = (berjalan) => ({
+  refetchInterval: berjalan ? JEDA_RINCIAN_PEKERJAAN_MS : false,
+});
+
+export const useBatchLangsung = (id, { berjalan = false } = {}) => {
+  const q = useBatchPekerjaan(id, opsiLangsung(berjalan));
+  useMuatSaatBerakhir(q.refetch, berjalan);
+  return q;
+};
+
+export const useTerbaruLangsung = (id, { berjalan = false } = {}) => {
+  const q = useTerbaruPekerjaan(id, opsiLangsung(berjalan));
+  useMuatSaatBerakhir(q.refetch, berjalan);
+  return q;
+};
 
 export const usePerubahanPekerjaan = (id, params, opsi) =>
   useInfiniteQuery({
