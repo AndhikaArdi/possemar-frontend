@@ -34,29 +34,29 @@ const ProfilAspek = ({
       </span>
       <span>{judulSelisih}</span>
     </div>
-    <ul className="relative flex flex-col gap-1">
+    <ul className="relative flex flex-col gap-[5px]">
       {baris.map((b) => {
         const ada = adaData(b.skor, b.n);
         const label = labelPendekAspek(b.aspek);
         return (
           <li
             key={b.aspek}
-            className="grid grid-cols-[minmax(7rem,9rem)_1fr_2.5rem_3rem] items-center gap-3 text-14"
+            className="grid grid-cols-[8.5rem_1fr_2rem_2.5rem] items-center gap-x-3 text-13 leading-[18px]"
           >
             <span className="truncate">{label}</span>
             <span
-              className={`relative h-2.5 rounded-full ${ada ? 'bg-garis-pemisah' : 'latar-data-kurang'}`}
+              className={`relative h-2 rounded-full ${ada ? 'bg-garis-pemisah' : 'latar-data-kurang'}`}
               aria-hidden="true"
             >
               {ada && (
                 <span
-                  className="absolute inset-y-0 left-0 rounded-full"
+                  className="absolute inset-y-0 left-0 rounded-full shadow-[inset_0_0_0_1px_rgb(31_26_21/0.18)]"
                   style={{ width: `${b.skor}%`, backgroundColor: warnaSkorData(b.skor) }}
                 />
               )}
               {adaData(b.pembanding) && (
                 <span
-                  className="absolute -inset-y-1 w-0.5 rounded-full bg-gelap"
+                  className="absolute -inset-y-1 w-0.5 bg-gelap"
                   style={{ left: `calc(${b.pembanding}% - 1px)` }}
                 />
               )}
@@ -76,9 +76,7 @@ const ProfilAspek = ({
                 </span>
               </>
             ) : (
-              <span className="col-span-2 text-right text-12 font-semibold text-teks-2">
-                {TEKS_DATA_KURANG}
-              </span>
+              <span className="col-span-2 text-right text-12 text-teks-2">{TEKS_DATA_KURANG}</span>
             )}
           </li>
         );

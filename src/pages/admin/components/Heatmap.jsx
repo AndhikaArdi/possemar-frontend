@@ -33,10 +33,10 @@ const Sel = ({ nama, kolom, data, ringkas, onPilih }) => {
     ? `${nama}, ${kolom.label}: ${angka(data.skor)} (${angka(data.n)} sebutan)`
     : `${nama}, ${kolom.label}: ${TEKS_DATA_KURANG}`;
   const isi = ada ? angka(data.skor) : <span className="sr-only">{TEKS_DATA_KURANG}</span>;
-  const kelas = `flex w-full items-center justify-center rounded-lencana font-bold tabular-nums ${ringkas ? 'h-7 text-12' : 'h-9 text-14'} ${ada ? '' : 'latar-data-kurang'}`;
+  const kelas = `flex w-full items-center justify-center rounded-lencana font-bold tabular-nums ${ringkas ? 'h-7 text-12' : 'h-8 text-13'} ${ada ? '' : 'latar-data-kurang'}`;
   const gaya = ada ? { backgroundColor: latar, color: teksDiAtas(latar) } : undefined;
   return (
-    <td className="p-0.5" data-skor={ada ? data.skor : undefined}>
+    <td className="p-0" data-skor={ada ? data.skor : undefined}>
       {onPilih ? (
         <button
           type="button"
@@ -72,14 +72,20 @@ const Heatmap = ({
   <div className="flex flex-col gap-3">
     <div className="relative overflow-x-auto">
       <table
-        className={`w-full border-separate border-spacing-0 ${ringkas ? 'min-w-[720px]' : 'min-w-[960px]'}`}
+        className={`w-full table-fixed border-separate border-spacing-[3px] ${ringkas ? 'min-w-[720px]' : 'min-w-[960px]'}`}
       >
         <caption className="sr-only">{judul}</caption>
+        <colgroup>
+          <col className={ringkas ? 'w-36' : 'w-44'} />
+          {kolom.map((k) => (
+            <col key={k.kode} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th
               scope="col"
-              className="w-44 px-2 pb-2 text-left align-bottom text-12 font-bold text-teks-2"
+              className="px-2 pb-1.5 text-left align-bottom text-12 font-semibold text-teks-2"
             >
               Kecamatan
             </th>
@@ -87,7 +93,7 @@ const Heatmap = ({
               <th
                 key={k.kode}
                 scope="col"
-                className="px-1 pb-2 text-center align-bottom text-12 leading-tight font-bold text-teks-2"
+                className="px-0.5 pb-1.5 text-center align-bottom text-12 leading-tight font-semibold text-teks-2"
               >
                 {k.label}
               </th>
@@ -100,20 +106,18 @@ const Heatmap = ({
             const dipilih = b.id === terpilih;
             return (
               <tr key={b.id}>
-                <th scope="row" className="p-0.5 text-left">
+                <th scope="row" className="p-0 text-left">
                   {onPilihBaris ? (
                     <button
                       type="button"
                       aria-pressed={dipilih}
                       onClick={() => onPilihBaris(b.id)}
-                      className={`w-full rounded-tombol px-2 text-left font-semibold ${ringkas ? 'py-1 text-13' : 'py-1.5 text-14'} ${dipilih ? 'bg-gelap text-putih' : 'hover:bg-garis-pemisah'}`}
+                      className={`flex w-full items-center truncate rounded-lencana px-2 text-left text-13 font-semibold ${ringkas ? 'h-7' : 'h-8'} ${dipilih ? 'bg-gelap text-putih' : 'hover:bg-garis-pemisah'}`}
                     >
                       {b.nama}
                     </button>
                   ) : (
-                    <span className={`block px-2 font-semibold ${ringkas ? 'text-13' : 'text-14'}`}>
-                      {b.nama}
-                    </span>
+                    <span className="block truncate px-2 text-13 font-semibold">{b.nama}</span>
                   )}
                 </th>
                 {kolom.map((k) => (

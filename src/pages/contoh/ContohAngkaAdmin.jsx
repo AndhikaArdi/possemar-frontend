@@ -18,7 +18,10 @@ import { useSisiAdmin } from '@hooks/useSisiAdmin';
 // dengan data karangan. Tidak ikut build produksi (rute dibungkus import.meta.env.DEV).
 
 // Angka semu yang stabil: sama setiap kali halaman dibuka
-const semu = (a, b) => ((a * 37 + b * 61) % 61) + 25;
+const semu = (a, b) => ((a * 73 + b * 151 + a * b * 17) % 66) + 24;
+
+// Rata-rata kota semu per aspek (55–74)
+const rataKota = (j) => ((j * 37 + 11) % 20) + 55;
 
 const HEATMAP = KECAMATAN.map((k) => ({
   id: k.id,
@@ -285,16 +288,18 @@ const ContohAngkaAdmin = () => {
         <Bagian judul={`ProfilAspek — Kec. ${pilihan?.nama}`}>
           <ProfilAspek
             judul="Skor aspek"
-            baris={pilihan.aspek.map((a, j) => ({ ...a, pembanding: semu(3, j) }))}
+            baris={pilihan.aspek.map((a, j) => ({ ...a, pembanding: rataKota(j) }))}
           />
         </Bagian>
         <Bagian judul="KartuUlasanAdmin dan ChipAspek">
-          {ULASAN.map((u) => (
-            <KartuUlasanAdmin key={u.id} ulasan={u} />
-          ))}
+          <div>
+            {ULASAN.map((u) => (
+              <KartuUlasanAdmin key={u.id} ulasan={u} />
+            ))}
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <KartuUlasanAdmin ulasan={ULASAN[0]} varian="kotak" tampilAspek={false} />
-            <div className="flex flex-wrap items-start gap-2">
+            <div className="flex flex-wrap content-start items-start gap-2">
               <ChipAspek aspek="fasilitas_parkir" sentimen="negative" />
               <ChipAspek aspek="pelayanan_petugas_staf" sentimen="positive" />
               <ChipAspek aspek="fasilitas_parkir" sentimen="neutral" />
