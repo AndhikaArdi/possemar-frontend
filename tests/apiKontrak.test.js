@@ -135,6 +135,7 @@ const PANGGILAN = [
   ['A-66', () => kantorPos.pratinjauTambah(205)],
   ['A-67', () => kantorPos.simpanTambah(205, { kecamatan_id: 3 })],
   ['A-70', () => pekerjaan.perbaruiData({ tetap_jalankan: true }, K)],
+  ['A-71', () => pekerjaan.persiapanPerbarui()],
   ['A-72', () => pekerjaan.setujuiTempat(201, 12)],
   ['A-73', () => pekerjaan.jalankanAnalisis({ mode: 'biasa' }, K)],
   ['A-75', () => pekerjaan.aktif()],

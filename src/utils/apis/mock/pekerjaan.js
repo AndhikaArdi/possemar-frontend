@@ -26,6 +26,17 @@ const JADWAL = {
   persetujuan_tempat: [['menyimpan', 0]],
 };
 
+// {tahap: waktu mulai} untuk tahap yang sudah dicapai (kartu penanda tahap)
+export const tahapMulai = (job, sekarangMs) => {
+  const mulaiMs = Date.parse(job.mulai);
+  const akhirMs = job.selesai ? Date.parse(job.selesai) : sekarangMs;
+  const hasil = {};
+  (JADWAL[job.jenis] ?? []).forEach(([nama, detik]) => {
+    if (mulaiMs + detik * 1000 <= akhirMs) hasil[nama] = iso(mulaiMs + detik * 1000);
+  });
+  return hasil;
+};
+
 const durasi = (job) => {
   if (job.jenis === 'perbarui_data') return 95;
   if (job.jenis === 'analisis') return 10 + 3 * job.sim.batchTotal + 3;

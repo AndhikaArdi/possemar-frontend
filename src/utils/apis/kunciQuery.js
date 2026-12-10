@@ -88,6 +88,7 @@ export const kunciQuery = Object.freeze({
     pekerjaan: {
       semua: ['admin', 'pekerjaan'],
       aktif: () => ['admin', 'pekerjaan', 'aktif'],
+      persiapan: () => ['admin', 'pekerjaan', 'persiapan'],
       daftar: (params) => ['admin', 'pekerjaan', 'daftar', bersihkan(params)],
       detail: (pekerjaanId) => ['admin', 'pekerjaan', id(pekerjaanId)],
       tempat: (pekerjaanId, params) => [

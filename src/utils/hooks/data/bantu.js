@@ -47,10 +47,12 @@ export const useMutasi = (mutationFn, segarkan = [], opsi = {}) => {
 // Hasil tidak pasti: permintaan mungkin sudah diproses server walau jawabannya tidak sampai
 const HASIL_TIDAK_PASTI = new Set(['WAKTU_HABIS', 'JARINGAN_GAGAL', 'RESPON_TIDAK_DIKENAL']);
 
-export const useMutasiIdempoten = (kirim, segarkan = []) => {
+// opsi: diteruskan ke useMutation (mis. {meta: {galatDiTempat: true}})
+export const useMutasiIdempoten = (kirim, segarkan = [], opsi = {}) => {
   const queryClient = useQueryClient();
   const kunci = useRef(null);
   return useMutation({
+    ...opsi,
     mutationFn: (variabel) => {
       kunci.current ??= crypto.randomUUID();
       return kirim(variabel, kunci.current);

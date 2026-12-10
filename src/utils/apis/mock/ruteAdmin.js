@@ -31,6 +31,7 @@ import {
   pekerjaanBerjalan,
   perluDianalisis,
   sinkron,
+  tahapMulai,
 } from './pekerjaan';
 
 const HARI_MS = 24 * 60 * 60 * 1000;
@@ -227,6 +228,14 @@ const bentukAkunAdmin = (db, a) => ({
   dibuat_pada: a.dibuat_pada,
 });
 
+// Mode ?msw=macet: Perbarui Data seolah tanpa kemajuan di detik 20–65 (uji peringatan macet
+// dan tombol Hentikan paksa). Waktu sungguhan: 5 dan 10 menit.
+const macetTiruan = (db, job) => {
+  if (!db.macet || job.status !== 'berjalan' || job.jenis !== 'perbarui_data') return false;
+  const t = (db.jam() - Date.parse(job.mulai)) / 1000;
+  return t >= 20 && t < 65;
+};
+
 const bentukPekerjaan = (db, job) => {
   sinkron(db, job);
   return {
@@ -239,7 +248,9 @@ const bentukPekerjaan = (db, job) => {
     mulai: job.mulai,
     selesai: job.selesai,
     denyut_terakhir: job.denyut_terakhir,
-    macet: job.status === 'berjalan' && db.jam() - Date.parse(job.denyut_terakhir) > 10 * 60 * 1000,
+    macet:
+      (job.status === 'berjalan' && db.jam() - Date.parse(job.denyut_terakhir) > 10 * 60 * 1000) ||
+      macetTiruan(db, job),
     kemajuan: kemajuan(db, job),
     jumlah_target: job.jumlah_target,
     jumlah_berhasil: job.jumlah_berhasil,
@@ -2044,6 +2055,45 @@ export const RUTE_ADMIN = [
     },
   },
   {
+    kode: 'A-71',
+    method: 'GET',
+    path: '/admin/perbarui-data/persiapan',
+    peran: 'PAS',
+    jalankan: ({ db }) => {
+      pekerjaanBerjalan(db);
+      const perbarui = db.pekerjaan
+        .filter((p) => p.jenis === 'perbarui_data')
+        .sort(turunMenurut('mulai'));
+      const terakhir = perbarui.find((p) => p.status === 'selesai') ?? null;
+      const cron = perbarui.find((p) => p.pemicu === 'cron' && p.status !== 'dilewati');
+      const dasar = perbarui
+        .filter((p) => p.status === 'selesai' && p.biaya_usd && p.jumlah_target)
+        .slice(0, 3);
+      const targetAktif = db.target.filter((x) => x.aktif).length;
+      const bolehPada = terakhir ? Date.parse(terakhir.selesai) + HARI_MS : null;
+      return {
+        data: {
+          target_aktif: targetAktif,
+          run_terakhir: terakhir ? bentukPekerjaan(db, terakhir) : null,
+          jeda_lewat: bolehPada === null || db.jam() >= bolehPada,
+          boleh_mulai_pada: bolehPada === null ? null : iso(bolehPada),
+          perkiraan_biaya: {
+            maks_usd: dasar.length
+              ? Math.round(
+                  (dasar.reduce((s, p) => s + p.biaya_usd / p.jumlah_target, 0) / dasar.length) *
+                    targetAktif *
+                    100,
+                ) / 100
+              : null,
+            dasar_run: dasar.length,
+          },
+          batas_bawaan_usd: 4,
+          run_otomatis_berikutnya: cron ? iso(Date.parse(cron.mulai) + 14 * HARI_MS) : null,
+        },
+      };
+    },
+  },
+  {
     kode: 'A-72',
     method: 'POST',
     path: '/admin/perbarui-data/:id/tempat/:kantorId/setujui',
@@ -2154,7 +2204,7 @@ export const RUTE_ADMIN = [
                       pada: terambil.terambil_pada,
                     }
                   : null,
-                tanpa_kemajuan_menit: 0,
+                tanpa_kemajuan_menit: macetTiruan(db, job) ? 6 : 0,
                 apify: {
                   status:
                     job.status === 'berjalan'
@@ -2240,6 +2290,7 @@ export const RUTE_ADMIN = [
               : null,
           scraping,
           analisis,
+          tahap_mulai: tahapMulai(job, db.jam()),
           linimasa: job.sim?.linimasa ?? [],
           banding_run_sebelumnya: sebelum
             ? {

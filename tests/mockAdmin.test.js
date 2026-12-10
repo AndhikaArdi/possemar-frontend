@@ -94,6 +94,7 @@ const SEMUA_KODE = [
   ...Array.from({ length: 15 }, (_, i) => i + 40),
   ...Array.from({ length: 8 }, (_, i) => i + 60),
   70,
+  71,
   72,
   73,
   ...Array.from({ length: 9 }, (_, i) => i + 75),

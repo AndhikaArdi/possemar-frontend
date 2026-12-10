@@ -25,7 +25,7 @@ const Kepala = ({ k, urut, onUrut }) => {
   );
 };
 
-const Baris = ({ b, kolom, onPilih, terpilih, redup }) => {
+const Baris = ({ b, kolom, onPilih, terpilih, redup, kelas = '' }) => {
   const klik = onPilih
     ? (e) => {
         if (e.target.closest('button, a')) return;
@@ -35,7 +35,7 @@ const Baris = ({ b, kolom, onPilih, terpilih, redup }) => {
   return (
     <tr
       onClick={klik}
-      className={`border-t border-garis-pemisah ${onPilih ? 'cursor-pointer hover:bg-gading' : ''} ${terpilih ? 'bg-gading' : ''} ${redup ? 'text-teks-2' : ''}`}
+      className={`border-t border-garis-pemisah ${onPilih ? 'cursor-pointer hover:bg-gading' : ''} ${terpilih ? 'bg-gading' : ''} ${redup ? 'text-teks-2' : ''} ${kelas}`}
     >
       {kolom.map((k) => {
         const isi = k.isi ? k.isi(b) : b[k.kunci];
@@ -64,7 +64,8 @@ const Baris = ({ b, kolom, onPilih, terpilih, redup }) => {
 
 // Tabel angka admin: kepala bisa diurutkan (aria-sort), baris bisa dibuka lewat tombol di kolom
 // `utama` (atau klik baris dengan mouse). Baris "Data kurang" di kelompok sendiri di bawah.
-// kolom: [{kunci, judul, rata, urut, utama, isi(baris), kelas}]
+// kolom: [{kunci, judul, rata, urut, utama, isi(baris), kelas}] · kelasBaris(baris): kelas tambahan
+// per baris (mis. sorot "baru saja")
 const TabelData = ({
   judul,
   kolom,
@@ -78,6 +79,7 @@ const TabelData = ({
   judulKurang = 'Data kurang · tidak diurutkan bersama',
   kosong = 'Tidak ada data.',
   catatan,
+  kelasBaris,
 }) => (
   <div className="relative overflow-x-auto">
     <table className="w-full min-w-[640px] border-collapse tabular-nums">
@@ -104,6 +106,7 @@ const TabelData = ({
             kolom={kolom}
             onPilih={onPilihBaris}
             terpilih={kunciBaris(b) === terpilih}
+            kelas={kelasBaris?.(b)}
           />
         ))}
       </tbody>

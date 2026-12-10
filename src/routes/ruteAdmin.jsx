@@ -44,7 +44,11 @@ const ruteAdmin = {
             sementara('kantor-pos', 'Per Kantor Pos'),
             sementara('kantor-pos/:id', 'Detail Kantor Pos'),
             sementara('ulasan', 'Jelajah Ulasan'),
-            sementara('pembaruan', 'Pembaruan Data'),
+            {
+              path: 'pembaruan',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/pembaruan/Pembaruan')),
+            },
             sementara('data-kantor-pos', 'Kantor Pos & Target', jagaMenu('data-kantor-pos')),
             sementara('moderasi', 'Moderasi', jagaMenu('moderasi')),
             sementara('akun', 'Akun Admin', jagaMenu('akun')),

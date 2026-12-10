@@ -4,6 +4,11 @@ import klien, { headerIdempoten, isi, ruas } from '../client';
 export const perbaruiData = (badan, kunci) =>
   klien.post('/admin/perbarui-data', badan, headerIdempoten(kunci)).then(isi);
 
+// Data kartu "Sebelum mulai" (A-71): target aktif, run terakhir, jeda 24 jam, perkiraan biaya,
+// run otomatis berikutnya
+export const persiapanPerbarui = (opsi) =>
+  klien.get('/admin/perbarui-data/persiapan', opsi).then(isi);
+
 export const setujuiTempat = (pekerjaanId, kantorId) =>
   klien
     .post(`/admin/perbarui-data/${ruas(pekerjaanId)}/tempat/${ruas(kantorId)}/setujui`)
