@@ -32,7 +32,10 @@ const Legenda = ({ garis, batang, tumpuk }) => (
       ))}
     {garis && (
       <span className="flex items-center gap-1.5">
-        <span className="h-0.5 w-4 rounded-full" style={{ backgroundColor: WARNA_DATA.negatif }} />
+        <span
+          className="h-0.5 w-4 rounded-full"
+          style={{ backgroundColor: garis.warna ?? WARNA_DATA.negatif }}
+        />
         {garis.label}
       </span>
     )}
@@ -47,7 +50,7 @@ const Legenda = ({ garis, batang, tumpuk }) => (
 
 // Tren bulanan (fitur_admin_data_analitik.md 4). Bulan dengan n < 5 tidak punya titik garis:
 // garis terputus, bukan turun ke nol. Bulan pertama yang tidak penuh diberi tanda *.
-// garis: {kunci, label, format?, maks?} · batang: {kunci, label} · tumpuk: positif/netral/negatif.
+// garis: {kunci, label, format?, maks?, warna?} · batang: {kunci, label} · tumpuk: positif/netral/negatif.
 // ringkas: tanpa sumbu dan legenda (garis kecil di panel).
 const GrafikTren = ({
   judul,
@@ -60,6 +63,7 @@ const GrafikTren = ({
   catatan,
 }) => {
   const format = garis?.format ?? ((v) => persen(v));
+  const warnaGaris = garis?.warna ?? WARNA_DATA.negatif;
   const kiri = ringkas ? 4 : KIRI;
   const bawah = ringkas ? 4 : BAWAH;
   const atas = ringkas ? 4 : ATAS;
@@ -150,7 +154,7 @@ const GrafikTren = ({
                 cx={tengahX(seg[0])}
                 cy={yGaris(nilaiGaris[seg[0]])}
                 r="3.5"
-                fill={WARNA_DATA.negatif}
+                fill={warnaGaris}
               />
             ) : (
               <polyline
@@ -158,7 +162,7 @@ const GrafikTren = ({
                 data-segmen="garis"
                 points={seg.map((i) => `${tengahX(i)},${yGaris(nilaiGaris[i])}`).join(' ')}
                 fill="none"
-                stroke={WARNA_DATA.negatif}
+                stroke={warnaGaris}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
                 strokeLinecap="round"

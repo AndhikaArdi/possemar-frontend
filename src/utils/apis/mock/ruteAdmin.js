@@ -640,11 +640,13 @@ const barisKantor = (db, ini, lalu, aspek, admin) => {
   return baris;
 };
 
+// Arah urut A-25 tetap per nilai: yang terburuk dulu (D-277); nilai null selalu di bawah
+const naikNull = (x, y) => (x === null ? (y === null ? 0 : 1) : y === null ? -1 : x - y);
 const URUT_KANTOR = {
   negatif: (a, b) => (b.persen_negatif.nilai ?? -1) - (a.persen_negatif.nilai ?? -1),
-  rating: (a, b) => (b.rating_rata.nilai ?? -1) - (a.rating_rata.nilai ?? -1),
+  rating: (a, b) => naikNull(a.rating_rata.nilai ?? null, b.rating_rata.nilai ?? null),
   ulasan: (a, b) => b.jumlah_ulasan - a.jumlah_ulasan,
-  skor: (a, b) => (b.skor_aspek?.skor ?? -1) - (a.skor_aspek?.skor ?? -1),
+  skor: (a, b) => naikNull(a.skor_aspek?.skor ?? null, b.skor_aspek?.skor ?? null),
   nama: (a, b) => a.nama.localeCompare(b.nama, 'id'),
 };
 
@@ -1234,7 +1236,10 @@ export const RUTE_ADMIN = [
       const baris = barisKantor(db, ini, lalu, aspek, admin)
         .filter((b) => !kec || b.kecamatan_id === kec.id)
         .filter((b) => !q || b.nama.toLowerCase().includes(q))
-        .sort((a, b) => Number(b.data_cukup) - Number(a.data_cukup) || URUT_KANTOR[urut](a, b));
+        .sort(
+          (a, b) =>
+            Number(b.data_cukup) - Number(a.data_cukup) || URUT_KANTOR[urut](a, b) || a.id - b.id,
+        );
       return { data: baris, meta: { berikutnya: null, batas: baris.length } };
     },
   },
@@ -1251,6 +1256,7 @@ export const RUTE_ADMIN = [
       const kecUlasan = dariKecamatan(db, ini, k.kecamatan_id);
       const baris = barisKantor(db, ini, lalu, null, admin);
       const milik = baris.find((b) => b.id === k.id);
+      const target = db.target.find((t) => t.kantor_id === k.id);
       const sebaran = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
       daftar
         .filter((u) => u.rating)
@@ -1267,6 +1273,21 @@ export const RUTE_ADMIN = [
             kecamatan_id: k.kecamatan_id,
             foto_url: k.foto_url,
             disembunyikan: Boolean(k.disembunyikan_pada),
+            // D-278: Place ID dan "data diperbarui" untuk kepala detail
+            place_id: target?.place_id ?? null,
+            terakhir_discrape_pada: k.terakhir_discrape_pada,
+          },
+          // D-278: penanda sama dengan A-25; kantor disembunyikan tidak ada di A-25
+          penanda: milik?.penanda ?? {
+            perlu_perhatian: false,
+            ada_laporan:
+              admin.peran === 'pemantau'
+                ? null
+                : db.laporanTempat.some(
+                    (l) =>
+                      l.kantor_id === k.id && db.jam() - Date.parse(l.dibuat_pada) < 30 * HARI_MS,
+                  ),
+            target_nonaktif: !target?.aktif,
           },
           kpi: {
             rating_rata: angkaRating(daftar, daftarLalu),

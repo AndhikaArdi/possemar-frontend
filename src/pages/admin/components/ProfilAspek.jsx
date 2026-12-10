@@ -20,17 +20,21 @@ const Selisih = ({ skor, pembanding, labelPembanding }) => {
 };
 
 // Profil skor 10 aspek satu wilayah atau kantor pos, dengan garis pembanding (rata-rata kota
-// atau kecamatan). baris: [{aspek, skor, n, pembanding}] — skor/pembanding 0–100 atau null.
+// atau kecamatan). baris: [{aspek, skor, n, pembanding, pembanding2?}] — 0–100 atau null.
+// labelPembanding2: garis kedua yang lebih pudar (detail kantor pos: kecamatan + kota); kolom
+// selisih tetap terhadap pembanding pertama.
 const ProfilAspek = ({
   judul,
   baris,
   labelPembanding = 'rata-rata kota',
+  labelPembanding2 = null,
   judulSelisih = 'vs kota',
 }) => (
   <div className="flex flex-col gap-1.5">
     <div className="flex items-baseline justify-between text-12 text-teks-2">
       <span>
-        {judul} (garis = {labelPembanding})
+        {judul} (garis = {labelPembanding}
+        {labelPembanding2 && `; garis pudar = ${labelPembanding2}`})
       </span>
       <span>{judulSelisih}</span>
     </div>
@@ -60,6 +64,13 @@ const ProfilAspek = ({
                   style={{ left: `calc(${b.pembanding}% - 1px)` }}
                 />
               )}
+              {labelPembanding2 && adaData(b.pembanding2) && (
+                <span
+                  data-garis="pembanding2"
+                  className="absolute -inset-y-1 w-0.5 bg-gelap opacity-45"
+                  style={{ left: `calc(${b.pembanding2}% - 1px)` }}
+                />
+              )}
             </span>
             {ada ? (
               <>
@@ -73,6 +84,11 @@ const ProfilAspek = ({
                     pembanding={b.pembanding}
                     labelPembanding={labelPembanding}
                   />
+                  {labelPembanding2 && adaData(b.pembanding2) && (
+                    <span className="sr-only">
+                      ; {labelPembanding2} {angka(b.pembanding2)}
+                    </span>
+                  )}
                 </span>
               </>
             ) : (

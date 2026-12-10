@@ -134,7 +134,7 @@ const Ringkasan = () => {
 
       {/* SEMENTARA: isi dialog Ekspor dibuat di langkah 6.16 */}
       <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor laporan">
-        <p className="text-14 text-teks-2">Dialog Ekspor dibuat di langkah 6.16.</p>
+        <p className="text-14 text-teks-2">Dialog Ekspor belum dibuat.</p>
       </Modal>
     </HalamanAdmin>
   );
