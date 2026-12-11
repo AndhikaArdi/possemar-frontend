@@ -36,7 +36,6 @@ export const masukAdminUji = async (peran, email) => {
 export const muatHalamanAdmin = () =>
   Promise.all([
     import('@admin/LayoutAdmin'),
-    import('@admin/HalamanSementaraAdmin'),
     import('@admin/GalatAdmin'),
     import('@admin/TidakDitemukanAdmin'),
     import('@admin/masuk/MasukAdmin'),
@@ -51,4 +50,6 @@ export const muatHalamanAdmin = () =>
     import('@admin/moderasi/Moderasi'),
     import('@admin/data-kantor/KantorTarget'),
     import('@admin/cetak/CetakLaporan'),
+    import('@admin/akun/AkunAdmin'),
+    import('@admin/log/LogAktivitas'),
   ]);

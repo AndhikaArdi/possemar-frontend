@@ -10,13 +10,6 @@ const PERAN_MENU = Object.fromEntries(
 );
 const jagaMenu = (kunci) => butuhPeran(...PERAN_MENU[kunci]);
 
-const sementara = (path, judul, loader = butuhAdmin) => ({
-  path,
-  loader,
-  handle: { judul },
-  lazy: muat(() => import('@admin/HalamanSementaraAdmin')),
-});
-
 const ruteAdmin = {
   path: '/dashboard-admin',
   ErrorBoundary: GalatRute,
@@ -85,8 +78,16 @@ const ruteAdmin = {
               loader: jagaMenu('moderasi'),
               lazy: muat(() => import('@admin/moderasi/Moderasi')),
             },
-            sementara('akun', 'Akun Admin', jagaMenu('akun')),
-            sementara('log', 'Log Aktivitas', jagaMenu('log')),
+            {
+              path: 'akun',
+              loader: jagaMenu('akun'),
+              lazy: muat(() => import('@admin/akun/AkunAdmin')),
+            },
+            {
+              path: 'log',
+              loader: jagaMenu('log'),
+              lazy: muat(() => import('@admin/log/LogAktivitas')),
+            },
             {
               path: 'saya',
               loader: butuhAdmin,

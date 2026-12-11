@@ -473,4 +473,16 @@ export const isiAdmin = (db) => {
   catat(null, 'mulai_analisis', 'pekerjaan', 205, { pemicu: 'cron' }, 11);
   catat(3, 'balas_laporan', 'laporan_saran', 42, null, 2);
   catat(1, 'atur_ulang_sandi', 'admin', 5, null, 1);
+  // Riwayat masuk dan ekspor 70 hari terakhir: lebih dari satu halaman A-11 (50 baris), agar
+  // "Muat yang lebih lama" bisa dicoba (langkah 6.17)
+  for (let i = 0; i < 60; i += 1) {
+    const adminId = [1, 3, 4][i % 3];
+    const hari = 70 - i - 0.3;
+    if (i % 4 === 3) {
+      catat(adminId, 'ekspor_laporan', null, null, { cakupan: 'kota', periode: '12b' }, hari);
+    } else {
+      catat(adminId, 'masuk', null, null, { ip: '36.72.xxx.xxx' }, hari);
+    }
+  }
+  db.log.sort((a, b) => (a.dibuat_pada < b.dibuat_pada ? 1 : -1));
 };

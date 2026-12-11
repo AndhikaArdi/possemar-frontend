@@ -61,13 +61,21 @@ export const useDaftarAkunAdmin = (params, opsi) =>
     ...opsi,
   });
 
-export const useTambahAkunAdmin = () => useMutasi((badan) => api.tambahAkun(badan), SEGARKAN_AKUN);
+// Kata sandi sementara hanya boleh tampil sekali (fitur_admin_akun.md 5): hasil mutation tidak
+// disimpan di cache (gcTime 0) dan halaman menghapusnya dari state setelah dialog ditutup.
+const SEKALI = { gcTime: 0, ...GALAT_DI_TEMPAT };
 
+// variabel: {nama, email, peran} → {akun, kata_sandi_sementara}
+export const useTambahAkunAdmin = () =>
+  useMutasi((badan) => api.tambahAkun(badan), SEGARKAN_AKUN, SEKALI);
+
+// variabel: {id, peran?, aktif?, email?}
 export const useUbahAkunAdmin = () =>
-  useMutasi(({ id, ...badan }) => api.ubahAkun(id, badan), SEGARKAN_AKUN);
+  useMutasi(({ id, ...badan }) => api.ubahAkun(id, badan), SEGARKAN_AKUN, GALAT_DI_TEMPAT);
 
+// variabel: id → {kata_sandi_sementara}
 export const useAturUlangSandiAdmin = () =>
-  useMutasi((id) => api.aturUlangSandi(id), SEGARKAN_AKUN);
+  useMutasi((id) => api.aturUlangSandi(id), SEGARKAN_AKUN, SEKALI);
 
 export const useLogAdmin = (params, opsi) =>
   useInfiniteQuery({ ...opsiHalaman(k.log(params), api.log, params), ...opsi });
