@@ -14,6 +14,7 @@ const PATH = {
   atas: 'M7 15l5-5 5 5',
   menu: 'M4 7h16M4 12h16M4 17h16',
   unduh: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  filter: 'M4 6h16M7 12h10M10 18h4',
 };
 
 const IkonAdmin = ({ nama, ukuran = 18, tebal = 1.8, className = '' }) => (

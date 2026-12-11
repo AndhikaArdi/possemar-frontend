@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FilterLipat from '@admin/components/FilterLipat';
 import ChipPilihan from '@components/ChipPilihan';
 import KeadaanMuat from '@components/KeadaanMuat';
 import Lencana from '@components/Lencana';
@@ -61,7 +62,7 @@ const RiwayatBalasan = ({ p, onUbah }) => {
       {r && (
         <section
           aria-label="Ringkasan balasan"
-          className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3"
+          className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3"
         >
           {[
             ['Balasan terkirim', angka(r.terkirim_30_hari), '30 hari terakhir'],
@@ -90,20 +91,25 @@ const RiwayatBalasan = ({ p, onUbah }) => {
         className="overflow-hidden rounded-kotak border border-garis bg-putih"
       >
         <div className="flex flex-wrap items-center gap-2 border-b border-garis px-4 py-3">
-          <div role="group" aria-label="Saring admin" className="flex flex-wrap gap-1.5">
-            <ChipPilihan terpilih={p.admin === null} onClick={() => onUbah({ admin: null })}>
-              Semua admin
-            </ChipPilihan>
-            {admin.map((a) => (
-              <ChipPilihan
-                key={a.id}
-                terpilih={p.admin === a.id}
-                onClick={() => onUbah({ admin: a.id })}
-              >
-                {a.nama}
+          <FilterLipat
+            jumlahAktif={Number(p.admin !== null)}
+            onHapusSemua={() => onUbah({ admin: null })}
+          >
+            <div role="group" aria-label="Saring admin" className="flex flex-wrap gap-1.5">
+              <ChipPilihan terpilih={p.admin === null} onClick={() => onUbah({ admin: null })}>
+                Semua admin
               </ChipPilihan>
-            ))}
-          </div>
+              {admin.map((a) => (
+                <ChipPilihan
+                  key={a.id}
+                  terpilih={p.admin === a.id}
+                  onClick={() => onUbah({ admin: a.id })}
+                >
+                  {a.nama}
+                </ChipPilihan>
+              ))}
+            </div>
+          </FilterLipat>
           <span className="ml-auto text-13 text-teks-2">Terbaru di atas</span>
         </div>
         {aktif.isError && <KeadaanMuat jenis="galat" onCobaLagi={() => aktif.refetch()} />}

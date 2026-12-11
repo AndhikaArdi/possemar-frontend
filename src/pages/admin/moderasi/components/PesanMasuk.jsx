@@ -1,3 +1,4 @@
+import FilterLipat from '@admin/components/FilterLipat';
 import ChipPilihan from '@components/ChipPilihan';
 import KeadaanMuat from '@components/KeadaanMuat';
 import KolomPilihan from '@components/KolomPilihan';
@@ -5,7 +6,7 @@ import Lencana from '@components/Lencana';
 import MuatLagi from '@components/MuatLagi';
 import { labelTopik, TOPIK_LAPORAN_SARAN } from '@data/laporan';
 import { angka, tanggalPendek } from '@helpers/format';
-import { SARING_BALAS, statusBalasan } from '@helpers/moderasi';
+import { BAWAAN_MODERASI, SARING_BALAS, statusBalasan } from '@helpers/moderasi';
 import { useLaporanSaran } from '@hooks/data/admin/laporan';
 import TiketSaran from './TiketSaran';
 
@@ -27,26 +28,31 @@ const PesanMasuk = ({ p, jumlahBelum, onUbah }) => {
         className="min-w-0 flex-[1_1_320px] overflow-hidden rounded-kotak border border-garis bg-putih lg:max-w-[420px]"
       >
         <div className="flex flex-wrap items-center gap-2 border-b border-garis px-4 py-3">
-          <div role="group" aria-label="Saring status balasan" className="flex flex-wrap gap-1.5">
-            {SARING_BALAS.map((s) => (
-              <ChipPilihan
-                key={s.nilai}
-                terpilih={p.dibalas === s.nilai}
-                onClick={() => onUbah({ dibalas: s.nilai, buka: null })}
-              >
-                {s.nilai === 'belum' && jumlahBelum !== null
-                  ? `${s.label} · ${angka(jumlahBelum)}`
-                  : s.label}
-              </ChipPilihan>
-            ))}
-          </div>
-          <KolomPilihan
-            label="Topik"
-            labelTersembunyi
-            pilihan={PILIHAN_TOPIK}
-            value={p.topik ?? ''}
-            onChange={(e) => onUbah({ topik: e.target.value || null, buka: null })}
-          />
+          <FilterLipat
+            jumlahAktif={Number(p.dibalas !== BAWAAN_MODERASI.dibalas) + Number(p.topik !== null)}
+            onHapusSemua={() => onUbah({ dibalas: null, topik: null, buka: null })}
+          >
+            <div role="group" aria-label="Saring status balasan" className="flex flex-wrap gap-1.5">
+              {SARING_BALAS.map((s) => (
+                <ChipPilihan
+                  key={s.nilai}
+                  terpilih={p.dibalas === s.nilai}
+                  onClick={() => onUbah({ dibalas: s.nilai, buka: null })}
+                >
+                  {s.nilai === 'belum' && jumlahBelum !== null
+                    ? `${s.label} · ${angka(jumlahBelum)}`
+                    : s.label}
+                </ChipPilihan>
+              ))}
+            </div>
+            <KolomPilihan
+              label="Topik"
+              labelTersembunyi
+              pilihan={PILIHAN_TOPIK}
+              value={p.topik ?? ''}
+              onChange={(e) => onUbah({ topik: e.target.value || null, buka: null })}
+            />
+          </FilterLipat>
         </div>
         {laporan.isError && <KeadaanMuat jenis="galat" onCobaLagi={() => laporan.refetch()} />}
         {laporan.isPending && <KeadaanMuat jenis="memuat" />}

@@ -60,7 +60,15 @@ const Moderasi = () => {
       judul="Moderasi"
     >
       <div className="flex w-full max-w-[1240px] flex-col gap-4">
-        <Tab gaya="garis" label="Jenis laporan" daftar={daftarTab} aktif={p.tab} onGanti={gantiTab}>
+        <Tab
+          gaya="garis"
+          gulir
+          jarak="lega"
+          label="Jenis laporan"
+          daftar={daftarTab}
+          aktif={p.tab}
+          onGanti={gantiTab}
+        >
           {p.tab === 'laporan-ulasan' && (
             <TabLaporanUlasan p={p} jumlahBelum={jumlahBelum('laporan_ulasan')} onUbah={ubah} />
           )}

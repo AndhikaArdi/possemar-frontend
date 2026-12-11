@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import FilterLipat from '@admin/components/FilterLipat';
 import TabelData from '@admin/components/TabelData';
 import KeadaanMuat from '@components/KeadaanMuat';
 import Lencana from '@components/Lencana';
@@ -6,6 +7,7 @@ import MuatLagi from '@components/MuatLagi';
 import Tombol from '@components/Tombol';
 import { labelJenisLaporanTempat } from '@data/laporan';
 import { tanggalPendek } from '@helpers/format';
+import { BAWAAN_MODERASI } from '@helpers/moderasi';
 import { beritahu } from '@helpers/notifikasi';
 import { useLaporanTempat, useTinjauLaporanTempat } from '@hooks/data/admin/laporan';
 import SaringTinjauan from './SaringTinjauan';
@@ -100,11 +102,16 @@ const TabLaporanTempat = ({ p, jumlahBelum, onUbah, onUbahData, onBukaKantor }) 
       className="overflow-hidden rounded-kotak border border-garis bg-putih"
     >
       <div className="flex flex-wrap items-center gap-3 border-b border-garis px-4 py-3">
-        <SaringTinjauan
-          nilai={p.ditinjau}
-          jumlahBelum={jumlahBelum}
-          onGanti={(ditinjau) => onUbah({ ditinjau })}
-        />
+        <FilterLipat
+          jumlahAktif={Number(p.ditinjau !== BAWAAN_MODERASI.ditinjau)}
+          onHapusSemua={() => onUbah({ ditinjau: null })}
+        >
+          <SaringTinjauan
+            nilai={p.ditinjau}
+            jumlahBelum={jumlahBelum}
+            onGanti={(ditinjau) => onUbah({ ditinjau })}
+          />
+        </FilterLipat>
         <span className="text-13 text-teks-2">
           Menyimpan perubahan data dari laporan ini otomatis menandainya sudah ditinjau.
         </span>

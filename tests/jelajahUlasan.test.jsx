@@ -74,8 +74,11 @@ describe('Jelajah Ulasan', () => {
       );
       expect(screen.getByRole('button', { name: 'Hapus filter Run #7' })).toBeInTheDocument();
 
+      // Tunggu URL setelah tiap klik: pembaruan URL beruntun memakai params render terakhir (6.13.1)
       await user.selectOptions(screen.getByRole('combobox', { name: 'Sentimen' }), 'Positif');
+      await waitFor(() => expect(cari(router).sentimen).toBe('positive'));
       await user.click(screen.getByRole('button', { name: '5★ bintang' }));
+      await waitFor(() => expect(cari(router).bintang).toBe('1,2,5'));
       await user.click(screen.getByRole('button', { name: 'Hapus filter 1★' }));
       await waitFor(() =>
         expect(cari(router)).toMatchObject({

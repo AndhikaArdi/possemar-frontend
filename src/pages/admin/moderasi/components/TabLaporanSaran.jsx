@@ -8,6 +8,8 @@ import RiwayatBalasan from './RiwayatBalasan';
 const TabLaporanSaran = ({ p, jumlahBelum, onUbah }) => (
   <Tab
     gaya="pil"
+    gulir
+    jarak="lega"
     label="Bagian Laporan & Saran"
     daftar={BAGIAN_SARAN}
     aktif={p.bagian}

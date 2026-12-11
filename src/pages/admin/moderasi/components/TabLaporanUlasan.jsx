@@ -1,3 +1,4 @@
+import FilterLipat from '@admin/components/FilterLipat';
 import Lencana from '@components/Lencana';
 import KeadaanMuat from '@components/KeadaanMuat';
 import KolomPilihan from '@components/KolomPilihan';
@@ -5,7 +6,7 @@ import MuatLagi from '@components/MuatLagi';
 import { labelAlasanLaporan } from '@data/laporan';
 import { angka, waktuRelatif } from '@helpers/format';
 import { LABEL_SUMBER_ULASAN } from '@helpers/jelajahUlasan';
-import { statusLaporanUlasan, URUT_LAPORAN_ULASAN } from '@helpers/moderasi';
+import { BAWAAN_MODERASI, statusLaporanUlasan, URUT_LAPORAN_ULASAN } from '@helpers/moderasi';
 import { useLaporanUlasan } from '@hooks/data/admin/laporan';
 import PanelLaporanUlasan from './PanelLaporanUlasan';
 import SaringTinjauan from './SaringTinjauan';
@@ -25,22 +26,28 @@ const TabLaporanUlasan = ({ p, jumlahBelum, onUbah }) => {
         className="min-w-0 flex-[1_1_520px] overflow-hidden rounded-kotak border border-garis bg-putih"
       >
         <div className="flex flex-wrap items-center gap-3 border-b border-garis px-4 py-3">
-          <SaringTinjauan
-            nilai={p.ditinjau}
-            jumlahBelum={jumlahBelum}
-            onGanti={(ditinjau) => onUbah({ ditinjau, buka: null })}
-          />
-          <span className="flex-1 text-13 text-teks-2">
+          <FilterLipat
+            jumlahAktif={Number(p.ditinjau !== BAWAAN_MODERASI.ditinjau)}
+            onHapusSemua={() => onUbah({ ditinjau: null, buka: null })}
+          >
+            <SaringTinjauan
+              nilai={p.ditinjau}
+              jumlahBelum={jumlahBelum}
+              onGanti={(ditinjau) => onUbah({ ditinjau, buka: null })}
+            />
+            <KolomPilihan
+              label="Urutkan"
+              gayaLabel="samping"
+              pilihan={URUT_LAPORAN_ULASAN}
+              value={p.urut}
+              onChange={(e) => onUbah({ urut: e.target.value })}
+              className="md:order-2"
+            />
+          </FilterLipat>
+          <span className="flex-1 text-13 text-teks-2 md:order-1">
             Dikelompokkan per ulasan
             {jumlah7Hari !== undefined && ` · 7 hari terakhir: ${angka(jumlah7Hari)} laporan`}
           </span>
-          <KolomPilihan
-            label="Urutkan"
-            gayaLabel="samping"
-            pilihan={URUT_LAPORAN_ULASAN}
-            value={p.urut}
-            onChange={(e) => onUbah({ urut: e.target.value })}
-          />
         </div>
         {laporan.isError && <KeadaanMuat jenis="galat" onCobaLagi={() => laporan.refetch()} />}
         {laporan.isPending && <KeadaanMuat jenis="memuat" />}
@@ -59,7 +66,7 @@ const TabLaporanUlasan = ({ p, jumlahBelum, onUbah }) => {
                   type="button"
                   aria-pressed={aktif}
                   onClick={() => onUbah({ buka: r.ulasan.id })}
-                  className={`grid w-full grid-cols-[3.5rem_minmax(0,1fr)_auto] items-start gap-3 border-b border-garis-pemisah px-4 py-3.5 text-left ${aktif ? 'bg-terpilih' : 'hover:bg-gading'}`}
+                  className={`grid w-full grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] border-b border-garis-pemisah px-4 py-3.5 text-left ${aktif ? 'bg-terpilih' : 'hover:bg-gading'}`}
                 >
                   <span className="flex flex-col items-center rounded-isian bg-peringatan px-1 py-1.5 text-peringatan-teks-2">
                     <strong className="text-[18px] leading-none">{angka(r.jumlah_laporan)}</strong>
@@ -81,7 +88,9 @@ const TabLaporanUlasan = ({ p, jumlahBelum, onUbah }) => {
                       {labelAlasanLaporan(r.alasan_terbanyak) ?? r.alasan_terbanyak}
                     </span>
                   </span>
-                  <Lencana warna={status.warna}>{status.label}</Lencana>
+                  <span className="col-start-2 sm:col-start-auto">
+                    <Lencana warna={status.warna}>{status.label}</Lencana>
+                  </span>
                 </button>
               </li>
             );
