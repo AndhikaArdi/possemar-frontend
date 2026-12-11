@@ -5,12 +5,13 @@ import Tab from '@components/Tab';
 import { angka } from '@helpers/format';
 import { BAWAAN_MODERASI, bacaParamModerasi, TAB_MODERASI } from '@helpers/moderasi';
 import { useStatusRingkasan } from '@hooks/data/admin/analitik';
+import TabLaporanSaran from './components/TabLaporanSaran';
 import TabLaporanTempat from './components/TabLaporanTempat';
 import TabLaporanUlasan from './components/TabLaporanUlasan';
 
 // Moderasi (A9; fitur_admin_moderasi.md 2), Admin dan Superuser. Empat tab; angka di tab dari
 // A-21 `antrean` (sama dengan badge menu dan Ringkasan). Pilihan di URL (bacaParamModerasi).
-// Laporan & Saran (6.12) dan Ulasan Disembunyikan (6.13) masih sementara.
+// Ulasan Disembunyikan (6.13) masih sementara.
 const Moderasi = () => {
   const [cari, setCari] = useSearchParams();
   const navigate = useNavigate();
@@ -74,10 +75,13 @@ const Moderasi = () => {
               onBukaKantor={(id) => navigate(`/dashboard-admin/kantor-pos/${id}`)}
             />
           )}
-          {/* SEMENTARA: tab Laporan & Saran dibuat di 6.12, Ulasan Disembunyikan di 6.13 */}
-          {(p.tab === 'laporan-saran' || p.tab === 'ulasan-disembunyikan') && (
+          {p.tab === 'laporan-saran' && (
+            <TabLaporanSaran p={p} jumlahBelum={jumlahBelum('laporan_saran')} onUbah={ubah} />
+          )}
+          {/* SEMENTARA: tab Ulasan Disembunyikan dibuat di 6.13 */}
+          {p.tab === 'ulasan-disembunyikan' && (
             <p className="rounded-kotak border border-dashed border-garis-isian bg-putih p-6 text-14 text-teks-2">
-              Tab ini dibuat di langkah {p.tab === 'laporan-saran' ? '6.12' : '6.13'}.
+              Tab ini dibuat di langkah 6.13.
             </p>
           )}
         </Tab>

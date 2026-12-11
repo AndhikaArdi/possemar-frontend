@@ -17,6 +17,8 @@ export const BATAS = Object.freeze({
   placeIdAtauTautan: { maks: 2048 },
   kataKunciJelajah: { maks: 100 },
   halBalasan: { min: 3, maks: 80 },
+  judulBalasan: { min: 5, maks: 120 },
+  isiBalasan: { min: 10, maks: 2000 },
 });
 
 export const BATAS_RATING = Object.freeze({ min: 1, maks: 5 });
