@@ -85,6 +85,9 @@ const KUNCI = {
     'laporan_30_hari',
     'terakhir_discrape_pada',
     'hasil_scrape_terakhir',
+    // D-306 (6.14): angka untuk dialog Sembunyikan kantor pos
+    'jumlah_ulasan',
+    'jumlah_favorit',
   ],
 };
 

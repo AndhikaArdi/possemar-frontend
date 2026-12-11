@@ -8,8 +8,8 @@ import { pesanGalat } from '@helpers/notifikasi';
 import { galatIsianServer, periksaTeks } from '@helpers/validasi';
 
 // Dialog alasan sembunyikan (KA9), dipakai Jelajah Ulasan, Moderasi, dan Kantor Pos & Target.
-// pilihan = ALASAN_SEMBUNYIKAN_ULASAN / _KANTOR. Alasan wajib; keterangan ≤ 300 karakter, wajib
-// bila "Lainnya". onKirim({alasan, keterangan?}) mengembalikan Promise: berhasil → induk menutup
+// pilihan = ALASAN_SEMBUNYIKAN_ULASAN / _KANTOR; penjelasan = teks atau elemen (mis. daftar
+// akibat). Alasan wajib; keterangan ≤ 300 karakter, wajib bila "Lainnya". onKirim({alasan, keterangan?}) mengembalikan Promise: berhasil → induk menutup
 // dialog; galat → ditulis di dialog. Klik ganda tidak mengirim dua kali (penjaga `sedang`).
 const DialogAlasanSembunyikan = ({
   judul,
@@ -62,7 +62,11 @@ const DialogAlasanSembunyikan = ({
   return (
     <Modal terbuka onTutup={onBatal} judul={judul}>
       <form noValidate onSubmit={kirim} className="flex flex-col gap-4">
-        {penjelasan && <p className="text-13 leading-normal text-teks-2">{penjelasan}</p>}
+        {typeof penjelasan === 'string' ? (
+          <p className="text-13 leading-normal text-teks-2">{penjelasan}</p>
+        ) : (
+          penjelasan
+        )}
         <fieldset
           aria-describedby={galat.alasan ? idGalatAlasan : undefined}
           className="flex flex-col gap-1.5"

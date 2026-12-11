@@ -399,6 +399,11 @@ const bentukKantorData = (db, k) => {
     ).length,
     terakhir_discrape_pada: k.terakhir_discrape_pada,
     hasil_scrape_terakhir: baris?.status ?? null,
+    // D-306: angka untuk dialog Sembunyikan kantor pos (ulasan yang ikut tidak dihitung, favorit)
+    jumlah_ulasan: db.ulasan.filter(
+      (u) => u.kantor_id === k.id && !u.hilang_pada && !u.disembunyikan_admin_pada,
+    ).length,
+    jumlah_favorit: db.favorit.filter((f) => f.kantor_id === k.id).length,
   };
 };
 

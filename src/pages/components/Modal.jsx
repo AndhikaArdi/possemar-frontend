@@ -25,6 +25,12 @@ const TAMPILAN = {
     panel: 'h-full max-w-[340px] bg-putih p-6 text-teks',
     tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
   },
+  // Panel samping lebar (form admin, mis. Ubah data kantor pos)
+  panel: {
+    lapisan: 'items-stretch justify-end',
+    panel: 'h-full max-w-[480px] bg-putih p-[22px] text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
   penuh: {
     lapisan: 'items-stretch',
     panel: 'h-full bg-putih p-5 text-teks',

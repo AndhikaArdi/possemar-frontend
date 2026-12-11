@@ -69,7 +69,11 @@ const ruteAdmin = {
               loader: butuhAdmin,
               lazy: muat(() => import('@admin/pembaruan/Pembaruan')),
             },
-            sementara('data-kantor-pos', 'Kantor Pos & Target', jagaMenu('data-kantor-pos')),
+            {
+              path: 'data-kantor-pos',
+              loader: jagaMenu('data-kantor-pos'),
+              lazy: muat(() => import('@admin/data-kantor/KantorTarget')),
+            },
             {
               path: 'moderasi',
               loader: jagaMenu('moderasi'),
