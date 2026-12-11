@@ -19,6 +19,11 @@ export const ALASAN_SEMBUNYIKAN_KANTOR = Object.freeze([
 
 export const KODE_ALASAN_LAINNYA = 'lainnya';
 
+// Penjelasan di dialog sembunyikan ulasan (Jelajah Ulasan dan Moderasi)
+export const PENJELASAN_SEMBUNYIKAN_ULASAN =
+  'Ulasan dan semua fotonya tidak tampil di sisi user dan tidak dihitung di statistik. ' +
+  'Untuk ulasan web, pemiliknya melihat label "Disembunyikan oleh admin" dan alasan di bawah.';
+
 const PETA = new Map(
   [...ALASAN_SEMBUNYIKAN_ULASAN, ...ALASAN_SEMBUNYIKAN_KANTOR].map((a) => [a.kode, a.label]),
 );

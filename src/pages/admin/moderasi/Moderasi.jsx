@@ -1,0 +1,89 @@
+import { useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import HalamanAdmin from '@admin/components/HalamanAdmin';
+import Tab from '@components/Tab';
+import { angka } from '@helpers/format';
+import { BAWAAN_MODERASI, bacaParamModerasi, TAB_MODERASI } from '@helpers/moderasi';
+import { useStatusRingkasan } from '@hooks/data/admin/analitik';
+import TabLaporanTempat from './components/TabLaporanTempat';
+import TabLaporanUlasan from './components/TabLaporanUlasan';
+
+// Moderasi (A9; fitur_admin_moderasi.md 2), Admin dan Superuser. Empat tab; angka di tab dari
+// A-21 `antrean` (sama dengan badge menu dan Ringkasan). Pilihan di URL (bacaParamModerasi).
+// Laporan & Saran (6.12) dan Ulasan Disembunyikan (6.13) masih sementara.
+const Moderasi = () => {
+  const [cari, setCari] = useSearchParams();
+  const navigate = useNavigate();
+  const status = useStatusRingkasan();
+  const p = bacaParamModerasi(cari);
+  const antrean = status.data?.antrean ?? null;
+
+  const ubah = useCallback(
+    (perubahan) =>
+      setCari(
+        (lama) => {
+          const baru = new URLSearchParams(lama);
+          Object.entries(perubahan).forEach(([kunci, nilai]) => {
+            if (nilai === null || nilai === BAWAAN_MODERASI[kunci]) baru.delete(kunci);
+            else baru.set(kunci, String(nilai));
+          });
+          return baru;
+        },
+        { replace: true },
+      ),
+    [setCari],
+  );
+
+  // Ganti tab: pilihan tab lama tidak dibawa
+  const gantiTab = (tab) => setCari(tab === BAWAAN_MODERASI.tab ? {} : { tab }, { replace: true });
+
+  const daftarTab = TAB_MODERASI.map((t) => ({
+    nilai: t.nilai,
+    label: (
+      <>
+        {t.label}
+        {antrean && ' '}
+        {antrean && (
+          <span className="text-12 font-semibold text-teks-2">
+            · {angka(antrean[t.antrean])} {t.satuan}
+          </span>
+        )}
+      </>
+    ),
+  }));
+  const jumlahBelum = (kunci) => (antrean ? antrean[kunci] : null);
+
+  return (
+    <HalamanAdmin
+      eyebrow="Moderasi · Laporan & Saran bisa dibalas; laporan lain ditindak lewat data"
+      judul="Moderasi"
+    >
+      <div className="flex w-full max-w-[1240px] flex-col gap-4">
+        <Tab gaya="garis" label="Jenis laporan" daftar={daftarTab} aktif={p.tab} onGanti={gantiTab}>
+          {p.tab === 'laporan-ulasan' && (
+            <TabLaporanUlasan p={p} jumlahBelum={jumlahBelum('laporan_ulasan')} onUbah={ubah} />
+          )}
+          {p.tab === 'laporan-tempat' && (
+            <TabLaporanTempat
+              p={p}
+              jumlahBelum={jumlahBelum('laporan_tempat')}
+              onUbah={ubah}
+              onUbahData={(l) =>
+                navigate(`/dashboard-admin/data-kantor-pos?ubah=${l.kantor.id}&laporan=${l.id}`)
+              }
+              onBukaKantor={(id) => navigate(`/dashboard-admin/kantor-pos/${id}`)}
+            />
+          )}
+          {/* SEMENTARA: tab Laporan & Saran dibuat di 6.12, Ulasan Disembunyikan di 6.13 */}
+          {(p.tab === 'laporan-saran' || p.tab === 'ulasan-disembunyikan') && (
+            <p className="rounded-kotak border border-dashed border-garis-isian bg-putih p-6 text-14 text-teks-2">
+              Tab ini dibuat di langkah {p.tab === 'laporan-saran' ? '6.12' : '6.13'}.
+            </p>
+          )}
+        </Tab>
+      </div>
+    </HalamanAdmin>
+  );
+};
+
+export default Moderasi;

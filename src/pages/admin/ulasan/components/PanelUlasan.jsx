@@ -1,60 +1,27 @@
-import { useRef, useState } from 'react';
 import DialogAlasanSembunyikan from '@admin/components/DialogAlasanSembunyikan';
 import Bintang from '@components/Bintang';
 import FotoOrang from '@components/FotoOrang';
 import KeadaanMuat from '@components/KeadaanMuat';
 import Tombol from '@components/Tombol';
-import { ALASAN_SEMBUNYIKAN_ULASAN, labelAlasanSembunyikan } from '@data/alasanSembunyikan';
+import {
+  ALASAN_SEMBUNYIKAN_ULASAN,
+  labelAlasanSembunyikan,
+  PENJELASAN_SEMBUNYIKAN_ULASAN,
+} from '@data/alasanSembunyikan';
 import { cariKecamatan } from '@data/kecamatan';
 import { tanggalPendek } from '@helpers/format';
 import { LABEL_AKSI_MODERASI, LABEL_SUMBER_ULASAN } from '@helpers/jelajahUlasan';
-import { beritahu, konfirmasi } from '@helpers/notifikasi';
-import {
-  useDetailUlasanAdmin,
-  useMunculkanUlasan,
-  useSembunyikanUlasan,
-} from '@hooks/data/admin/moderasi';
+import { useDetailUlasanAdmin } from '@hooks/data/admin/moderasi';
+import { useAksiTampilUlasan } from '@hooks/useAksiTampilUlasan';
 import RincianUlasan from './RincianUlasan';
-
-const PENJELASAN =
-  'Ulasan dan semua fotonya tidak tampil di sisi user dan tidak dihitung di statistik. ' +
-  'Untuk ulasan web, pemiliknya melihat label "Disembunyikan oleh admin" dan alasan di bawah.';
 
 // Panel detail satu ulasan (3; A-41). Label model hanya dibaca. Sembunyikan (dialog alasan wajib)
 // dan Munculkan kembali (konfirmasi) hanya untuk Admin/Superuser; daftar dan panel diperbarui
 // lewat invalidasi kueri. Klik ganda tidak mengirim dua kali.
 const PanelUlasan = ({ id, bolehKelola, onTutup }) => {
   const detail = useDetailUlasanAdmin(id);
-  const sembunyikan = useSembunyikanUlasan();
-  const munculkan = useMunculkanUlasan();
-  const [dialog, setDialog] = useState(false);
-  const sedangMunculkan = useRef(false);
+  const aksi = useAksiTampilUlasan(id);
   const d = detail.data;
-
-  const kirimSembunyikan = async (badan) => {
-    await sembunyikan.mutateAsync({ id, ...badan });
-    setDialog(false);
-    beritahu.berhasil('Ulasan disembunyikan.');
-  };
-
-  const tanganiMunculkan = async () => {
-    if (sedangMunculkan.current) return;
-    sedangMunculkan.current = true;
-    try {
-      const ya = await konfirmasi({
-        judul: 'Munculkan kembali ulasan ini?',
-        teks: 'Ulasan tampil lagi di sisi user dan dihitung kembali di statistik.',
-        ya: 'Munculkan',
-      });
-      if (!ya) return;
-      await munculkan.mutateAsync(id);
-      beritahu.berhasil('Ulasan dimunculkan kembali.');
-    } catch (g) {
-      beritahu.galat(g);
-    } finally {
-      sedangMunculkan.current = false;
-    }
-  };
 
   return (
     <aside
@@ -143,12 +110,16 @@ const PanelUlasan = ({ id, bolehKelola, onTutup }) => {
             </p>
           )}
           {bolehKelola && d.status_tampil === 'disembunyikan' && (
-            <Tombol varian="sekunder" onClick={tanganiMunculkan} memproses={munculkan.isPending}>
+            <Tombol
+              varian="sekunder"
+              onClick={aksi.munculkanKembali}
+              memproses={aksi.memprosesMunculkan}
+            >
               Munculkan kembali
             </Tombol>
           )}
           {bolehKelola && d.status_tampil === 'tampil' && (
-            <Tombol varian="garisBahaya" onClick={() => setDialog(true)}>
+            <Tombol varian="garisBahaya" onClick={aksi.bukaDialog}>
               Sembunyikan ulasan
             </Tombol>
           )}
@@ -168,13 +139,13 @@ const PanelUlasan = ({ id, bolehKelola, onTutup }) => {
           )}
         </>
       )}
-      {dialog && (
+      {aksi.dialog && (
         <DialogAlasanSembunyikan
           judul="Sembunyikan ulasan ini?"
-          penjelasan={PENJELASAN}
+          penjelasan={PENJELASAN_SEMBUNYIKAN_ULASAN}
           pilihan={ALASAN_SEMBUNYIKAN_ULASAN}
-          onBatal={() => setDialog(false)}
-          onKirim={kirimSembunyikan}
+          onBatal={aksi.tutupDialog}
+          onKirim={aksi.kirimSembunyikan}
         />
       )}
     </aside>
