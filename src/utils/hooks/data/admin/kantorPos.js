@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import * as api from '@apis/admin/kantorPos';
+import * as apiPekerjaan from '@apis/admin/pekerjaan';
 import { kunciQuery } from '@apis/kunciQuery';
 import { ambilData, ambilDaftar, useMutasi, useMutasiIdempoten } from '../bantu';
 
 const k = kunciQuery.admin;
+const GALAT_DI_TEMPAT = { meta: { galatDiTempat: true } };
 
 // Data kantor pos tampil di halaman admin (analisis kantor) dan publik
 const SEGARKAN_KANTOR = [
@@ -44,6 +46,7 @@ export const useTambahKantor = () =>
   useMutasiIdempoten(
     (badan, kunci) => api.tambahKantor(badan, kunci),
     [k.pekerjaan.semua, k.statusRingkasan()],
+    GALAT_DI_TEMPAT,
   );
 
 // Dibuka setelah pekerjaan tambah kantor selesai (409 KEADAAN_BERUBAH bila belum)
@@ -60,5 +63,17 @@ export const usePratinjauTambah = (pekerjaanId, opsi) =>
 export const useSimpanTambah = () =>
   useMutasi(
     ({ pekerjaanId, ...badan }) => api.simpanTambah(pekerjaanId, badan),
-    [...SEGARKAN_KANTOR, k.pekerjaan.semua],
+    [...SEGARKAN_KANTOR, k.pekerjaan.semua, k.statusRingkasan(), k.antreanAnalisis()],
+    GALAT_DI_TEMPAT,
   );
+
+// Hasil Tambah kantor pos yang selesai tetapi belum disimpan/dibatalkan (A-76), agar pratinjau
+// bisa dibuka ulang (fitur_admin_kantor_pos.md 4 no. 5). Disegarkan bersama kunci pekerjaan.
+export const useTambahBelumDisimpan = (opsi) =>
+  useQuery({
+    queryKey: [...k.pekerjaan.semua, 'tambah-belum-disimpan'],
+    queryFn: ({ signal }) =>
+      apiPekerjaan.daftar({ jenis: 'tambah_kantor', status: 'selesai', batas: 5 }, { signal }),
+    select: (isi) => isi.data.find((p) => !p.ringkasan?.disimpan) ?? null,
+    ...opsi,
+  });

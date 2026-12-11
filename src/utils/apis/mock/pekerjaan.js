@@ -385,6 +385,13 @@ export const kemajuan = (db, job) => {
 
 // Batal biasa → dibatalkan; "Hentikan paksa" (paksa) → gagal dengan pesan (kunci dibuka)
 export const batalkan = (db, job, { paksa = false } = {}) => {
+  // Hasil Tambah kantor pos yang selesai tetapi belum disimpan: "Batalkan" di pratinjau
+  // (fitur_admin_kantor_pos.md 4: tercatat di Riwayat sebagai dibatalkan)
+  if (job.jenis === 'tambah_kantor' && job.status === 'selesai' && !job.ringkasan?.disimpan) {
+    job.status = 'dibatalkan';
+    catatLinimasa(job, db.jam(), 'Hasil tidak disimpan; dibatalkan admin.', 'peringatan');
+    return job;
+  }
   if (job.status === 'berjalan') {
     job.status = paksa ? 'gagal' : 'dibatalkan';
     job.selesai = iso(db.jam());

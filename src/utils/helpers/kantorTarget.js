@@ -30,6 +30,8 @@ export const bacaParamDataKantor = (cari) => ({
     : null,
   ubah: angkaUrl(cari, 'ubah'),
   laporan: angkaUrl(cari, 'laporan'),
+  // Dialog Tambah kantor pos: "baru" = isi Place ID; angka = id pekerjaan tambah_kantor
+  tambah: cari.get('tambah') === 'baru' ? 'baru' : angkaUrl(cari, 'tambah'),
 });
 
 export const cocokCariKantor = (b, q) => {

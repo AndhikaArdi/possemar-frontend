@@ -2397,7 +2397,9 @@ export const RUTE_ADMIN = [
     peran: 'AS',
     jalankan: ({ db, params, admin, body }) => {
       const job = cariPekerjaan(db, params.id);
-      if (job.status === 'berjalan')
+      const hasilTambah =
+        job.jenis === 'tambah_kantor' && job.status === 'selesai' && !job.ringkasan?.disimpan;
+      if (job.status === 'berjalan' || hasilTambah)
         catatLog(db, admin.id, 'batalkan_pekerjaan', 'pekerjaan', job.id);
       batalkan(db, job, { paksa: body?.paksa === true });
       return { data: bentukPekerjaan(db, job) };

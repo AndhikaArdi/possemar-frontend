@@ -1,12 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import DialogAlasanSembunyikan from '@admin/components/DialogAlasanSembunyikan';
 import FilterLipat from '@admin/components/FilterLipat';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import ChipPilihan from '@components/ChipPilihan';
 import IsianTeks from '@components/IsianTeks';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import Tombol from '@components/Tombol';
 import { ALASAN_SEMBUNYIKAN_KANTOR } from '@data/alasanSembunyikan';
 import { angka } from '@helpers/format';
@@ -19,21 +18,23 @@ import {
 } from '@hooks/data/admin/kantorPos';
 import { useIsianTertunda } from '@hooks/useIsianTertunda';
 import AkibatSembunyikan from './components/AkibatSembunyikan';
+import DialogTambahKantor from './components/DialogTambahKantor';
 import PanelUbahKantor from './components/PanelUbahKantor';
+import PitaTambahTertunda from './components/PitaTambahTertunda';
 import TabelKantorTarget from './components/TabelKantorTarget';
 
 // Kantor Pos & Target (A8; fitur_admin_kantor_pos.md 2–3), Admin dan Superuser. A-60 sekali;
 // cari (nama/Place ID) dan saringan di layar. URL: q, filter, ubah (panel), laporan (dari
-// Moderasi). Sembunyikan = dialog alasan (A-62); Munculkan = konfirmasi (A-63). Tambah kantor
-// pos dibuat di 6.15.
+// Moderasi), tambah ("baru" atau id pekerjaan; dialog Tambah kantor pos, bagian 4).
+// Sembunyikan = dialog alasan (A-62); Munculkan = konfirmasi (A-63).
 const KantorTarget = () => {
   const [cari, setCari] = useSearchParams();
+  const navigate = useNavigate();
   const p = bacaParamDataKantor(cari);
   const data = useDataKantor({});
   const sembunyikan = useSembunyikanKantor();
   const munculkan = useMunculkanKantor();
   const [disembunyikan, setDisembunyikan] = useState(null);
-  const [tambah, setTambah] = useState(false);
   const sedangMunculkan = useRef(false);
 
   const ubahUrl = useCallback(
@@ -57,6 +58,7 @@ const KantorTarget = () => {
   const saring = SARING_DATA_KANTOR.find((s) => s.nilai === p.filter);
   const baris = saring ? tercari.filter(saring.cocok) : tercari;
   const terbuka = p.ubah !== null ? (semua.find((b) => b.id === p.ubah) ?? null) : null;
+  const placeIdAda = new Set(semua.map((b) => b.target?.place_id).filter(Boolean));
 
   const tanganiMunculkan = async (b) => {
     if (sedangMunculkan.current) return;
@@ -90,9 +92,10 @@ const KantorTarget = () => {
     <HalamanAdmin
       eyebrow="Data"
       judul="Kantor Pos & Target"
-      aksi={<Tombol onClick={() => setTambah(true)}>+ Tambah kantor pos</Tombol>}
+      aksi={<Tombol onClick={() => ubahUrl({ tambah: 'baru' })}>+ Tambah kantor pos</Tombol>}
     >
       <div className="flex w-full max-w-[1240px] flex-col gap-4">
+        <PitaTambahTertunda onBuka={(id) => ubahUrl({ tambah: id })} />
         <section
           aria-label="Cari dan saring kantor pos"
           className="flex flex-col gap-3 rounded-kotak border border-garis bg-putih p-4"
@@ -167,10 +170,16 @@ const KantorTarget = () => {
           onKirim={kirimSembunyikan}
         />
       )}
-      {/* SEMENTARA: alur Tambah kantor pos (Place ID → run kecil → pratinjau → simpan) di 6.15 */}
-      <Modal terbuka={tambah} onTutup={() => setTambah(false)} judul="Tambah kantor pos">
-        <p className="text-14 text-teks-2">Tambah kantor pos dibuat di langkah 6.15.</p>
-      </Modal>
+      {p.tambah !== null && (
+        <DialogTambahKantor
+          pekerjaanId={p.tambah === 'baru' ? null : p.tambah}
+          placeIdAda={placeIdAda}
+          onMulai={(id) => ubahUrl({ tambah: id })}
+          onTutup={() => ubahUrl({ tambah: null })}
+          onBaru={() => ubahUrl({ tambah: 'baru' })}
+          onBukaAnalisis={() => navigate('/dashboard-admin/pembaruan?tab=analisis')}
+        />
+      )}
     </HalamanAdmin>
   );
 };

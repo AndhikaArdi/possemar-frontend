@@ -59,7 +59,9 @@ export const alamatPekerjaan = (pekerjaan) => {
   if (pekerjaan.jenis === 'perbarui_data') {
     return `/dashboard-admin/pembaruan?pekerjaan=${pekerjaan.id}`;
   }
-  if (pekerjaan.jenis === 'tambah_kantor') return '/dashboard-admin/data-kantor-pos';
+  if (pekerjaan.jenis === 'tambah_kantor') {
+    return `/dashboard-admin/data-kantor-pos?tambah=${pekerjaan.id}`;
+  }
   return '/dashboard-admin/pembaruan';
 };
 

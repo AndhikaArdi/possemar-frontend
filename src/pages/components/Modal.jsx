@@ -10,6 +10,7 @@ const daftarFokus = (wadah) => (wadah ? [...wadah.querySelectorAll(YANG_BISA_DIF
 const LEBAR = {
   sedang: 'max-w-[480px] admin:max-w-[500px]',
   besar: 'max-w-[640px]',
+  lebar: 'max-w-[760px]', // dialog bertahap admin (Tambah kantor pos)
 };
 
 const TAMPILAN = {
