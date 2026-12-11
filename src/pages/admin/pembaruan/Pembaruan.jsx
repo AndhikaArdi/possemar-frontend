@@ -20,7 +20,8 @@ const Pembaruan = () => {
   const tab = TAB.some((t) => t.nilai === cari.get('tab')) ? cari.get('tab') : 'perbarui-data';
   const idPekerjaan = Number(cari.get('pekerjaan')) || null;
   const bukaUlasanGagal = (id) =>
-    navigate(`/dashboard-admin/ulasan?analisis=gagal&pekerjaan=${id}`);
+    // Satu run mencakup ulasan dari tanggal mana pun, jadi periode = semua
+    navigate(`/dashboard-admin/ulasan?periode=semua&analisis=gagal&pekerjaan=${id}`);
 
   const ubah = (perubahan) =>
     setCari(

@@ -86,11 +86,14 @@ describe('Per Kantor Pos admin', () => {
 
     await user.click(chip(`Perlu perhatian ${perhatian.length}`));
     await waitFor(() => expect(cari(router).saring).toBe('perhatian'));
-    const nama = within(tabel())
-      .getAllByRole('button')
-      .filter((b) => b.closest('td'))
-      .map((b) => b.textContent);
-    expect(nama).toHaveLength(perhatian.length);
+    const namaBaris = () =>
+      within(tabel())
+        .getAllByRole('button')
+        .filter((b) => b.closest('td'))
+        .map((b) => b.textContent);
+    // Tabel digambar ulang setelah URL berubah
+    await waitFor(() => expect(namaBaris()).toHaveLength(perhatian.length));
+    const nama = namaBaris();
     perhatian.forEach((b) => expect(nama.some((n) => n.startsWith(b.nama))).toBe(true));
     expect(
       screen.getByText(`Menampilkan ${perhatian.length} dari ${data.length} kantor pos`, {

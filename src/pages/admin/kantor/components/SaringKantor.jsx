@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import ChipPilihan from '@components/ChipPilihan';
 import IsianTeks from '@components/IsianTeks';
 import KolomPilihan from '@components/KolomPilihan';
@@ -6,8 +5,7 @@ import Tombol from '@components/Tombol';
 import { ASPEK } from '@data/aspek';
 import { KECAMATAN } from '@data/kecamatan';
 import { SARING_KANTOR, URUT_KANTOR } from '@helpers/kantorAdmin';
-
-const JEDA_CARI_MS = 300;
+import { useIsianTertunda } from '@hooks/useIsianTertunda';
 
 const PILIHAN_KECAMATAN = [
   { nilai: '', label: `Semua kecamatan (${KECAMATAN.length})` },
@@ -20,19 +18,7 @@ const PILIHAN_URUT = URUT_KANTOR.map((u) => ({ nilai: u.nilai, label: u.label })
 // Ekspor Excel, lalu chip saringan dengan jumlahnya. Ketikan cari dikirim setelah jeda 300 ms
 // agar tidak satu request per huruf. p = bacaParamKantor; jumlah = {saring: n}.
 const SaringKantor = ({ p, jumlah, adaLaporan, onUbah, onEkspor }) => {
-  const [teks, setTeks] = useState(p.q);
-  // URL berubah dari luar (Kembali, tautan): isian ikut, kecuali hasil ketikan sendiri
-  const [qTadi, setQTadi] = useState(p.q);
-  if (p.q !== qTadi) {
-    setQTadi(p.q);
-    if (p.q !== teks.trim()) setTeks(p.q);
-  }
-
-  useEffect(() => {
-    if (teks.trim() === p.q) return undefined;
-    const t = setTimeout(() => onUbah({ q: teks.trim() }), JEDA_CARI_MS);
-    return () => clearTimeout(t);
-  }, [teks, p.q, onUbah]);
+  const [teks, setTeks] = useIsianTertunda(p.q, (q) => onUbah({ q }));
 
   return (
     <section
