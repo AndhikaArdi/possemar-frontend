@@ -1,11 +1,22 @@
 import KolomPilihan from '@components/KolomPilihan';
-import { PERIODE, SUMBER } from '@data/periode';
+import { FILTER_BAWAAN, PERIODE, SUMBER } from '@data/periode';
 import { useFilterUrl } from '@hooks/useFilterUrl';
+import FilterLipat from './FilterLipat';
 
+// Filter global Periode + Sumber di bilah atas. Di layar sempit dilipat jadi tombol
+// "Periode & sumber (n)" (n = yang tidak bawaan), agar tidak tertukar dengan tombol "Filter"
+// halaman (Q1 6.13.1).
 const FilterGlobal = () => {
   const { periode, sumber, atur } = useFilterUrl();
+  const jumlahAktif =
+    Number(periode !== FILTER_BAWAAN.periode) + Number(sumber !== FILTER_BAWAAN.sumber);
   return (
-    <>
+    <FilterLipat
+      label="Periode & sumber"
+      judul="Periode dan sumber"
+      jumlahAktif={jumlahAktif}
+      onHapusSemua={() => atur(FILTER_BAWAAN)}
+    >
       <KolomPilihan
         label="Periode"
         gayaLabel="samping"
@@ -30,7 +41,7 @@ const FilterGlobal = () => {
           </button>
         ))}
       </div>
-    </>
+    </FilterLipat>
   );
 };
 

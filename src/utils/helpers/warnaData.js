@@ -63,6 +63,9 @@ export const warnaJumlah = (jumlah, maks) => {
   return campur(WARNA_DATA.tengah, WARNA_DATA.jumlah, t);
 };
 
+// Tiga kecamatan yang dibandingkan (urutan tetap, kanvas Peta Wilayah admin): gelap, emas tua, biru muda
+export const WARNA_BANDING = Object.freeze(['#2b1a10', '#b08a2e', '#8fa9c4']);
+
 export const TEKS_DATA = Object.freeze({ gelap: '#1f1a15', terang: '#ffffff' });
 
 // Warna angka di atas sel/petak berwarna: gelap atau putih, mana yang kontrasnya lebih tinggi

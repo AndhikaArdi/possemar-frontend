@@ -32,5 +32,10 @@ export default defineConfig(({ command, mode }) => ({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.js'],
     include: ['tests/**/*.test.{js,jsx}'],
+    // Laptop: batas waktu per tes 20 detik (bawaan 5 detik) dan paling banyak 2 berkas tes
+    // berjalan bersamaan, agar tes berat tidak berebut CPU lalu kehabisan waktu (keputusan 6.2).
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
+    maxWorkers: 2,
   },
 }));

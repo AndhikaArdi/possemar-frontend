@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '@apis/admin/pekerjaan';
 import { kunciQuery } from '@apis/kunciQuery';
 import { ambilData, ambilDaftar, opsiHalaman, useMutasi, useMutasiIdempoten } from '../bantu';
@@ -15,9 +16,21 @@ const berjalan = (q) => {
 
 const SEGARKAN_PEKERJAAN = [k.pekerjaan.semua, k.statusRingkasan(), k.antreanAnalisis()];
 
-// variabel: {batas_biaya_usd?, tetap_jalankan?}. Bertanda IK.
+// variabel: {batas_biaya_usd?, tetap_jalankan?}. Bertanda IK. Galat ditampilkan di dialog.
 export const usePerbaruiData = () =>
-  useMutasiIdempoten((badan, kunci) => api.perbaruiData(badan, kunci), SEGARKAN_PEKERJAAN);
+  useMutasiIdempoten((badan, kunci) => api.perbaruiData(badan, kunci), SEGARKAN_PEKERJAAN, {
+    meta: { galatDiTempat: true },
+  });
+
+// Kartu "Sebelum mulai" Perbarui Data (A-71)
+export const usePersiapanPerbarui = (opsi) =>
+  useQuery({
+    queryKey: k.pekerjaan.persiapan(),
+    queryFn: ({ signal }) => api.persiapanPerbarui({ signal }),
+    select: ambilData,
+    staleTime: 0,
+    ...opsi,
+  });
 
 // variabel: {pekerjaanId, kantorId}
 export const useSetujuiTempat = () =>
@@ -26,9 +39,11 @@ export const useSetujuiTempat = () =>
     [...SEGARKAN_PEKERJAAN, ['admin', 'data-kantor-pos']],
   );
 
-// variabel: {mode?}. Bertanda IK.
+// variabel: {mode?}. Bertanda IK. Galat ditampilkan di dialog.
 export const useJalankanAnalisis = () =>
-  useMutasiIdempoten((badan, kunci) => api.jalankanAnalisis(badan, kunci), SEGARKAN_PEKERJAAN);
+  useMutasiIdempoten((badan, kunci) => api.jalankanAnalisis(badan, kunci), SEGARKAN_PEKERJAAN, {
+    meta: { galatDiTempat: true },
+  });
 
 export const useRiwayatPekerjaan = (params, opsi) =>
   useInfiniteQuery({ ...opsiHalaman(k.pekerjaan.daftar(params), api.daftar, params), ...opsi });
@@ -59,6 +74,38 @@ export const useTempatPekerjaan = (id, params, opsi) =>
     ...opsi,
   });
 
+// Saat pekerjaan baru saja berakhir: satu kali muat lagi agar angka akhir ikut masuk
+export const useMuatSaatBerakhir = (refetch, berjalan) => {
+  const tadiBerjalan = useRef(berjalan);
+  useEffect(() => {
+    if (tadiBerjalan.current && !berjalan) refetch();
+    tadiBerjalan.current = berjalan;
+  }, [berjalan, refetch]);
+};
+
+// Tabel langsung per Place ID: muat penuh sekali, lalu tiap 5 detik hanya baris yang berubah
+// sejak `waktu_server` terakhir (A-79 `sejak`), digabung menurut kantor. → {baris, waktu_server}
+export const useTempatLangsung = (id, { berjalan = false } = {}) => {
+  const queryClient = useQueryClient();
+  const kunci = k.pekerjaan.tempat(id, { langsung: true });
+  const q = useQuery({
+    queryKey: kunci,
+    queryFn: async ({ signal }) => {
+      const lama = queryClient.getQueryData(kunci);
+      const params = lama ? { sejak: lama.waktu_server } : undefined;
+      const hasil = await api.tempat(id, params, { signal });
+      const peta = new Map((lama?.baris ?? []).map((b) => [b.kantor.id, b]));
+      hasil.data.forEach((b) => peta.set(b.kantor.id, b));
+      return { baris: [...peta.values()], waktu_server: hasil.meta.waktu_server };
+    },
+    enabled: ada(id),
+    staleTime: 0,
+    refetchInterval: berjalan ? JEDA_RINCIAN_PEKERJAAN_MS : false,
+  });
+  useMuatSaatBerakhir(q.refetch, berjalan);
+  return q;
+};
+
 const rincian = (queryKey, ambil, id) => ({
   queryKey,
   queryFn: ({ signal }) => ambil(id, { signal }),
@@ -72,6 +119,24 @@ export const useBatchPekerjaan = (id, opsi) =>
 
 export const useTerbaruPekerjaan = (id, opsi) =>
   useQuery({ ...rincian(k.pekerjaan.terbaru(id), api.terbaru, id), ...opsi });
+
+// Tabel batch dan 20 review terbaru Update Analisis: tiap 5 detik selama pekerjaan berjalan,
+// lalu sekali lagi saat berakhir
+const opsiLangsung = (berjalan) => ({
+  refetchInterval: berjalan ? JEDA_RINCIAN_PEKERJAAN_MS : false,
+});
+
+export const useBatchLangsung = (id, { berjalan = false } = {}) => {
+  const q = useBatchPekerjaan(id, opsiLangsung(berjalan));
+  useMuatSaatBerakhir(q.refetch, berjalan);
+  return q;
+};
+
+export const useTerbaruLangsung = (id, { berjalan = false } = {}) => {
+  const q = useTerbaruPekerjaan(id, opsiLangsung(berjalan));
+  useMuatSaatBerakhir(q.refetch, berjalan);
+  return q;
+};
 
 export const usePerubahanPekerjaan = (id, params, opsi) =>
   useInfiniteQuery({

@@ -4,7 +4,8 @@ const FORMAT_RATING = new Intl.NumberFormat('id-ID', {
 });
 const FORMAT_JUMLAH = new Intl.NumberFormat('id-ID');
 
-const Bintang = ({ nilai, jumlah, ringkas = false }) => {
+// ukuran 'kecil' untuk baris keterangan yang rapat (kartu ulasan admin)
+const Bintang = ({ nilai, jumlah, ringkas = false, ukuran = 'sedang' }) => {
   if (ringkas) {
     return (
       <span className="inline-flex items-center gap-1 text-13">
@@ -29,7 +30,7 @@ const Bintang = ({ nilai, jumlah, ringkas = false }) => {
     <span
       role="img"
       aria-label={`Rating ${penuh} dari 5`}
-      className="text-15 tracking-[2px] text-bintang"
+      className={`text-bintang ${ukuran === 'kecil' ? 'text-12 tracking-[1px]' : 'text-15 tracking-[2px]'}`}
     >
       {'★'.repeat(penuh)}
       {'☆'.repeat(5 - penuh)}

@@ -10,13 +10,6 @@ const PERAN_MENU = Object.fromEntries(
 );
 const jagaMenu = (kunci) => butuhPeran(...PERAN_MENU[kunci]);
 
-const sementara = (path, judul, loader = butuhAdmin) => ({
-  path,
-  loader,
-  handle: { judul },
-  lazy: muat(() => import('@admin/HalamanSementaraAdmin')),
-});
-
 const ruteAdmin = {
   path: '/dashboard-admin',
   ErrorBoundary: GalatRute,
@@ -25,7 +18,13 @@ const ruteAdmin = {
     {
       path: 'masuk',
       loader: hanyaTamuAdmin,
-      lazy: muat(() => import('@admin/MasukAdminSementara')),
+      lazy: muat(() => import('@admin/masuk/MasukAdmin')),
+    },
+    // Halaman cetak PDF (tab baru dari dialog Ekspor): tanpa sidebar, semua peran
+    {
+      path: 'cetak',
+      loader: butuhAdmin,
+      lazy: muat(() => import('@admin/cetak/CetakLaporan')),
     },
     {
       loader: butuhAdmin,
@@ -39,17 +38,61 @@ const ruteAdmin = {
               loader: butuhAdmin,
               lazy: muat(() => import('@admin/ringkasan/Ringkasan')),
             },
-            sementara('wilayah', 'Peta Wilayah'),
-            sementara('aspek/:aspek', 'Analisis per Aspek'),
-            sementara('kantor-pos', 'Per Kantor Pos'),
-            sementara('kantor-pos/:id', 'Detail Kantor Pos'),
-            sementara('ulasan', 'Jelajah Ulasan'),
-            sementara('pembaruan', 'Pembaruan Data'),
-            sementara('data-kantor-pos', 'Kantor Pos & Target', jagaMenu('data-kantor-pos')),
-            sementara('moderasi', 'Moderasi', jagaMenu('moderasi')),
-            sementara('akun', 'Akun Admin', jagaMenu('akun')),
-            sementara('log', 'Log Aktivitas', jagaMenu('log')),
-            sementara('saya', 'Profil saya'),
+            {
+              path: 'wilayah',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/wilayah/PetaWilayahAdmin')),
+            },
+            {
+              path: 'aspek/:aspek',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/aspek/AnalisisAspek')),
+            },
+            {
+              path: 'kantor-pos',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/kantor/DaftarKantorAdmin')),
+            },
+            {
+              path: 'kantor-pos/:id',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/kantor/DetailKantorAdmin')),
+            },
+            {
+              path: 'ulasan',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/ulasan/JelajahUlasan')),
+            },
+            {
+              path: 'pembaruan',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/pembaruan/Pembaruan')),
+            },
+            {
+              path: 'data-kantor-pos',
+              loader: jagaMenu('data-kantor-pos'),
+              lazy: muat(() => import('@admin/data-kantor/KantorTarget')),
+            },
+            {
+              path: 'moderasi',
+              loader: jagaMenu('moderasi'),
+              lazy: muat(() => import('@admin/moderasi/Moderasi')),
+            },
+            {
+              path: 'akun',
+              loader: jagaMenu('akun'),
+              lazy: muat(() => import('@admin/akun/AkunAdmin')),
+            },
+            {
+              path: 'log',
+              loader: jagaMenu('log'),
+              lazy: muat(() => import('@admin/log/LogAktivitas')),
+            },
+            {
+              path: 'saya',
+              loader: butuhAdmin,
+              lazy: muat(() => import('@admin/profil/ProfilAdmin')),
+            },
             {
               path: '*',
               loader: butuhAdmin,

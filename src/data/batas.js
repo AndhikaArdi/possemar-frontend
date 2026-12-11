@@ -17,6 +17,8 @@ export const BATAS = Object.freeze({
   placeIdAtauTautan: { maks: 2048 },
   kataKunciJelajah: { maks: 100 },
   halBalasan: { min: 3, maks: 80 },
+  judulBalasan: { min: 5, maks: 120 },
+  isiBalasan: { min: 10, maks: 2000 },
 });
 
 export const BATAS_RATING = Object.freeze({ min: 1, maks: 5 });
@@ -25,6 +27,9 @@ export const BATAS_RATING = Object.freeze({ min: 1, maks: 5 });
 export const BATAS_MINIMAL_ULASAN = 5;
 
 export const BATAS_BIAYA_USD = Object.freeze({ min: 0.5, maks: 20 });
+
+// Update Analisis mengirim maks. 200 review per panggilan ke layanan ML (fitur_update_analisis.md 4)
+export const UKURAN_BATCH_ANALISIS = 200;
 
 export const BATAS_FOTO = Object.freeze({
   jumlahPerUlasan: 5,

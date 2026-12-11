@@ -1,9 +1,17 @@
 import { ASPEK } from '@data/aspek';
+import { KECAMATAN } from '@data/kecamatan';
+import { ulasanTampil } from './db';
 import { VERSI_ANALISIS, VERSI_LAMA } from './dbAdmin';
+import { hitungSebutan, skorDari } from './statistikAdmin';
 
 const iso = (ms) => new Date(ms).toISOString();
 const KODE_10 = ASPEK.map((a) => a.kode);
-export const UKURAN_BATCH_CONTOH = 20; // backend sungguhan: maks. 200 per batch
+// Backend sungguhan: maks. 200 review per batch. Contoh kecil agar beberapa batch terlihat.
+export const UKURAN_BATCH_CONTOH = 5;
+export const DETIK_PER_BATCH = 4;
+// Batch ke-2 selalu diulang sekali (contoh pesan "diulang"); dengan ?msw=batch-gagal batch itu
+// gagal setelah 3 percobaan dan reviewnya ditandai gagal (fitur_update_analisis.md 6)
+export const BATCH_DIULANG = 2;
 
 // Jadwal tahap (detik sejak mulai)
 const JADWAL = {
@@ -26,9 +34,20 @@ const JADWAL = {
   persetujuan_tempat: [['menyimpan', 0]],
 };
 
+// {tahap: waktu mulai} untuk tahap yang sudah dicapai (kartu penanda tahap)
+export const tahapMulai = (job, sekarangMs) => {
+  const mulaiMs = Date.parse(job.mulai);
+  const akhirMs = job.selesai ? Date.parse(job.selesai) : sekarangMs;
+  const hasil = {};
+  (JADWAL[job.jenis] ?? []).forEach(([nama, detik]) => {
+    if (mulaiMs + detik * 1000 <= akhirMs) hasil[nama] = iso(mulaiMs + detik * 1000);
+  });
+  return hasil;
+};
+
 const durasi = (job) => {
   if (job.jenis === 'perbarui_data') return 95;
-  if (job.jenis === 'analisis') return 10 + 3 * job.sim.batchTotal + 3;
+  if (job.jenis === 'analisis') return 10 + DETIK_PER_BATCH * job.sim.batchTotal + 3;
   if (job.jenis === 'tambah_kantor') return 15;
   return 4;
 };
@@ -38,7 +57,9 @@ const tahapPada = (job, t) => {
   JADWAL[job.jenis].forEach(([nama, mulai]) => {
     if (t >= mulai) tahap = nama;
   });
-  if (job.jenis === 'analisis' && t >= 10 + 3 * job.sim.batchTotal) tahap = 'menghitung_statistik';
+  if (job.jenis === 'analisis' && t >= 10 + DETIK_PER_BATCH * job.sim.batchTotal) {
+    tahap = 'menghitung_statistik';
+  }
   return tahap;
 };
 
@@ -57,6 +78,52 @@ export const perluDianalisis = (db, mode = 'biasa') =>
       return null;
     })
     .filter(Boolean);
+
+// Skor aspek per kantor pos dan kecamatan: {"kantor:12:parkir": 46}. Disimpan di awal Update
+// Analisis untuk tabel "Perubahan skor" (fitur_admin_pembaruan_data.md 3.3)
+const petaSkor = (db) => {
+  const tampil = ulasanTampil(db);
+  const peta = new Map();
+  const isi = (jenis, id, daftar) =>
+    KODE_10.forEach((kode) =>
+      peta.set(`${jenis}:${id}:${kode}`, skorDari(hitungSebutan(daftar, kode))),
+    );
+  db.kantor
+    .filter((k) => !k.disembunyikan_pada)
+    .forEach((k) =>
+      isi(
+        'kantor',
+        k.id,
+        tampil.filter((u) => u.kantor_id === k.id),
+      ),
+    );
+  KECAMATAN.forEach((kec) => {
+    const kantor = new Set(db.kantor.filter((k) => k.kecamatan_id === kec.id).map((k) => k.id));
+    isi(
+      'kecamatan',
+      kec.id,
+      tampil.filter((u) => kantor.has(u.kantor_id)),
+    );
+  });
+  return peta;
+};
+
+const perubahanSkor = (db, sebelum) => {
+  const sesudah = petaSkor(db);
+  const nama = (jenis, id) =>
+    jenis === 'kantor'
+      ? db.kantor.find((k) => k.id === id)?.nama
+      : KECAMATAN.find((k) => k.id === id)?.nama;
+  return [...sesudah.entries()]
+    .map(([kunci, skor]) => {
+      const [jenis, id, aspek] = kunci.split(':');
+      return { jenis, id: Number(id), aspek, sebelum: sebelum.get(kunci) ?? null, sesudah: skor };
+    })
+    .filter((r) => r.sebelum !== null && r.sesudah !== null && r.sebelum !== r.sesudah)
+    .sort((a, b) => Math.abs(b.sesudah - b.sebelum) - Math.abs(a.sesudah - a.sebelum))
+    .slice(0, 20)
+    .map((r) => ({ ...r, nama: nama(r.jenis, r.id) ?? '' }));
+};
 
 export const buatPekerjaan = (db, jenis, { admin, kunci, lain = {}, sim = {} }) => {
   db.idBerikut.pekerjaan += 1;
@@ -116,6 +183,10 @@ export const buatPekerjaan = (db, jenis, { admin, kunci, lain = {}, sim = {} }) 
     job.sim.perlu = perlu;
     job.sim.diproses = 0;
     job.sim.batchTotal = Math.max(1, Math.ceil(perlu.length / UKURAN_BATCH_CONTOH));
+    job.sim.gagalId = new Set();
+    job.sim.dampak = new Map();
+    job.sim.skorAwal = petaSkor(db);
+    job.sim.batchGagal = Boolean(db.batchGagal);
     job.jumlah_target = perlu.length;
     job.ringkasan = {
       dianalisis: 0,
@@ -189,12 +260,24 @@ const sinkronPerbarui = (db, job, t, mulaiMs) => {
   if (t >= 75) catatLinimasa(job, mulaiMs + 75000, 'Mulai menyimpan per tempat.');
 };
 
+const negatif = (aspek) => aspek.filter((a) => a.sentimen === 'negative').length;
+
 const sinkronAnalisis = (db, job, t, mulaiMs) => {
   const { perlu } = job.sim;
   const target =
-    t < 10 ? 0 : Math.min(perlu.length, Math.floor(((t - 10) / 3) * UKURAN_BATCH_CONTOH));
+    t < 10
+      ? 0
+      : Math.min(perlu.length, Math.floor(((t - 10) / DETIK_PER_BATCH) * UKURAN_BATCH_CONTOH));
   while (job.sim.diproses < target) {
     const { u, alasan } = perlu[job.sim.diproses];
+    const noBatch = Math.floor(job.sim.diproses / UKURAN_BATCH_CONTOH) + 1;
+    job.sim.diproses += 1;
+    if (job.sim.batchGagal && noBatch === BATCH_DIULANG) {
+      u.analisis = { ...(u.analisis ?? {}), status: 'gagal', pekerjaan_id: job.id };
+      job.sim.gagalId.add(u.id);
+      job.ringkasan.gagal += 1;
+      continue;
+    }
     const lama = u.aspek.map((a) => ({ ...a }));
     if (u.teks) {
       const sentimen = u.rating >= 4 ? 'positive' : u.rating <= 2 ? 'negative' : 'neutral';
@@ -211,15 +294,19 @@ const sinkronAnalisis = (db, job, t, mulaiMs) => {
       pekerjaan_id: job.id,
     };
     u.teks_berubah = false;
+    const d = job.sim.dampak.get(u.kantor_id) ?? { dianalisis: 0, negatif_bertambah: 0 };
+    d.dianalisis += 1;
+    d.negatif_bertambah += Math.max(0, negatif(u.aspek) - negatif(lama));
+    job.sim.dampak.set(u.kantor_id, d);
     job.ringkasan.terbaru.push({
       review_id: u.id,
       alasan,
       aspek_lama: alasan === 'teks_berubah' || job.ringkasan.mode === 'versi_lama' ? lama : null,
     });
     job.ringkasan.terbaru = job.ringkasan.terbaru.slice(-20);
-    job.sim.diproses += 1;
   }
-  job.jumlah_berhasil = job.sim.diproses;
+  job.jumlah_berhasil = job.sim.diproses - job.sim.gagalId.size;
+  job.jumlah_gagal = job.sim.gagalId.size;
   if (t >= 8) catatLinimasa(job, mulaiMs + 8000, 'Layanan ML sudah bangun.');
 };
 
@@ -240,9 +327,19 @@ const selesaikan = (db, job, mulaiMs) => {
     };
     db.infoDiperbarui = job.selesai;
   }
+  if (job.jenis === 'analisis') {
+    job.sim.perubahanSkor = perubahanSkor(db, job.sim.skorAwal);
+  }
   if (job.jenis === 'tambah_kantor') {
     job.biaya_usd = 0.09;
-    job.ringkasan = { ...job.ringkasan, siap: true };
+    job.ringkasan = {
+      ...job.ringkasan,
+      siap: true,
+      nama: 'Kantor Pos Contoh Baru',
+      place_id: job.sim.placeId,
+      kategori: 'Kantor Pos',
+      jumlah_ulasan_google: 37,
+    };
   }
   if (job.jenis === 'persetujuan_tempat') {
     const r = db.pekerjaanTempat.find(
@@ -286,12 +383,26 @@ export const kemajuan = (db, job) => {
   return null;
 };
 
-export const batalkan = (db, job) => {
-  if (job.status === 'berjalan') {
+// Batal biasa → dibatalkan; "Hentikan paksa" (paksa) → gagal dengan pesan (kunci dibuka)
+export const batalkan = (db, job, { paksa = false } = {}) => {
+  // Hasil Tambah kantor pos yang selesai tetapi belum disimpan: "Batalkan" di pratinjau
+  // (fitur_admin_kantor_pos.md 4: tercatat di Riwayat sebagai dibatalkan)
+  if (job.jenis === 'tambah_kantor' && job.status === 'selesai' && !job.ringkasan?.disimpan) {
     job.status = 'dibatalkan';
+    catatLinimasa(job, db.jam(), 'Hasil tidak disimpan; dibatalkan admin.', 'peringatan');
+    return job;
+  }
+  if (job.status === 'berjalan') {
+    job.status = paksa ? 'gagal' : 'dibatalkan';
     job.selesai = iso(db.jam());
     job.tahap = null;
-    catatLinimasa(job, db.jam(), 'Dibatalkan admin.', 'peringatan');
+    if (paksa) job.pesan_error = 'Dihentikan paksa oleh admin.';
+    catatLinimasa(
+      job,
+      db.jam(),
+      paksa ? 'Dihentikan paksa admin.' : 'Dibatalkan admin.',
+      paksa ? 'galat' : 'peringatan',
+    );
   }
   return job;
 };

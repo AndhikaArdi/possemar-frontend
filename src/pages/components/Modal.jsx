@@ -10,6 +10,7 @@ const daftarFokus = (wadah) => (wadah ? [...wadah.querySelectorAll(YANG_BISA_DIF
 const LEBAR = {
   sedang: 'max-w-[480px] admin:max-w-[500px]',
   besar: 'max-w-[640px]',
+  lebar: 'max-w-[760px]', // dialog bertahap admin (Tambah kantor pos)
 };
 
 const TAMPILAN = {
@@ -23,6 +24,12 @@ const TAMPILAN = {
   samping: {
     lapisan: 'items-stretch justify-end',
     panel: 'h-full max-w-[340px] bg-putih p-6 text-teks',
+    tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
+  },
+  // Panel samping lebar (form admin, mis. Ubah data kantor pos)
+  panel: {
+    lapisan: 'items-stretch justify-end',
+    panel: 'h-full max-w-[480px] bg-putih p-[22px] text-teks',
     tutup: 'text-teks-2 hover:bg-gading hover:text-teks',
   },
   penuh: {

@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '@apis/admin/analitik';
 import { kunciQuery } from '@apis/kunciQuery';
 import { ambilData, ambilDaftar, opsiHalaman } from '../bantu';
@@ -26,6 +27,23 @@ export const useStatusRingkasan = (opsi) =>
       q.state.data?.data?.pekerjaan_aktif ? JEDA_STATUS_SAAT_PEKERJAAN_MS : false,
     ...opsi,
   });
+
+// Setelah pekerjaan yang mengubah angka berakhir, angka Ringkasan dimuat ulang
+// (fitur_admin_ringkasan.md 3). `pekerjaanAktif` = A-21 `pekerjaan_aktif` (dipoll 5 detik).
+const MENGUBAH_ANGKA = ['perbarui_data', 'analisis', 'persetujuan_tempat'];
+export const useSegarkanSetelahPekerjaan = (pekerjaanAktif) => {
+  const queryClient = useQueryClient();
+  const tadi = useRef(null);
+  const id = pekerjaanAktif?.id ?? null;
+  const jenis = pekerjaanAktif?.jenis ?? null;
+  useEffect(() => {
+    const sebelumnya = tadi.current;
+    tadi.current = id ? { id, jenis } : null;
+    if (sebelumnya && sebelumnya.id !== id && MENGUBAH_ANGKA.includes(sebelumnya.jenis)) {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'ringkasan'] });
+    }
+  }, [id, jenis, queryClient]);
+};
 
 export const useWilayahAdmin = (filter, opsi) =>
   useQuery({ ...query(k.wilayah(filter), (o) => api.wilayah(filter, o)), ...opsi });
@@ -69,4 +87,5 @@ export const useEksporData = (params, opsi) =>
 
 // Unduh Excel: hasil {berkas: Blob, nama}; halaman yang menyimpannya ke perangkat.
 // variabel: params (filter + cakupan)
-export const useUnduhExcel = () => useMutation({ mutationFn: (params) => api.unduhExcel(params) });
+export const useUnduhExcel = (opsi) =>
+  useMutation({ mutationFn: (params) => api.unduhExcel(params), ...opsi });

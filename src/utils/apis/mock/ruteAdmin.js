@@ -24,6 +24,8 @@ import {
   trenBulanan,
 } from './statistikAdmin';
 import {
+  BATCH_DIULANG,
+  DETIK_PER_BATCH,
   UKURAN_BATCH_CONTOH,
   batalkan,
   buatPekerjaan,
@@ -31,6 +33,7 @@ import {
   pekerjaanBerjalan,
   perluDianalisis,
   sinkron,
+  tahapMulai,
 } from './pekerjaan';
 
 const HARI_MS = 24 * 60 * 60 * 1000;
@@ -227,6 +230,84 @@ const bentukAkunAdmin = (db, a) => ({
   dibuat_pada: a.dibuat_pada,
 });
 
+// Mode ?msw=macet: pekerjaan seolah macet (uji peringatan macet dan tombol Hentikan paksa):
+// Perbarui Data pada detik 20–65, Update Analisis pada detik 10–22. Waktu sungguhan: 5/10 menit.
+const macetTiruan = (db, job) => {
+  if (!db.macet || job.status !== 'berjalan') return false;
+  const t = (db.jam() - Date.parse(job.mulai)) / 1000;
+  if (job.jenis === 'perbarui_data') return t >= 20 && t < 65;
+  if (job.jenis === 'analisis') return t >= 10 && t < 22;
+  return false;
+};
+
+const namaWilayah = (db, jenis, id) =>
+  jenis === 'kantor'
+    ? (db.kantor.find((k) => k.id === id)?.nama ?? '')
+    : (KECAMATAN.find((k) => k.id === id)?.nama ?? '');
+
+// Run Update Analisis lama (data contoh tanpa simulasi): rincian dari `arsip`
+const rincianAnalisisArsip = (db, job) => {
+  const a = job.arsip.analisis;
+  const r = job.ringkasan;
+  const total = job.jumlah_target ?? 0;
+  const ulasanRun = db.ulasan.filter(
+    (u) => u.analisis?.pekerjaan_id === job.id && u.analisis.status === 'selesai',
+  );
+  return {
+    mode: r.mode,
+    batch_selesai: job.arsip.batch.length,
+    batch_total: job.arsip.batch.length,
+    review_selesai: total,
+    review_total: total,
+    gagal: r.gagal,
+    jalur_aturan: r.jalur_aturan,
+    versi_model: a.versi_model,
+    rata_detik_per_batch: a.rata_detik_per_batch,
+    perkiraan_sisa_detik: null,
+    distribusi: KODE_11.map((kode) => sebutanAspek(kode, ulasanRun, null)),
+    dampak_kantor: a.dampak_kantor,
+    perubahan_skor: a.perubahan_skor.map((x) => ({ ...x, nama: namaWilayah(db, x.jenis, x.id) })),
+  };
+};
+
+// Isi PekerjaanDetail.analisis (bentuk_respons_admin.md 7)
+const rincianAnalisis = (db, job, t) => {
+  const { sim } = job;
+  const selesaiBatch = Math.floor(sim.diproses / UKURAN_BATCH_CONTOH);
+  const dampak = [...sim.dampak.entries()]
+    .map(([kantorId, d]) => {
+      const k = db.kantor.find((x) => x.id === kantorId);
+      return { kantor: { id: k.id, nama: k.nama }, ...d };
+    })
+    .sort((a, b) => b.dianalisis - a.dianalisis || b.negatif_bertambah - a.negatif_bertambah)
+    .slice(0, 10);
+  const akhirAnalisis = 10 + DETIK_PER_BATCH * sim.batchTotal;
+  const berhasil = sim.perlu.slice(0, sim.diproses).filter(({ u }) => !sim.gagalId.has(u.id));
+  return {
+    mode: job.ringkasan.mode,
+    batch_selesai:
+      sim.diproses >= sim.perlu.length ? sim.batchTotal : Math.min(sim.batchTotal, selesaiBatch),
+    batch_total: sim.batchTotal,
+    review_selesai: sim.diproses,
+    review_total: sim.perlu.length,
+    gagal: job.ringkasan.gagal,
+    jalur_aturan: job.ringkasan.jalur_aturan,
+    versi_model: t >= 8 || job.status !== 'berjalan' ? VERSI_ANALISIS : null,
+    rata_detik_per_batch: selesaiBatch > 0 || job.status !== 'berjalan' ? DETIK_PER_BATCH : null,
+    perkiraan_sisa_detik:
+      job.status === 'berjalan' ? Math.max(0, Math.round(akhirAnalisis + 3 - t)) : null,
+    distribusi: KODE_11.map((kode) =>
+      sebutanAspek(
+        kode,
+        berhasil.map((p) => p.u),
+        null,
+      ),
+    ),
+    dampak_kantor: dampak,
+    perubahan_skor: job.status === 'selesai' ? (sim.perubahanSkor ?? []) : [],
+  };
+};
+
 const bentukPekerjaan = (db, job) => {
   sinkron(db, job);
   return {
@@ -239,7 +320,9 @@ const bentukPekerjaan = (db, job) => {
     mulai: job.mulai,
     selesai: job.selesai,
     denyut_terakhir: job.denyut_terakhir,
-    macet: job.status === 'berjalan' && db.jam() - Date.parse(job.denyut_terakhir) > 10 * 60 * 1000,
+    macet:
+      (job.status === 'berjalan' && db.jam() - Date.parse(job.denyut_terakhir) > 10 * 60 * 1000) ||
+      macetTiruan(db, job),
     kemajuan: kemajuan(db, job),
     jumlah_target: job.jumlah_target,
     jumlah_berhasil: job.jumlah_berhasil,
@@ -258,8 +341,15 @@ const ringkasanPekerjaan = (db, job) => {
     return { dianalisis, gagal, jalur_aturan: jalur, mode };
   }
   if (job.jenis === 'tambah_kantor') {
-    const { nama, disimpan, kantor_id: kantorId } = job.ringkasan;
-    return { nama: nama ?? null, disimpan: Boolean(disimpan), kantor_id: kantorId ?? null };
+    const r = job.ringkasan;
+    return {
+      nama: r.nama ?? null,
+      disimpan: Boolean(r.disimpan),
+      kantor_id: r.kantor_id ?? null,
+      place_id: r.place_id ?? job.sim?.placeId ?? null,
+      kategori: r.kategori ?? null,
+      jumlah_ulasan_google: r.jumlah_ulasan_google ?? null,
+    };
   }
   if (job.jenis === 'persetujuan_tempat') {
     const k = db.kantor.find((x) => x.id === job.ringkasan.kantor_id);
@@ -309,6 +399,11 @@ const bentukKantorData = (db, k) => {
     ).length,
     terakhir_discrape_pada: k.terakhir_discrape_pada,
     hasil_scrape_terakhir: baris?.status ?? null,
+    // D-306: angka untuk dialog Sembunyikan kantor pos (ulasan yang ikut tidak dihitung, favorit)
+    jumlah_ulasan: db.ulasan.filter(
+      (u) => u.kantor_id === k.id && !u.hilang_pada && !u.disembunyikan_admin_pada,
+    ).length,
+    jumlah_favorit: db.favorit.filter((f) => f.kantor_id === k.id).length,
   };
 };
 
@@ -550,11 +645,13 @@ const barisKantor = (db, ini, lalu, aspek, admin) => {
   return baris;
 };
 
+// Arah urut A-25 tetap per nilai: yang terburuk dulu (D-277); nilai null selalu di bawah
+const naikNull = (x, y) => (x === null ? (y === null ? 0 : 1) : y === null ? -1 : x - y);
 const URUT_KANTOR = {
   negatif: (a, b) => (b.persen_negatif.nilai ?? -1) - (a.persen_negatif.nilai ?? -1),
-  rating: (a, b) => (b.rating_rata.nilai ?? -1) - (a.rating_rata.nilai ?? -1),
+  rating: (a, b) => naikNull(a.rating_rata.nilai ?? null, b.rating_rata.nilai ?? null),
   ulasan: (a, b) => b.jumlah_ulasan - a.jumlah_ulasan,
-  skor: (a, b) => (b.skor_aspek?.skor ?? -1) - (a.skor_aspek?.skor ?? -1),
+  skor: (a, b) => naikNull(a.skor_aspek?.skor ?? null, b.skor_aspek?.skor ?? null),
   nama: (a, b) => a.nama.localeCompare(b.nama, 'id'),
 };
 
@@ -620,6 +717,11 @@ const ekspor = (db, query, admin) => {
       }),
     };
   }
+  if (cakupan === 'ulasan') {
+    // D-317: Excel hasil filter Jelajah Ulasan
+    label = 'Ulasan hasil filter';
+    bagianBerkas = 'Ulasan';
+  }
   const PERIODE_BERKAS = { '30h': '30-hari', '90h': '90-hari', '12b': '12-bulan', semua: 'semua' };
   const tanggal = new Date(db.jam() + 7 * 3600000).toISOString().slice(0, 10);
   catatLog(db, admin.id, 'ekspor_laporan', null, null, {
@@ -648,6 +750,7 @@ export const RUTE_ADMIN = [
     path: '/admin/masuk',
     peran: null,
     jalankan: ({ db, body }) => {
+      if (db.terlaluSering) throw G.terlaluSering(900);
       const email = String(body?.email ?? '').toLowerCase();
       const a = db.admin.find((x) => x.email.toLowerCase() === email);
       const terkunci = a?.dikunci_sampai && Date.parse(a.dikunci_sampai) > db.jam();
@@ -921,6 +1024,7 @@ export const RUTE_ADMIN = [
               const k = db.kantor.find((x) => x.id === u.kantor_id);
               return {
                 id: u.id,
+                sumber: u.sumber,
                 kantor: { id: k.id, nama: k.nama },
                 rating: u.rating ?? null,
                 cuplikan: potong(u.teks ?? '', 160),
@@ -1142,7 +1246,10 @@ export const RUTE_ADMIN = [
       const baris = barisKantor(db, ini, lalu, aspek, admin)
         .filter((b) => !kec || b.kecamatan_id === kec.id)
         .filter((b) => !q || b.nama.toLowerCase().includes(q))
-        .sort((a, b) => Number(b.data_cukup) - Number(a.data_cukup) || URUT_KANTOR[urut](a, b));
+        .sort(
+          (a, b) =>
+            Number(b.data_cukup) - Number(a.data_cukup) || URUT_KANTOR[urut](a, b) || a.id - b.id,
+        );
       return { data: baris, meta: { berikutnya: null, batas: baris.length } };
     },
   },
@@ -1159,6 +1266,7 @@ export const RUTE_ADMIN = [
       const kecUlasan = dariKecamatan(db, ini, k.kecamatan_id);
       const baris = barisKantor(db, ini, lalu, null, admin);
       const milik = baris.find((b) => b.id === k.id);
+      const target = db.target.find((t) => t.kantor_id === k.id);
       const sebaran = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
       daftar
         .filter((u) => u.rating)
@@ -1175,6 +1283,21 @@ export const RUTE_ADMIN = [
             kecamatan_id: k.kecamatan_id,
             foto_url: k.foto_url,
             disembunyikan: Boolean(k.disembunyikan_pada),
+            // D-278: Place ID dan "data diperbarui" untuk kepala detail
+            place_id: target?.place_id ?? null,
+            terakhir_discrape_pada: k.terakhir_discrape_pada,
+          },
+          // D-278: penanda sama dengan A-25; kantor disembunyikan tidak ada di A-25
+          penanda: milik?.penanda ?? {
+            perlu_perhatian: false,
+            ada_laporan:
+              admin.peran === 'pemantau'
+                ? null
+                : db.laporanTempat.some(
+                    (l) =>
+                      l.kantor_id === k.id && db.jam() - Date.parse(l.dibuat_pada) < 30 * HARI_MS,
+                  ),
+            target_nonaktif: !target?.aktif,
           },
           kpi: {
             rating_rata: angkaRating(daftar, daftarLalu),
@@ -1323,7 +1446,7 @@ export const RUTE_ADMIN = [
       const sentimen = query.get('sentimen')
         ? pilihan(query, 'sentimen', ['positive', 'negative', 'neutral'], null)
         : null;
-      if (sentimen && !aspek) throw G.tidakValid('sentimen hanya bisa dipilih bersama aspek.');
+      // sentimen tanpa aspek = ulasan yang punya minimal satu sebutan bersentimen itu (Q1 6.6)
       const analisis = query.get('analisis')
         ? pilihan(query, 'analisis', ['selesai', 'belum', 'gagal', 'tanpa_aspek'], null)
         : null;
@@ -1346,8 +1469,10 @@ export const RUTE_ADMIN = [
         .filter((u) => !bintang || bintang.has(u.rating))
         .filter(
           (u) =>
-            !aspek ||
-            u.aspek.some((a) => a.aspek === aspek && (!sentimen || a.sentimen === sentimen)),
+            (!aspek && !sentimen) ||
+            u.aspek.some(
+              (a) => (!aspek || a.aspek === aspek) && (!sentimen || a.sentimen === sentimen),
+            ),
         )
         .filter((u) => !analisis || statusAnalisis(u) === analisis)
         .filter((u) => !pekerjaan || u.analisis?.pekerjaan_id === pekerjaan)
@@ -2002,7 +2127,7 @@ export const RUTE_ADMIN = [
       };
       db.kantor.push(k);
       db.target.push({ kantor_id: id, place_id: job.sim.placeId, aktif: true, catatan: null });
-      job.ringkasan = { nama: k.nama, disimpan: true, kantor_id: id };
+      job.ringkasan = { ...job.ringkasan, nama: k.nama, disimpan: true, kantor_id: id };
       catatLog(db, admin.id, 'tambah_kantor_pos', 'kantor_pos', id, { pekerjaan_id: job.id });
       return { status: 201, data: bentukKantorData(db, k) };
     },
@@ -2040,6 +2165,45 @@ export const RUTE_ADMIN = [
         batas_biaya_usd: batas,
       });
       return { status: 202, data: bentukPekerjaan(db, job) };
+    },
+  },
+  {
+    kode: 'A-71',
+    method: 'GET',
+    path: '/admin/perbarui-data/persiapan',
+    peran: 'PAS',
+    jalankan: ({ db }) => {
+      pekerjaanBerjalan(db);
+      const perbarui = db.pekerjaan
+        .filter((p) => p.jenis === 'perbarui_data')
+        .sort(turunMenurut('mulai'));
+      const terakhir = perbarui.find((p) => p.status === 'selesai') ?? null;
+      const cron = perbarui.find((p) => p.pemicu === 'cron' && p.status !== 'dilewati');
+      const dasar = perbarui
+        .filter((p) => p.status === 'selesai' && p.biaya_usd && p.jumlah_target)
+        .slice(0, 3);
+      const targetAktif = db.target.filter((x) => x.aktif).length;
+      const bolehPada = terakhir ? Date.parse(terakhir.selesai) + HARI_MS : null;
+      return {
+        data: {
+          target_aktif: targetAktif,
+          run_terakhir: terakhir ? bentukPekerjaan(db, terakhir) : null,
+          jeda_lewat: bolehPada === null || db.jam() >= bolehPada,
+          boleh_mulai_pada: bolehPada === null ? null : iso(bolehPada),
+          perkiraan_biaya: {
+            maks_usd: dasar.length
+              ? Math.round(
+                  (dasar.reduce((s, p) => s + p.biaya_usd / p.jumlah_target, 0) / dasar.length) *
+                    targetAktif *
+                    100,
+                ) / 100
+              : null,
+            dasar_run: dasar.length,
+          },
+          batas_bawaan_usd: 4,
+          run_otomatis_berikutnya: cron ? iso(Date.parse(cron.mulai) + 14 * HARI_MS) : null,
+        },
+      };
     },
   },
   {
@@ -2153,7 +2317,7 @@ export const RUTE_ADMIN = [
                       pada: terambil.terambil_pada,
                     }
                   : null,
-                tanpa_kemajuan_menit: 0,
+                tanpa_kemajuan_menit: macetTiruan(db, job) ? 6 : 0,
                 apify: {
                   status:
                     job.status === 'berjalan'
@@ -2179,35 +2343,13 @@ export const RUTE_ADMIN = [
             })()
           : null;
       const analisis =
-        job.jenis === 'analisis' && job.sim
-          ? {
-              mode: job.ringkasan.mode,
-              batch_selesai: Math.min(
-                job.sim.batchTotal,
-                Math.floor(job.sim.diproses / UKURAN_BATCH_CONTOH),
-              ),
-              batch_total: job.sim.batchTotal,
-              review_selesai: job.sim.diproses,
-              review_total: job.sim.perlu.length,
-              gagal: 0,
-              jalur_aturan: job.ringkasan.jalur_aturan,
-              versi_model: VERSI_ANALISIS,
-              rata_detik_per_batch: 3,
-              perkiraan_sisa_detik:
-                job.status === 'berjalan'
-                  ? Math.max(0, Math.round(10 + 3 * job.sim.batchTotal + 3 - t))
-                  : null,
-              distribusi: KODE_11.map((kode) =>
-                sebutanAspek(
-                  kode,
-                  job.sim.perlu.slice(0, job.sim.diproses).map((p) => p.u),
-                  null,
-                ),
-              ),
-              dampak_kantor: [],
-              perubahan_skor: [],
-            }
-          : null;
+        job.jenis !== 'analisis'
+          ? null
+          : job.sim
+            ? rincianAnalisis(db, job, t)
+            : job.arsip
+              ? rincianAnalisisArsip(db, job)
+              : null;
       const sebelum =
         job.jenis === 'perbarui_data' && job.status === 'selesai'
           ? db.pekerjaan.find(
@@ -2237,9 +2379,10 @@ export const RUTE_ADMIN = [
                   dasar_run: selesaiDulu.length,
                 }
               : null,
-          scraping,
+          scraping: scraping ?? job.arsip?.scraping ?? null,
           analisis,
-          linimasa: job.sim?.linimasa ?? [],
+          tahap_mulai: tahapMulai(job, db.jam()),
+          linimasa: job.sim?.linimasa ?? job.arsip?.linimasa ?? [],
           banding_run_sebelumnya: sebelum
             ? {
                 pekerjaan_id: sebelum.id,
@@ -2257,11 +2400,13 @@ export const RUTE_ADMIN = [
     method: 'POST',
     path: '/admin/pekerjaan/:id/batal',
     peran: 'AS',
-    jalankan: ({ db, params, admin }) => {
+    jalankan: ({ db, params, admin, body }) => {
       const job = cariPekerjaan(db, params.id);
-      if (job.status === 'berjalan')
+      const hasilTambah =
+        job.jenis === 'tambah_kantor' && job.status === 'selesai' && !job.ringkasan?.disimpan;
+      if (job.status === 'berjalan' || hasilTambah)
         catatLog(db, admin.id, 'batalkan_pekerjaan', 'pekerjaan', job.id);
-      batalkan(db, job);
+      batalkan(db, job, { paksa: body?.paksa === true });
       return { data: bentukPekerjaan(db, job) };
     },
   },
@@ -2292,35 +2437,57 @@ export const RUTE_ADMIN = [
     peran: 'PAS',
     jalankan: ({ db, params }) => {
       const job = cariPekerjaan(db, params.id);
-      if (job.jenis !== 'analisis' || !job.sim) return { data: [] };
+      if (job.jenis !== 'analisis') return { data: [] };
+      if (!job.sim) {
+        const t0 = Date.parse(job.mulai);
+        return {
+          data: (job.arsip?.batch ?? []).map((b) => ({
+            pesan_error: null,
+            ...b,
+            status: b.gagal === b.jumlah ? 'gagal' : 'selesai',
+            mulai: iso(t0 + b.no * 60000),
+            selesai_pada: iso(t0 + b.no * 60000 + (b.durasi_detik ?? 30) * 1000),
+          })),
+        };
+      }
       const mulai = Date.parse(job.mulai);
+      const { sim } = job;
       return {
-        data: Array.from({ length: job.sim.batchTotal }, (_, i) => {
-          const jumlah = Math.min(
-            UKURAN_BATCH_CONTOH,
-            job.sim.perlu.length - i * UKURAN_BATCH_CONTOH,
-          );
-          const selesai = Math.max(0, Math.min(jumlah, job.sim.diproses - i * UKURAN_BATCH_CONTOH));
-          const status =
-            selesai === jumlah
-              ? 'selesai'
-              : selesai > 0 ||
-                  (job.sim.diproses === i * UKURAN_BATCH_CONTOH && job.tahap === 'menganalisis')
-                ? 'berjalan'
-                : 'menunggu';
-          const t0 = mulai + (10 + 3 * i) * 1000;
+        data: Array.from({ length: sim.batchTotal }, (_, i) => {
+          const no = i + 1;
+          const awal = i * UKURAN_BATCH_CONTOH;
+          const isi = sim.perlu.slice(awal, awal + UKURAN_BATCH_CONTOH);
+          const jumlah = isi.length;
+          const diproses = Math.max(0, Math.min(jumlah, sim.diproses - awal));
+          const gagal = isi.slice(0, diproses).filter(({ u }) => sim.gagalId.has(u.id)).length;
+          const aturan = isi.slice(0, diproses).filter(({ u }) => !u.teks).length;
+          const dikirim = diproses > 0 || (sim.diproses === awal && job.tahap === 'menganalisis');
+          const tuntas = diproses === jumlah;
+          const status = tuntas
+            ? gagal === jumlah
+              ? 'gagal'
+              : 'selesai'
+            : dikirim && job.status === 'berjalan'
+              ? 'berjalan'
+              : 'menunggu';
+          const diulang = no === BATCH_DIULANG && status !== 'menunggu';
+          const t0 = mulai + (10 + DETIK_PER_BATCH * i) * 1000;
           return {
-            no: i + 1,
+            no,
             jumlah,
-            selesai,
-            gagal: 0,
-            jalur_aturan: 0,
-            percobaan: status === 'menunggu' ? 0 : 1,
+            selesai: diproses - gagal,
+            gagal,
+            jalur_aturan: aturan,
+            percobaan: status === 'menunggu' ? 0 : diulang ? (sim.batchGagal ? 3 : 2) : 1,
             status,
             mulai: status === 'menunggu' ? null : iso(t0),
-            selesai_pada: status === 'selesai' ? iso(t0 + 3000) : null,
-            durasi_detik: status === 'selesai' ? 3 : null,
-            pesan_error: null,
+            selesai_pada: tuntas ? iso(t0 + DETIK_PER_BATCH * 1000) : null,
+            durasi_detik: tuntas ? DETIK_PER_BATCH : null,
+            pesan_error: !diulang
+              ? null
+              : sim.batchGagal
+                ? 'Batas waktu habis 3 kali; review batch ini ditandai gagal (contoh).'
+                : 'Batas waktu habis, diulang 2/3 (contoh).',
           };
         }),
       };
@@ -2444,7 +2611,11 @@ export const RUTE_ADMIN = [
     path: '/admin/perkembangan-data',
     peran: 'PAS',
     jalankan: ({ db }) => {
-      const tampilGoogle = ulasanTampil(db).filter((u) => u.sumber === 'google_maps').length;
+      // Contoh: jumlah setelah run terakhir = total ulasan Google kantor pos tampil, lalu mundur per
+      // run (ulasan contoh di MSW jauh lebih sedikit daripada angka ringkasan run)
+      const tampilGoogle = db.kantor
+        .filter((k) => !k.disembunyikan_pada)
+        .reduce((s, k) => s + (k.jumlah_review_google ?? 0), 0);
       const runs = db.pekerjaan
         .filter((p) => p.jenis === 'perbarui_data' && p.status === 'selesai')
         .sort((a, b) => (a.mulai < b.mulai ? -1 : 1));

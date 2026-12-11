@@ -125,7 +125,7 @@ describe('penjaga sisi admin', () => {
       await masukAdminUji('admin', 'baru@example.com');
       const router = buka('/dashboard-admin/wilayah');
       expect(
-        await screen.findByText('Ganti kata sandi sementara Anda terlebih dahulu.', {}, LAZY),
+        await screen.findByText('Ganti kata sandi sementara Anda dulu.', {}, LAZY),
       ).toBeInTheDocument();
       expect(alamat(router)).toBe('/dashboard-admin/saya');
       const nav = screen.getByRole('navigation', { name: 'Navigasi admin' });
@@ -137,7 +137,7 @@ describe('penjaga sisi admin', () => {
     await masukAdminUji('admin', 'baru@example.com');
     useSesiAdminStore.setState(SESI_ADMIN_AWAL, true);
     const router = buka('/dashboard-admin');
-    await screen.findByText('Ganti kata sandi sementara Anda terlebih dahulu.', {}, LAZY);
+    await screen.findByText('Ganti kata sandi sementara Anda dulu.', {}, LAZY);
     expect(alamat(router)).toBe('/dashboard-admin/saya');
     expect(useSesiAdminStore.getState().status).toBe('wajibGanti');
   });

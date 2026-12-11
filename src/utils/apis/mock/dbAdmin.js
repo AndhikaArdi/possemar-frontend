@@ -167,7 +167,8 @@ export const isiAdmin = (db) => {
     b.admin_id = 3;
   });
 
-  // Riwayat pekerjaan contoh (id menurun = lebih lama)
+  // Riwayat pekerjaan contoh (tampil urut `mulai`; `arsip` = rincian run lama yang di backend
+  // dibaca dari tabel, di sini dikarang)
   const pekerjaan = (id, jenisKerja, lain) => ({
     id,
     jenis: jenisKerja,
@@ -193,6 +194,63 @@ export const isiAdmin = (db) => {
     selesai: iso(sekarang - hari * HARI_MS + menit * 60000),
   });
   const jumlahTarget = db.target.filter((t) => t.aktif).length;
+  const arsipScraping = (id, hari, menit, biaya, eventTempat) => ({
+    scraping: {
+      tempat_selesai: jumlahTarget - (id === 204 ? 1 : 0),
+      tempat_total: jumlahTarget,
+      ulasan_terambil: 9000 + id * 3,
+      kecepatan_per_menit: Math.round((jumlahTarget / menit) * 10) / 10,
+      perkiraan_sisa_detik: null,
+      terakhir_masuk: null,
+      tanpa_kemajuan_menit: 0,
+      apify: {
+        status: 'SUCCEEDED',
+        pesan: null,
+        run_id: `contohRun${id}`,
+        build: '0.0.0-contoh',
+        memori_mb: 1024,
+        timeout_detik: 3600,
+        mulai: iso(sekarang - hari * HARI_MS + 60000),
+        url_konsol: null,
+        event_berbayar: { 'actor-start': 1, 'place-scraped': eventTempat, 'review-scraped': 8900 },
+      },
+    },
+    linimasa: [
+      { pada: iso(sekarang - hari * HARI_MS), teks: 'Kunci pekerjaan diambil.', jenis: 'info' },
+      { pada: iso(sekarang - hari * HARI_MS + 60000), teks: 'Run Apify dimulai.', jenis: 'info' },
+      {
+        pada: iso(sekarang - hari * HARI_MS + (menit - 6) * 60000),
+        teks:
+          id === 204
+            ? 'Run Apify selesai; 1 tempat tidak dikembalikan.'
+            : `Run Apify selesai; biaya ${String(biaya).replace('.', ',')} USD.`,
+        jenis: id === 204 ? 'peringatan' : 'info',
+      },
+      {
+        pada: iso(sekarang - hari * HARI_MS + (menit - 5) * 60000),
+        teks: 'Mulai menyimpan per tempat.',
+        jenis: 'info',
+      },
+      {
+        pada: iso(sekarang - hari * HARI_MS + menit * 60000),
+        teks: 'Pekerjaan selesai.',
+        jenis: 'info',
+      },
+    ],
+  });
+  const runLama = (id, hari, menit, biaya, baru, hilang, pemicu) =>
+    pekerjaan(id, 'perbarui_data', {
+      pemicu,
+      dimulai_oleh: pemicu === 'cron' ? null : 3,
+      ...waktuRun(hari, menit),
+      jumlah_target: jumlahTarget,
+      jumlah_berhasil: jumlahTarget,
+      jumlah_gagal: 0,
+      batas_biaya_usd: 4,
+      biaya_usd: biaya,
+      ringkasan: { review_baru: baru, review_berubah: 10, review_hilang: hilang, ditahan: 0 },
+      arsip: arsipScraping(id, hari, menit, biaya, jumlahTarget),
+    });
   db.pekerjaan = [
     pekerjaan(206, 'perbarui_data', {
       pemicu: 'cron',
@@ -209,6 +267,54 @@ export const isiAdmin = (db) => {
       jumlah_berhasil: 247,
       jumlah_gagal: 4,
       ringkasan: { dianalisis: 247, gagal: 4, jalur_aturan: 31, mode: 'biasa', terbaru: [] },
+      arsip: {
+        analisis: {
+          versi_model: VERSI_ANALISIS,
+          rata_detik_per_batch: 4.1,
+          dampak_kantor: [],
+          perubahan_skor: [
+            {
+              jenis: 'kecamatan',
+              id: 9,
+              aspek: 'pelayanan_petugas_staf',
+              sebelum: 38,
+              sesudah: 31,
+            },
+            { jenis: 'kantor', id: 4, aspek: 'lokasi_aksesibilitas', sebelum: 33, sesudah: 24 },
+            { jenis: 'kecamatan', id: 15, aspek: 'waktu_tunggu_antrean', sebelum: 34, sesudah: 28 },
+            { jenis: 'kantor', id: 2, aspek: 'waktu_tunggu_antrean', sebelum: 29, sesudah: 37 },
+            { jenis: 'kecamatan', id: 1, aspek: 'pengiriman_kurir', sebelum: 61, sesudah: 66 },
+          ],
+        },
+        batch: [
+          {
+            no: 1,
+            jumlah: 200,
+            selesai: 200,
+            gagal: 0,
+            jalur_aturan: 25,
+            percobaan: 1,
+            durasi_detik: 4.3,
+          },
+          {
+            no: 2,
+            jumlah: 51,
+            selesai: 47,
+            gagal: 4,
+            jalur_aturan: 6,
+            percobaan: 3,
+            durasi_detik: 13.8,
+            pesan_error: 'Batas waktu habis; 4 review ditandai gagal (contoh).',
+          },
+        ],
+      },
+    }),
+    pekerjaan(200, 'analisis', {
+      pemicu: 'cron',
+      dimulai_oleh: null,
+      status: 'dilewati',
+      pesan_error: 'pekerjaan_lain_berjalan',
+      ...waktuRun(12, 0),
     }),
     pekerjaan(204, 'perbarui_data', {
       pemicu: 'cron',
@@ -220,13 +326,21 @@ export const isiAdmin = (db) => {
       batas_biaya_usd: 4,
       biaya_usd: 3.12,
       ringkasan: { review_baru: 214, review_berubah: 18, review_hilang: 9, ditahan: 0 },
+      arsip: arsipScraping(204, 12, 31, 3.12, jumlahTarget - 1),
     }),
     pekerjaan(203, 'tambah_kantor', {
       status: 'dibatalkan',
       ...waktuRun(18, 3),
       batas_biaya_usd: 0.5,
       biaya_usd: 0.09,
-      ringkasan: { nama: 'Kantor Pos Contoh Percobaan', disimpan: false, kantor_id: null },
+      ringkasan: {
+        nama: 'Kantor Pos Contoh Percobaan',
+        disimpan: false,
+        kantor_id: null,
+        place_id: 'ChIJContohPercobaan0000001',
+        kategori: 'Kantor Pos',
+        jumlah_ulasan_google: 12,
+      },
     }),
     pekerjaan(202, 'analisis', {
       status: 'gagal',
@@ -236,6 +350,26 @@ export const isiAdmin = (db) => {
       jumlah_berhasil: 0,
       jumlah_gagal: 171,
       ringkasan: { dianalisis: 0, gagal: 171, jalur_aturan: 0, mode: 'biasa', terbaru: [] },
+      arsip: {
+        analisis: {
+          versi_model: null,
+          rata_detik_per_batch: null,
+          dampak_kantor: [],
+          perubahan_skor: [],
+        },
+        batch: [
+          {
+            no: 1,
+            jumlah: 171,
+            selesai: 0,
+            gagal: 171,
+            jalur_aturan: 0,
+            percobaan: 3,
+            durasi_detik: null,
+            pesan_error: 'Layanan ML tidak menjawab (contoh).',
+          },
+        ],
+      },
     }),
     pekerjaan(201, 'perbarui_data', {
       ...waktuRun(26, 28),
@@ -245,14 +379,19 @@ export const isiAdmin = (db) => {
       batas_biaya_usd: 4,
       biaya_usd: 2.87,
       ringkasan: { review_baru: 171, review_berubah: 12, review_hilang: 6, ditahan: 1 },
+      arsip: arsipScraping(201, 26, 28, 2.87, jumlahTarget),
     }),
+    runLama(198, 40, 33, 2.64, 168, 5, 'cron'),
+    runLama(197, 54, 30, 2.51, 140, 3, 'cron'),
+    runLama(196, 68, 36, 2.73, 132, 7, 'admin'),
+    runLama(195, 82, 29, 2.4, 120, 2, 'cron'),
   ];
   db.idBerikut.pekerjaan = 206;
   db.infoDiperbarui = db.pekerjaan.find((p) => p.id === 204).selesai;
 
   // Baris per tempat untuk run Perbarui Data contoh
   db.pekerjaanTempat = [];
-  [204, 201].forEach((pid) => {
+  [204, 201, 198, 197, 196, 195].forEach((pid) => {
     const run = db.pekerjaan.find((p) => p.id === pid);
     db.target
       .filter((t) => t.aktif)
@@ -281,6 +420,17 @@ export const isiAdmin = (db) => {
         });
       });
   });
+  // Persetujuan tempat ditahan run 201 (baris ke-4 berstatus disetujui)
+  const disetujui = db.pekerjaanTempat.find(
+    (r) => r.pekerjaan_id === 201 && r.status === 'disetujui',
+  );
+  db.pekerjaan.push(
+    pekerjaan(199, 'persetujuan_tempat', {
+      ...waktuRun(25.9, 1),
+      ringkasan: { kantor_id: disetujui.kantor_id },
+    }),
+  );
+  disetujui.diubah_pada = db.pekerjaan.find((p) => p.id === 199).selesai;
   db.perubahanReview = ulasanGoogle.slice(0, 30).map((u, i) => ({
     id: 700 + i,
     pekerjaan_id: 204,
@@ -323,4 +473,16 @@ export const isiAdmin = (db) => {
   catat(null, 'mulai_analisis', 'pekerjaan', 205, { pemicu: 'cron' }, 11);
   catat(3, 'balas_laporan', 'laporan_saran', 42, null, 2);
   catat(1, 'atur_ulang_sandi', 'admin', 5, null, 1);
+  // Riwayat masuk dan ekspor 70 hari terakhir: lebih dari satu halaman A-11 (50 baris), agar
+  // "Muat yang lebih lama" bisa dicoba (langkah 6.17)
+  for (let i = 0; i < 60; i += 1) {
+    const adminId = [1, 3, 4][i % 3];
+    const hari = 70 - i - 0.3;
+    if (i % 4 === 3) {
+      catat(adminId, 'ekspor_laporan', null, null, { cakupan: 'kota', periode: '12b' }, hari);
+    } else {
+      catat(adminId, 'masuk', null, null, { ip: '36.72.xxx.xxx' }, hari);
+    }
+  }
+  db.log.sort((a, b) => (a.dibuat_pada < b.dibuat_pada ? 1 : -1));
 };

@@ -34,6 +34,8 @@ export const mulaiMock = async () => {
   const db = buatDb();
   db.kuotaFotoPenuh = mode.has('kuota-penuh');
   db.terlaluSering = mode.has('terlalu-sering');
+  db.macet = mode.has('macet');
+  db.batchGagal = mode.has('batch-gagal');
   network.configure({ handlers: buatHandlers(db, mode), onUnhandledFrame: 'bypass' });
   await network.enable();
   console.info(

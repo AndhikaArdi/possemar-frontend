@@ -62,7 +62,28 @@ const PasKeSemarang = () => {
   return null;
 };
 
-const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola, labelNama, bening }) => {
+// Isi label tetap: nama, dan angka di bawahnya bila ada (Peta Wilayah admin). Elemen DOM, bukan
+// HTML, agar teks tidak pernah ditafsirkan sebagai markup.
+const isiLabel = (nama, nilai) => {
+  if (nilai === null || nilai === undefined) return nama;
+  const el = document.createElement('span');
+  el.append(nama, document.createElement('br'));
+  const b = document.createElement('b');
+  b.textContent = nilai;
+  el.append(b);
+  return el;
+};
+
+const LapisanWilayah = ({
+  data,
+  warna,
+  terpilih,
+  onPilih,
+  idPola,
+  labelNama,
+  labelNilai,
+  bening,
+}) => {
   const ref = useRef(null);
 
   const gaya = (fitur) => {
@@ -105,11 +126,14 @@ const LapisanWilayah = ({ data, warna, terpilih, onPilih, idPola, labelNama, ben
       style={gaya}
       onEachFeature={(fitur, lapisan) => {
         if (labelNama) {
-          lapisan.bindTooltip(fitur.properties.nama, {
-            permanent: true,
-            direction: 'center',
-            className: 'label-kecamatan',
-          });
+          lapisan.bindTooltip(
+            isiLabel(fitur.properties.nama, labelNilai?.(fitur.properties.kode)),
+            {
+              permanent: true,
+              direction: 'center',
+              className: 'label-kecamatan',
+            },
+          );
         } else {
           const nama = fitur.properties.nama;
           const teks = bening && onPilih ? `Kec. ${nama} · klik untuk memilih` : nama;
@@ -153,7 +177,8 @@ const GarisTerpilih = ({ fitur }) => (
   />
 );
 
-// mode "warna": isi kecamatan diwarnai (Beranda). mode "bening": isi transparan sehingga peta
+// labelNilai(kode) → teks angka di bawah nama kecamatan (opsional; label ikut berganti bila angkanya
+// berganti). mode "warna": isi kecamatan diwarnai (Beranda). mode "bening": isi transparan sehingga peta
 // asli terlihat; bila ada kecamatan terpilih, hanya kecamatan itu yang terang dan bergaris,
 // kecamatan lain ikut gelap seperti luar kota (Hasil Pencarian)
 const PetaLeaflet = ({
@@ -163,6 +188,7 @@ const PetaLeaflet = ({
   batas,
   label = 'Peta kecamatan Kota Semarang',
   labelNama = true,
+  labelNilai,
   redup = true,
   mode = 'warna',
   posisiZoom = 'topleft',
@@ -178,6 +204,10 @@ const PetaLeaflet = ({
     bening && terpilih && data
       ? (data.features.find((f) => f.properties.kode === terpilih) ?? null)
       : null;
+  const kunciLabel =
+    labelNilai && data
+      ? data.features.map((f) => labelNilai(f.properties.kode) ?? '').join('|')
+      : '';
   const lubang = useMemo(() => {
     if (!data) return [];
     return fiturTerpilih ? cincinLuar(fiturTerpilih) : data.features.flatMap(cincinLuar);
@@ -247,12 +277,14 @@ const PetaLeaflet = ({
           <GarisTerpilih key={fiturTerpilih.properties.kode} fitur={fiturTerpilih} />
         ) : (
           <LapisanWilayah
+            key={kunciLabel}
             data={data}
             warna={warna}
             terpilih={terpilih}
             onPilih={onPilih}
             idPola={idPola}
             labelNama={labelNama}
+            labelNilai={labelNilai}
             bening={bening}
           />
         )}

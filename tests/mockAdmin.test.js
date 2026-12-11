@@ -85,6 +85,9 @@ const KUNCI = {
     'laporan_30_hari',
     'terakhir_discrape_pada',
     'hasil_scrape_terakhir',
+    // D-306 (6.14): angka untuk dialog Sembunyikan kantor pos
+    'jumlah_ulasan',
+    'jumlah_favorit',
   ],
 };
 
@@ -94,6 +97,7 @@ const SEMUA_KODE = [
   ...Array.from({ length: 15 }, (_, i) => i + 40),
   ...Array.from({ length: 8 }, (_, i) => i + 60),
   70,
+  71,
   72,
   73,
   ...Array.from({ length: 9 }, (_, i) => i + 75),
@@ -258,6 +262,30 @@ describe('analisis', () => {
     expect(body.data.some((b) => b.peringkat_kota === 1)).toBe(true);
   });
 
+  it('A-25 urut terburuk dulu (rating dan skor naik, null di bawah); A-26 penanda dan Place ID', () => {
+    const urut = (u) =>
+      minta('GET', `/admin/kantor-pos?aspek=waktu_tunggu_antrean&urut=${u}`, {
+        token: token(ADMIN),
+      }).body.data.filter((b) => b.data_cukup);
+    const rating = urut('rating').map((b) => b.rating_rata.nilai);
+    const adaRating = rating.filter((v) => v !== null);
+    expect(adaRating).toEqual([...adaRating].sort((a, b) => a - b));
+    expect(rating.slice(adaRating.length).every((v) => v === null)).toBe(true);
+    const skor = urut('skor').map((b) => b.skor_aspek.skor);
+    const adaSkor = skor.filter((v) => v !== null);
+    expect(adaSkor).toEqual([...adaSkor].sort((a, b) => a - b));
+    expect(skor.slice(adaSkor.length).every((v) => v === null)).toBe(true);
+
+    const id = db.laporanTempat[0].kantor_id;
+    const a = minta('GET', `/admin/kantor-pos/${id}/analisis`, { token: token(ADMIN) }).body.data;
+    expect(a.kantor.place_id).toMatch(/^ChIJ/);
+    expect(a.kantor).toHaveProperty('terakhir_discrape_pada');
+    expect(a.penanda.ada_laporan).toBe(true);
+    const p = minta('GET', `/admin/kantor-pos/${id}/analisis`, { token: token(PEMANTAU) }).body
+      .data;
+    expect(p.penanda.ada_laporan).toBeNull();
+  });
+
   it('A-24 lainnya boleh; A-28 nama berkas; A-29 berkas unduhan', () => {
     const t = token(ADMIN);
     expect(minta('GET', '/admin/aspek/lainnya', { token: t }).body.data.kpi.peringkat).toBeNull();
@@ -267,9 +295,7 @@ describe('analisis', () => {
     expect(e.info.nama_berkas).toBe('PosSemar_Tembalang_30-hari_2026-12-02');
     expect(e.wilayah.banding_kota).toHaveLength(10);
     const x = minta('GET', '/admin/ekspor/excel?cakupan=ulasan', { token: t });
-    expect(x.header['Content-Disposition']).toContain(
-      'PosSemar_Kota-Semarang_12-bulan_2026-12-02.xlsx',
-    );
+    expect(x.header['Content-Disposition']).toContain('PosSemar_Ulasan_12-bulan_2026-12-02.xlsx');
     expect(db.log[0].aksi).toBe('ekspor_laporan');
   });
 });

@@ -94,3 +94,35 @@ export const ASPEK = Object.freeze([
 const PETA_ASPEK = new Map(ASPEK.map((a) => [a.kode, a]));
 
 export const cariAspek = (kode) => PETA_ASPEK.get(kode) ?? null;
+
+// Aspek ke-11 hasil model; hanya di halaman admin tertentu (tab Analisis per Aspek, label ulasan)
+export const ASPEK_LAINNYA = Object.freeze({
+  kode: 'lainnya',
+  label: 'Lainnya',
+  labelPendek: 'Lainnya',
+  definisi: 'relevan dengan kantor pos tetapi di luar 10 aspek lain.',
+  // Cakupan `lainnya` berupa daftar di daftar_11_aspek.md; 10 aspek lain berupa satu kalimat
+  cakupan: Object.freeze([
+    'aplikasi digital (POSAJA, POSPAY, dan lainnya);',
+    'website PosIND;',
+    'keamanan kantor secara keseluruhan;',
+    'kehilangan barang pribadi di area kantor;',
+    'layanan pendukung non-inti;',
+    'kantor pindah tanpa informasi lokasi baru.',
+  ]),
+});
+
+// 11 aspek untuk halaman Analisis per Aspek (10 aspek + lainnya); kode tak dikenal → null
+export const cariAspekAdmin = (kode) =>
+  kode === ASPEK_LAINNYA.kode ? ASPEK_LAINNYA : cariAspek(kode);
+
+// Label untuk kode aspek mana pun (10 aspek + lainnya); kode tak dikenal ditampilkan apa adanya
+export const labelPendekAspek = (kode) =>
+  kode === ASPEK_LAINNYA.kode ? ASPEK_LAINNYA.labelPendek : (cariAspek(kode)?.labelPendek ?? kode);
+
+// Sentimen dari backend apa adanya (bentuk_respons_admin.md 9 no. 6); label Indonesia di frontend
+export const LABEL_SENTIMEN = Object.freeze({
+  positive: 'positif',
+  neutral: 'netral',
+  negative: 'negatif',
+});

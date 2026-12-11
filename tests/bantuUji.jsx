@@ -31,3 +31,25 @@ export const masukAdminUji = async (peran, email) => {
   masukAdmin(isi.data);
   return isi.data.admin;
 };
+
+// Impor semua halaman admin yang dimuat lazy, agar impor pertama tidak memakan batas waktu findBy/waitFor
+export const muatHalamanAdmin = () =>
+  Promise.all([
+    import('@admin/LayoutAdmin'),
+    import('@admin/GalatAdmin'),
+    import('@admin/TidakDitemukanAdmin'),
+    import('@admin/masuk/MasukAdmin'),
+    import('@admin/profil/ProfilAdmin'),
+    import('@admin/ringkasan/Ringkasan'),
+    import('@admin/pembaruan/Pembaruan'),
+    import('@admin/wilayah/PetaWilayahAdmin'),
+    import('@admin/aspek/AnalisisAspek'),
+    import('@admin/kantor/DaftarKantorAdmin'),
+    import('@admin/kantor/DetailKantorAdmin'),
+    import('@admin/ulasan/JelajahUlasan'),
+    import('@admin/moderasi/Moderasi'),
+    import('@admin/data-kantor/KantorTarget'),
+    import('@admin/cetak/CetakLaporan'),
+    import('@admin/akun/AkunAdmin'),
+    import('@admin/log/LogAktivitas'),
+  ]);

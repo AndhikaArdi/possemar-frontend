@@ -71,6 +71,7 @@
   --color-info-teks-2: #24496d;
   --color-kuning: #fff1d6;
   --color-kuning-teks: #7a4b00;
+  --color-kuning-garis: #e8c989; /* kotak kata sandi sementara (Profil admin) */
   --color-buka: #0f766e;
 
   /* Lencana skor dan sorot */
@@ -212,6 +213,11 @@
   :focus-visible {
     outline: 2px solid var(--color-sogan);
     outline-offset: 2px;
+  }
+
+  /* Edge menambah tombol mata sendiri di isian kata sandi; IsianSandi sudah punya tombolnya */
+  input::-ms-reveal {
+    display: none;
   }
 }
 
@@ -360,4 +366,44 @@
   outline: 3px solid var(--color-sogan);
   outline-offset: 2px;
   border-radius: 999px;
+}
+
+/* Halaman cetak PDF admin (fitur_admin_ekspor.md 5): A4, tanpa sidebar dan bilah alat */
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+
+@utility lembar-a4 {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  padding: 14mm;
+
+  @media print {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bagian-cetak {
+    break-inside: avoid;
+  }
+
+  /* Halaman admin lain yang dicetak dengan Ctrl+P: tanpa sidebar dan bilah alat */
+  [data-sisi='admin'] aside[aria-label='Menu admin'] {
+    display: none;
+  }
 }
