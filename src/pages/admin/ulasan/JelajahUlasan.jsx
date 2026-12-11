@@ -1,15 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import IkonAdmin from '@admin/components/IkonAdmin';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import Tombol from '@components/Tombol';
 import { angka } from '@helpers/format';
 import { bacaParamJelajah, paramApiJelajah, tulisParamJelajah } from '@helpers/jelajahUlasan';
+import { beritahu } from '@helpers/notifikasi';
 import { useKantorAdmin } from '@hooks/data/admin/analitik';
 import { useUlasanAdmin } from '@hooks/data/admin/moderasi';
 import { useFilterUrl } from '@hooks/useFilterUrl';
+import { useUnduhEkspor } from '@hooks/useUnduhEkspor';
 import { useSesiAdminStore } from '@stores/sesiAdmin';
 import DaftarUlasanJelajah from './components/DaftarUlasanJelajah';
 import FilterJelajah from './components/FilterJelajah';
@@ -22,7 +23,7 @@ const JelajahUlasan = () => {
   const [cari, setCari] = useSearchParams();
   const { periode, sumber } = useFilterUrl();
   const peran = useSesiAdminStore((s) => s.admin?.peran);
-  const [ekspor, setEkspor] = useState(false);
+  const excel = useUnduhEkspor();
   const p = bacaParamJelajah(cari);
   const ulasan = useUlasanAdmin(paramApiJelajah(p, { periode, sumber }));
   // Nama kantor pos untuk pilihan dan chip filter (A-25, kantor pos yang tampil)
@@ -32,6 +33,19 @@ const JelajahUlasan = () => {
     (perubahan) => setCari((lama) => tulisParamJelajah(lama, perubahan), { replace: true }),
     [setCari],
   );
+
+  // Ekspor hasil filter (4): A-29 cakupan=ulasan + filter A-40 yang sama dengan daftar (Q3)
+  const unduhExcel = async () => {
+    try {
+      const nama = await excel.unduh({
+        cakupan: 'ulasan',
+        ...paramApiJelajah(p, { periode, sumber }),
+      });
+      if (nama) beritahu.berhasil(`Excel diunduh: ${nama}`);
+    } catch (g) {
+      beritahu.galat(g);
+    }
+  };
 
   const daftar = ulasan.data?.daftar ?? [];
   const total = ulasan.data?.meta?.jumlah_total ?? null;
@@ -49,7 +63,7 @@ const JelajahUlasan = () => {
               {angka(total)} ulasan cocok
             </span>
           )}
-          <Tombol onClick={() => setEkspor(true)}>
+          <Tombol onClick={unduhExcel} memproses={excel.memproses}>
             <IkonAdmin nama="unduh" ukuran={16} tebal={2} />
             Ekspor hasil filter (Excel)
           </Tombol>
@@ -90,11 +104,6 @@ const JelajahUlasan = () => {
           )}
         </div>
       </div>
-
-      {/* SEMENTARA: unduh Excel hasil filter (A-29 cakupan=ulasan) dibuat di langkah 6.16 */}
-      <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor hasil filter">
-        <p className="text-14 text-teks-2">Unduh Excel hasil filter dibuat di langkah 6.16.</p>
-      </Modal>
     </HalamanAdmin>
   );
 };

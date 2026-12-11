@@ -295,9 +295,7 @@ describe('analisis', () => {
     expect(e.info.nama_berkas).toBe('PosSemar_Tembalang_30-hari_2026-12-02');
     expect(e.wilayah.banding_kota).toHaveLength(10);
     const x = minta('GET', '/admin/ekspor/excel?cakupan=ulasan', { token: t });
-    expect(x.header['Content-Disposition']).toContain(
-      'PosSemar_Kota-Semarang_12-bulan_2026-12-02.xlsx',
-    );
+    expect(x.header['Content-Disposition']).toContain('PosSemar_Ulasan_12-bulan_2026-12-02.xlsx');
     expect(db.log[0].aksi).toBe('ekspor_laporan');
   });
 });

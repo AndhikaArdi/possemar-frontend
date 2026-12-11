@@ -87,4 +87,5 @@ export const useEksporData = (params, opsi) =>
 
 // Unduh Excel: hasil {berkas: Blob, nama}; halaman yang menyimpannya ke perangkat.
 // variabel: params (filter + cakupan)
-export const useUnduhExcel = () => useMutation({ mutationFn: (params) => api.unduhExcel(params) });
+export const useUnduhExcel = (opsi) =>
+  useMutation({ mutationFn: (params) => api.unduhExcel(params), ...opsi });

@@ -50,4 +50,5 @@ export const muatHalamanAdmin = () =>
     import('@admin/ulasan/JelajahUlasan'),
     import('@admin/moderasi/Moderasi'),
     import('@admin/data-kantor/KantorTarget'),
+    import('@admin/cetak/CetakLaporan'),
   ]);

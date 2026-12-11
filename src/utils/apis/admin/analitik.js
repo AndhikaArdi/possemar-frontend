@@ -35,6 +35,7 @@ export const unduhExcel = async (params) => {
   const respons = await klien.get('/admin/ekspor/excel', { params, responseType: 'blob' });
   return {
     berkas: respons.data,
-    nama: namaDariHeader(respons.headers?.['content-disposition']) ?? 'possemar.xlsx',
+    // null bila header tidak terbaca; pemanggil memakai nama cadangan (helpers/ekspor.js)
+    nama: namaDariHeader(respons.headers?.['content-disposition']),
   };
 };

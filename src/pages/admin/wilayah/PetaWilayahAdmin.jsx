@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import DialogEkspor from '@admin/components/DialogEkspor';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import { BATAS_MINIMAL_ULASAN } from '@data/batas';
 import { cariKecamatan, cariKecamatanKode } from '@data/kecamatan';
 import { FILTER_BAWAAN } from '@data/periode';
@@ -86,7 +86,7 @@ const PetaWilayahAdmin = () => {
       judul="Peta Wilayah"
       filter
       diperbaruiPada={status.data?.data_diperbarui_pada ?? null}
-      onEkspor={() => setEkspor('Kota Semarang')}
+      onEkspor={() => setEkspor({ cakupan: 'kota' })}
     >
       <div className="flex w-full max-w-[1240px] flex-col gap-5">
         {wilayah.isError && <KeadaanMuat jenis="galat" onCobaLagi={() => wilayah.refetch()} />}
@@ -125,7 +125,7 @@ const PetaWilayahAdmin = () => {
                       }),
                     )
                   }
-                  onEkspor={() => setEkspor(`Kec. ${cariKecamatan(idTerpilih)?.nama ?? ''}`)}
+                  onEkspor={() => setEkspor({ cakupan: 'kecamatan', id: String(idTerpilih) })}
                   onBandingkan={() => ubah({ banding: [...p.banding, idTerpilih] })}
                 />
               )}
@@ -155,10 +155,7 @@ const PetaWilayahAdmin = () => {
         )}
       </div>
 
-      {/* SEMENTARA: isi dialog Ekspor dibuat di langkah 6.16 */}
-      <Modal terbuka={ekspor !== null} onTutup={() => setEkspor(null)} judul="Ekspor laporan">
-        <p className="text-14 text-teks-2">Ekspor {ekspor} dibuat di langkah 6.16.</p>
-      </Modal>
+      {ekspor && <DialogEkspor awal={ekspor} filter={filter} onTutup={() => setEkspor(null)} />}
     </HalamanAdmin>
   );
 };

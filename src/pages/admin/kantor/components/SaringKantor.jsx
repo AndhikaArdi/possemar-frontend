@@ -19,7 +19,7 @@ const PILIHAN_URUT = URUT_KANTOR.map((u) => ({ nilai: u.nilai, label: u.label })
 // Ekspor Excel, lalu chip saringan dengan jumlahnya. Ketikan cari dikirim setelah jeda 300 ms
 // agar tidak satu request per huruf. p = bacaParamKantor; jumlah = {saring: n}.
 // Layar sempit: pilihan dan chip dilipat ke tombol "Filter (n)"; cari dan Ekspor tetap terlihat.
-const SaringKantor = ({ p, jumlah, adaLaporan, onUbah, onEkspor }) => {
+const SaringKantor = ({ p, jumlah, adaLaporan, onUbah, onEkspor, memprosesEkspor = false }) => {
   const [teks, setTeks] = useIsianTertunda(p.q, (q) => onUbah({ q }));
   // Filter = kecamatan + saringan cepat; kolom aspek dan urutan bukan filter
   const jumlahAktif = Number(p.kecamatan !== null) + Number(p.saring !== 'semua');
@@ -80,7 +80,12 @@ const SaringKantor = ({ p, jumlah, adaLaporan, onUbah, onEkspor }) => {
             ))}
           </div>
         </FilterLipat>
-        <Tombol varian="sekunder" onClick={onEkspor} className="md:order-1">
+        <Tombol
+          varian="sekunder"
+          onClick={onEkspor}
+          memproses={memprosesEkspor}
+          className="md:order-1"
+        >
           Ekspor Excel
         </Tombol>
       </div>

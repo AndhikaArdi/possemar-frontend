@@ -717,6 +717,11 @@ const ekspor = (db, query, admin) => {
       }),
     };
   }
+  if (cakupan === 'ulasan') {
+    // D-317: Excel hasil filter Jelajah Ulasan
+    label = 'Ulasan hasil filter';
+    bagianBerkas = 'Ulasan';
+  }
   const PERIODE_BERKAS = { '30h': '30-hari', '90h': '90-hari', '12b': '12-bulan', semua: 'semua' };
   const tanggal = new Date(db.jam() + 7 * 3600000).toISOString().slice(0, 10);
   catatLog(db, admin.id, 'ekspor_laporan', null, null, {

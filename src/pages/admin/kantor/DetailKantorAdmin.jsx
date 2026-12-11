@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
+import DialogEkspor from '@admin/components/DialogEkspor';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import KartuUlasanAdmin from '@admin/components/KartuUlasanAdmin';
 import ProfilAspek from '@admin/components/ProfilAspek';
 import TidakDitemukanAdmin from '@admin/TidakDitemukanAdmin';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import { alamatJelajah, cariDenganFilter } from '@helpers/tautanAdmin';
 import { useAnalisisKantor, useStatusRingkasan } from '@hooks/data/admin/analitik';
 import { useFilterUrl } from '@hooks/useFilterUrl';
@@ -149,12 +149,14 @@ const DetailKantorAdmin = () => {
         )}
       </div>
 
-      {/* SEMENTARA: isi dialog Ekspor dibuat di langkah 6.16 */}
-      <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor kantor pos">
-        <p className="text-14 text-teks-2">
-          Ekspor {d?.kantor.nama ?? 'kantor pos'} dibuat di langkah 6.16.
-        </p>
-      </Modal>
+      {ekspor && (
+        <DialogEkspor
+          awal={{ cakupan: 'kantor_pos', id: String(id) }}
+          filter={filter}
+          namaKantor={d?.kantor.nama ?? null}
+          onTutup={() => setEkspor(false)}
+        />
+      )}
     </HalamanAdmin>
   );
 };

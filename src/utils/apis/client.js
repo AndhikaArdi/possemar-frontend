@@ -35,7 +35,16 @@ export const buatKlien = ({
 
   klien.interceptors.response.use(
     (respons) => respons,
-    (galat) => {
+    async (galat) => {
+      // Unduhan (responseType blob, A-29): badan galat tetap JSON tetapi terbaca sebagai Blob
+      const data = galat?.response?.data;
+      if (typeof Blob !== 'undefined' && data instanceof Blob) {
+        try {
+          galat.response.data = JSON.parse(await data.text());
+        } catch {
+          // bukan JSON: dibiarkan, menjadi RESPON_TIDAK_DIKENAL
+        }
+      }
       const galatApi = keGalatApi(galat);
       if (galatApi?.kode === 'SESI_BERAKHIR') {
         const sisi = galat.config?.sisi ?? sisiDariUrl(galat.config?.url);

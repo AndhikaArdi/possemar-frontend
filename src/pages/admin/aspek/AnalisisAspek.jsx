@@ -1,11 +1,11 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import DialogEkspor from '@admin/components/DialogEkspor';
 import GrafikTren from '@admin/components/GrafikTren';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import TidakDitemukanAdmin from '@admin/TidakDitemukanAdmin';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import Tab from '@components/Tab';
 import { ASPEK, ASPEK_LAINNYA, cariAspekAdmin } from '@data/aspek';
 import { alamatJelajah, cariDenganFilter } from '@helpers/tautanAdmin';
@@ -133,10 +133,13 @@ const AnalisisAspek = () => {
         </Tab>
       </div>
 
-      {/* SEMENTARA: isi dialog Ekspor dibuat di langkah 6.16 */}
-      <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor laporan">
-        <p className="text-14 text-teks-2">Dialog Ekspor belum dibuat.</p>
-      </Modal>
+      {ekspor && (
+        <DialogEkspor
+          awal={{ cakupan: 'aspek', id: kode }}
+          filter={filter}
+          onTutup={() => setEkspor(false)}
+        />
+      )}
     </HalamanAdmin>
   );
 };

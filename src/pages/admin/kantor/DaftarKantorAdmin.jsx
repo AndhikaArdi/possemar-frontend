@@ -1,31 +1,32 @@
 import { keepPreviousData } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import {
   BAWAAN_KANTOR,
   SARING_KANTOR,
   adaJumlahLaporan,
   bacaParamKantor,
 } from '@helpers/kantorAdmin';
+import { beritahu } from '@helpers/notifikasi';
 import { cariDenganFilter } from '@helpers/tautanAdmin';
 import { useKantorAdmin, useStatusRingkasan } from '@hooks/data/admin/analitik';
 import { useFilterUrl } from '@hooks/useFilterUrl';
+import { useUnduhEkspor } from '@hooks/useUnduhEkspor';
 import SaringKantor from './components/SaringKantor';
 import TabelKantor from './components/TabelKantor';
 
 // Per Kantor Pos · daftar (A5; fitur_admin_analisis_kantor.md 1). Semua baris dari satu request
 // A-25 (cari, kecamatan, kolom aspek, urut di backend); saringan cepat disaring di sini. Semua
 // pilihan di URL; nilai bawaan tidak ditulis. "Ada laporan" tidak dirender bila backend tidak
-// mengirim jumlah laporan (Pemantau).
+// mengirim jumlah laporan (Pemantau). Ekspor Excel langsung diunduh (A-29).
 const DaftarKantorAdmin = () => {
   const [cari, setCari] = useSearchParams();
   const navigate = useNavigate();
   const { periode, sumber } = useFilterUrl();
   const filter = { periode, sumber };
-  const [ekspor, setEkspor] = useState(false);
+  const excel = useUnduhEkspor();
   const p = bacaParamKantor(cari);
   const kantor = useKantorAdmin(
     {
@@ -38,6 +39,21 @@ const DaftarKantorAdmin = () => {
     { placeholderData: keepPreviousData },
   );
   const status = useStatusRingkasan();
+
+  // "Ekspor Excel" (fitur_admin_analisis_kantor.md 1): A-29 dengan periode/sumber halaman;
+  // saringan kecamatan → cakupan kecamatan, selain itu kota (Q2)
+  const unduhExcel = async () => {
+    try {
+      const nama = await excel.unduh({
+        cakupan: p.kecamatan ? 'kecamatan' : 'kota',
+        ...(p.kecamatan ? { id: String(p.kecamatan) } : {}),
+        ...filter,
+      });
+      if (nama) beritahu.berhasil(`Excel diunduh: ${nama}`);
+    } catch (g) {
+      beritahu.galat(g);
+    }
+  };
 
   const ubah = useCallback(
     (perubahan) =>
@@ -82,7 +98,8 @@ const DaftarKantorAdmin = () => {
           jumlah={jumlah}
           adaLaporan={adaLaporan}
           onUbah={ubah}
-          onEkspor={() => setEkspor(true)}
+          onEkspor={unduhExcel}
+          memprosesEkspor={excel.memproses}
         />
         {kantor.isError && <KeadaanMuat jenis="galat" onCobaLagi={() => kantor.refetch()} />}
         {kantor.isPending && <KeadaanMuat jenis="memuat" />}
@@ -103,11 +120,6 @@ const DaftarKantorAdmin = () => {
           </div>
         )}
       </div>
-
-      {/* SEMENTARA: unduh Excel dibuat di langkah 6.16 */}
-      <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor Excel">
-        <p className="text-14 text-teks-2">Unduh Excel daftar kantor pos dibuat di langkah 6.16.</p>
-      </Modal>
     </HalamanAdmin>
   );
 };

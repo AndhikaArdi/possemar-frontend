@@ -27,6 +27,12 @@ const ruteAdmin = {
       loader: hanyaTamuAdmin,
       lazy: muat(() => import('@admin/masuk/MasukAdmin')),
     },
+    // Halaman cetak PDF (tab baru dari dialog Ekspor): tanpa sidebar, semua peran
+    {
+      path: 'cetak',
+      loader: butuhAdmin,
+      lazy: muat(() => import('@admin/cetak/CetakLaporan')),
+    },
     {
       loader: butuhAdmin,
       lazy: muat(() => import('@admin/LayoutAdmin')),

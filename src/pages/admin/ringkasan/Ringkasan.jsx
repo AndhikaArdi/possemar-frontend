@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import Heatmap from '@admin/components/Heatmap';
+import DialogEkspor from '@admin/components/DialogEkspor';
 import HalamanAdmin from '@admin/components/HalamanAdmin';
 import KeadaanMuat from '@components/KeadaanMuat';
-import Modal from '@components/Modal';
 import { alamatPekerjaan } from '@helpers/pekerjaan';
 import { alamatJelajah, cariDenganFilter } from '@helpers/tautanAdmin';
 import {
@@ -132,10 +132,9 @@ const Ringkasan = () => {
         </div>
       </div>
 
-      {/* SEMENTARA: isi dialog Ekspor dibuat di langkah 6.16 */}
-      <Modal terbuka={ekspor} onTutup={() => setEkspor(false)} judul="Ekspor laporan">
-        <p className="text-14 text-teks-2">Dialog Ekspor belum dibuat.</p>
-      </Modal>
+      {ekspor && (
+        <DialogEkspor awal={{ cakupan: 'kota' }} filter={filter} onTutup={() => setEkspor(false)} />
+      )}
     </HalamanAdmin>
   );
 };
