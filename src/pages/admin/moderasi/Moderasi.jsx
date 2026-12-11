@@ -8,10 +8,10 @@ import { useStatusRingkasan } from '@hooks/data/admin/analitik';
 import TabLaporanSaran from './components/TabLaporanSaran';
 import TabLaporanTempat from './components/TabLaporanTempat';
 import TabLaporanUlasan from './components/TabLaporanUlasan';
+import TabUlasanDisembunyikan from './components/TabUlasanDisembunyikan';
 
 // Moderasi (A9; fitur_admin_moderasi.md 2), Admin dan Superuser. Empat tab; angka di tab dari
 // A-21 `antrean` (sama dengan badge menu dan Ringkasan). Pilihan di URL (bacaParamModerasi).
-// Ulasan Disembunyikan (6.13) masih sementara.
 const Moderasi = () => {
   const [cari, setCari] = useSearchParams();
   const navigate = useNavigate();
@@ -78,11 +78,12 @@ const Moderasi = () => {
           {p.tab === 'laporan-saran' && (
             <TabLaporanSaran p={p} jumlahBelum={jumlahBelum('laporan_saran')} onUbah={ubah} />
           )}
-          {/* SEMENTARA: tab Ulasan Disembunyikan dibuat di 6.13 */}
           {p.tab === 'ulasan-disembunyikan' && (
-            <p className="rounded-kotak border border-dashed border-garis-isian bg-putih p-6 text-14 text-teks-2">
-              Tab ini dibuat di langkah 6.13.
-            </p>
+            <TabUlasanDisembunyikan
+              onRiwayat={(id) =>
+                navigate(`/dashboard-admin/ulasan?periode=semua&tampil=disembunyikan&buka=${id}`)
+              }
+            />
           )}
         </Tab>
       </div>
